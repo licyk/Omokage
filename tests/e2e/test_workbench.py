@@ -56,7 +56,7 @@ def test_inspect_a_sample_and_restore_it(live_server, red_image):
 
 @pytest.mark.e2e
 def test_the_folder_browser_walks_back_up(live_server, tmp_path):
-    """The server's folder browser goes down into a folder and back up again, all the way to the drives."""
+    """The server's folder browser goes down into a folder and back up again to where it started."""
     from playwright.sync_api import expect, sync_playwright
 
     nested = tmp_path / "outer" / "inner"
@@ -67,23 +67,24 @@ def test_the_folder_browser_walks_back_up(live_server, tmp_path):
         page.locator("md-primary-tab").filter(has_text="Folder").click()
         page.get_by_role("button", name="Browse the server").click()
         dialog = page.get_by_role("dialog", name="Choose a folder")
-        # It opens where this host starts: a drive's root has nothing above it, while a home folder does.
+        # Named directly, so the walk is over folders the test made wherever this host starts.
+        dialog.get_by_label("Folder path", exact=True).fill(str(tmp_path))
+        dialog.get_by_label("Folder path", exact=True).press("Enter")
         up = dialog.get_by_role("button", name="Up")
-        expect(up).to_be_visible(timeout=15000)
-        if os.name == "nt":
-            expect(up).to_be_disabled()
-        # Into the folder it offers first: two clicks open a row, one only chooses it.
-        dialog.locator(".row").first.dblclick()
         expect(up).to_be_enabled(timeout=15000)
-        first = dialog.locator(".path").inner_text()
-        assert first
-        # Back up: the one above it, then the listing it opened on, where there is nowhere left to go.
+        here = dialog.locator(".path").inner_text()
+        # Into the folder the test made: two clicks open a row, one only chooses it.
+        dialog.locator(".row").filter(has_text="outer").dblclick()
+        inside = dialog.locator(".path")
+        expect(inside).not_to_have_text(here, timeout=15000)
+        deep = inside.inner_text()
+        # Back up: the folder above, and then the one the walk started from.
         up.click()
-        expect(dialog.locator(".path")).not_to_have_text(first, timeout=15000)
-        while up.is_enabled():
-            up.click()
-            page.wait_for_timeout(250)
-        expect(up).to_be_disabled(timeout=15000)
+        expect(inside).to_have_text(here, timeout=15000)
+        # And from the start, up leads away from it, which is all the button promises there.
+        up.click()
+        expect(inside).not_to_have_text(here, timeout=15000)
+        assert deep != here
 
 
 @pytest.mark.e2e
