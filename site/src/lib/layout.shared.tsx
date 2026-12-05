@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, i18n, type Locale } from "@/lib/i18n";
 
 import { messages } from "@/lib/messages";
 
-export const REPOSITORY_URL = "https://github.com/licyk/temp/tree/tagger";
+export const REPOSITORY_URL = "https://github.com/licyk/Omokage";
 
 export const translations = i18n
   .translations()
