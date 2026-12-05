@@ -49,7 +49,8 @@ jobs:
           enable-cache: false
       - name: Environment
         id: environment
-        run: uv pip install -e . pytest pytest-cov ruff ty httpx tomli-w Pillow numpy
+        # The suite builds tiny ONNX models for the tagger engines, so the extras they need are installed.
+        run: uv pip install -e ".[onnx-blocks]" pytest pytest-cov ruff ty httpx tomli-w Pillow numpy
       # Lint, types and tests each run once the environment is there, so one failing does not hide the others.
       - name: Lint
         if: ${{ !cancelled() && steps.environment.outcome == 'success' }}
@@ -78,7 +79,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Environment
         # The API's schema comes from the Python package.
-        run: uv pip install -e . Pillow numpy
+        run: uv pip install -e ".[onnx-blocks]" Pillow numpy
       - name: Web UI tests, types, and the API types it is built against
         run: |
           python scripts/dev.py web-install
@@ -101,7 +102,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Environment
         run: |
-          uv pip install -e . pytest playwright Pillow numpy
+          uv pip install -e ".[onnx-blocks]" pytest playwright Pillow numpy
           python -m playwright install --with-deps chromium
       - name: Build the web UI
         run: |

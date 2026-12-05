@@ -1,5 +1,7 @@
 """Build and run the Omokage command line."""
 
+import sys
+
 import typer
 
 from omokage.cli.client import connection_options
@@ -68,5 +70,18 @@ def get_app() -> typer.Typer:
     return app
 
 
+def _tolerate_console_encoding() -> None:
+    """Let a message the console cannot encode print as it can, instead of ending the command.
+
+    A Windows console is often cp1252 even when the interface is Chinese, so a translated help or an
+    error naming a file would stop the command with a UnicodeEncodeError rather than print.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="replace")
+
+
 def main() -> None:
+    _tolerate_console_encoding()
     get_app()()
