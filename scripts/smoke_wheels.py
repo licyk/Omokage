@@ -21,6 +21,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--dist", type=Path, default=ROOT / "dist")
     source.add_argument("--wheel", type=Path)
+    parser.add_argument("--python", default="3.11", help=tr("Which Python the new environment runs on"))
     args = parser.parse_args()
     wheels = [args.wheel] if args.wheel else sorted(args.dist.glob("omokage-*.whl"))
     if len(wheels) != 1 or not wheels[0].is_file():
@@ -30,7 +31,7 @@ def main():
         root = Path(folder)
         venv = root / "venv"
         interpreter = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-        subprocess.run(["uv", "venv", "--python", sys.executable, venv], cwd=root, check=True)
+        subprocess.run(["uv", "venv", "--python", args.python, venv], cwd=root, check=True)
         subprocess.run(["uv", "pip", "install", "--python", interpreter, f"omokage[onnx-blocks] @ {wheel.as_uri()}", "pytest"], cwd=root, check=True)
         for test in ("conftest.py", "wheel/test_installed.py"):
             shutil.copy2(ROOT / "tests" / test, root)
