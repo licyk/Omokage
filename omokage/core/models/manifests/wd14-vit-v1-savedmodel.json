@@ -1,0 +1,32 @@
+{
+  "model": "wd14-vit-v1-savedmodel",
+  "repo": "SmilingWolf/wd-v1-4-vit-tagger",
+  "revision": "213a7bd66d93407911b8217e806a95edc3593eed",
+  "files": [
+    {
+      "path": "saved_model.pb",
+      "size": 3813386,
+      "sha256": "faaccae3c29e51e4768110811bd78e201bfe30eced1a47529f9731dfb226a1a4"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 173829,
+      "sha256": "898dbc30bec9a5173b5531fc9b3d6058ea79182832ec4a102facc33cae7669cd"
+    },
+    {
+      "path": "variables/variables.index",
+      "size": 13779,
+      "sha256": "dcb5b5c50be840f3fe625c0050ec09fa54e7adeb61198fcc9f69d717c85c9041"
+    },
+    {
+      "path": "variables/variables.data-00000-of-00001",
+      "size": 365381514,
+      "sha256": "fa7da5f1149d469f1c267cb1f60d4af94029495818dcc07428c5ea5163080458"
+    },
+    {
+      "path": "keras_metadata.pb",
+      "size": 328355,
+      "sha256": "aa0c9dbd7f3fbef3299cc971d66453540e137be8ab5ab917fedad89dfc755c33"
+    }
+  ]
+}

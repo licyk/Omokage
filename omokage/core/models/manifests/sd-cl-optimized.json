@@ -1,0 +1,17 @@
+{
+  "model": "sd-cl-optimized",
+  "repo": "cella110n/cl_tagger",
+  "revision": "0b6e9b4e145b1423bfd1715119074a24a301b471",
+  "files": [
+    {
+      "path": "cl_tagger_1_01/model_optimized.onnx",
+      "size": 1395078626,
+      "sha256": "df28c80af2b2413fbdac54c42ee3cc448bafa95ab09dcf2e73e9853892627afe"
+    },
+    {
+      "path": "cl_tagger_1_01/tag_mapping.json",
+      "size": 3475856,
+      "sha256": "bb72eb46174e06a3913fd0353008ec0bef45dd04289ee5d1def95475d35c8b19"
+    }
+  ]
+}

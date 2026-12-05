@@ -1,0 +1,945 @@
+{
+  "models": [
+    {
+      "id": "wd-convnext-v3",
+      "title": "WD ConvNeXt v3",
+      "repo": "SmilingWolf/wd-convnext-tagger-v3",
+      "revision": "d39e46de298d27340111b64965e20b8185c407e6",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "wd-swinv2-v3",
+      "title": "WD SwinV2 v3",
+      "repo": "SmilingWolf/wd-swinv2-tagger-v3",
+      "revision": "627aef95638667ddcaa3ac8ae625e88ea5b02f51",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "wd-vit-v3",
+      "title": "WD ViT v3",
+      "repo": "SmilingWolf/wd-vit-tagger-v3",
+      "revision": "7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "wd14-convnextv2-v2",
+      "title": "WD ConvNeXtV2 v2",
+      "repo": "SmilingWolf/wd-v1-4-convnextv2-tagger-v2",
+      "revision": "bf364499ea843a403cc2770072f31f5cfb2ffa58",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": null
+    },
+    {
+      "id": "wd14-swinv2-v2",
+      "title": "WD SwinV2 v2",
+      "repo": "SmilingWolf/wd-v1-4-swinv2-tagger-v2",
+      "revision": "8350dd529d920aab46156928654cba67c71dc348",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": null
+    },
+    {
+      "id": "wd14-vit-v2",
+      "title": "WD ViT v2",
+      "repo": "SmilingWolf/wd-v1-4-vit-tagger-v2",
+      "revision": "6ce0bccf89af92bdd57bc7266161e5a8eae42e70",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": null
+    },
+    {
+      "id": "wd14-moat-v2",
+      "title": "WD MOAT v2",
+      "repo": "SmilingWolf/wd-v1-4-moat-tagger-v2",
+      "revision": "8452cddf280b952281b6e102411c50e981cb2908",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "wd-eva02-large-tagger-v3",
+      "title": "WD EVA02 Large v3",
+      "repo": "SmilingWolf/wd-eva02-large-tagger-v3",
+      "revision": "b25b82a03f7282e41aa2f257a52c7583b710bd1c",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "wd-vit-large-tagger-v3",
+      "title": "WD ViT Large v3",
+      "repo": "SmilingWolf/wd-vit-large-tagger-v3",
+      "revision": "ae469aa2e4706a3af08d3673cf73a11d1add314c",
+      "family": "wd-tagger",
+      "mode": "tags",
+      "parameters": "wd-tagger",
+      "files": [
+        "model.onnx",
+        "selected_tags.csv"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "cl_tagger_1_01",
+      "title": "CL Tagger 1.01",
+      "repo": "cella110n/cl_tagger",
+      "revision": "0b6e9b4e145b1423bfd1715119074a24a301b471",
+      "family": "cl-tagger",
+      "mode": "tags",
+      "parameters": "cl-tagger",
+      "files": [
+        "cl_tagger_1_01/model.onnx",
+        "cl_tagger_1_01/tag_mapping.json"
+      ],
+      "languages": [
+        "booru"
+      ],
+      "prompt": false,
+      "license": "apache-2.0"
+    },
+    {
+      "id": "blip-large",
+      "title": "BLIP Large",
+      "repo": "Salesforce/blip-image-captioning-large",
+      "revision": "353689b859fcf0523410b1806dace5fb46ecdf41",
+      "family": "blip",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "config.json",
+        "model.safetensors",
+        "preprocessor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.txt"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "bsd-3-clause"
+    },
+    {
+      "id": "git-large-coco",
+      "title": "GIT Large COCO",
+      "repo": "microsoft/git-large-coco",
+      "revision": "b644b0b41274649f87de8846fa15f9a22dad7583",
+      "family": "git",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "model.safetensors",
+        "preprocessor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.txt"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": false,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-opt-2.7b",
+      "title": "BLIP-2 OPT 2.7B",
+      "repo": "Salesforce/blip2-opt-2.7b",
+      "revision": "59a1ef6c1e5117b3f65523d1c6066825bcf315e3",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-opt-2.7b-coco",
+      "title": "BLIP-2 OPT 2.7B COCO",
+      "repo": "Salesforce/blip2-opt-2.7b-coco",
+      "revision": "cda95b9319b722f79c9451a3d8ff92eea02048dc",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "config.json",
+        "merges.txt",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-opt-6.7b",
+      "title": "BLIP-2 OPT 6.7B",
+      "repo": "Salesforce/blip2-opt-6.7b",
+      "revision": "d19ab3496c47af64cbc5ce94b214898910481cd1",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-opt-6.7b-coco",
+      "title": "BLIP-2 OPT 6.7B COCO",
+      "repo": "Salesforce/blip2-opt-6.7b-coco",
+      "revision": "fa20c535dcf60c0fab06d95c88729b9aa482b34b",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-flan-t5-xl",
+      "title": "BLIP-2 FLAN-T5 XL",
+      "repo": "Salesforce/blip2-flan-t5-xl",
+      "revision": "0eb0d3b46c14c1f8c7680bca2693baafdb90bb28",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "spiece.model",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-flan-t5-xl-coco",
+      "title": "BLIP-2 FLAN-T5 XL COCO",
+      "repo": "Salesforce/blip2-flan-t5-xl-coco",
+      "revision": "c9ae253c75005208861ffa6743b245a30a69a98a",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "config.json",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "special_tokens_map.json",
+        "spiece.model",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "blip2-flan-t5-xxl",
+      "title": "BLIP-2 FLAN-T5 XXL",
+      "repo": "Salesforce/blip2-flan-t5-xxl",
+      "revision": "847ce5bfa5c6b374da8f3216c50c64e2142edbed",
+      "family": "blip2",
+      "mode": "caption",
+      "parameters": "legacy_image_to_text",
+      "files": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00005.safetensors",
+        "model-00002-of-00005.safetensors",
+        "model-00003-of-00005.safetensors",
+        "model-00004-of-00005.safetensors",
+        "model-00005-of-00005.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "spiece.model",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "mit"
+    },
+    {
+      "id": "smolvlm2-2.2b",
+      "title": "SmolVLM2 2.2B",
+      "repo": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+      "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+      "family": "smolvlm2",
+      "mode": "caption",
+      "parameters": "chat_vlm",
+      "files": [
+        "added_tokens.json",
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "qwen2.5-vl-7b",
+      "title": "Qwen2.5-VL 7B",
+      "repo": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "family": "qwen2.5-vl",
+      "mode": "caption",
+      "parameters": "chat-pixels",
+      "files": [
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00005.safetensors",
+        "model-00002-of-00005.safetensors",
+        "model-00003-of-00005.safetensors",
+        "model-00004-of-00005.safetensors",
+        "model-00005-of-00005.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "prompt": true,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "joycaption-beta-one",
+      "title": "JoyCaption Beta One",
+      "repo": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+      "revision": "ebf414ea497a020da0f82df3913e5b6cb8e9663a",
+      "family": "joycaption",
+      "mode": "caption",
+      "parameters": "chat_vlm",
+      "files": [
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "Llama 3.1 Community License"
+    },
+    {
+      "id": "toriigate-v0.4-2b",
+      "title": "ToriiGate v0.4 2B",
+      "repo": "Minthy/ToriiGate-v0.4-2B",
+      "revision": "3e798875f7cb24f2c3c25bcf4f2318a23409e50f",
+      "family": "qwen2-vl",
+      "mode": "caption",
+      "parameters": "chat-pixels",
+      "files": [
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en"
+      ],
+      "prompt": true,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "llava-onevision-0.5b",
+      "title": "LLaVA-OneVision 0.5B",
+      "repo": "llava-hf/llava-onevision-qwen2-0.5b-ov-hf",
+      "revision": "74dd0bf867a4cda7950c17663794267c60cf4b40",
+      "family": "llava-onevision",
+      "mode": "caption",
+      "parameters": "chat_vlm",
+      "files": [
+        "added_tokens.json",
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model.safetensors",
+        "preprocessor_config.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "video_preprocessor_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "prompt": true,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "qwen3-vl-4b",
+      "title": "Qwen3-VL 4B",
+      "repo": "Qwen/Qwen3-VL-4B-Instruct",
+      "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+      "family": "qwen3-vl",
+      "mode": "caption",
+      "parameters": "chat-pixels",
+      "files": [
+        "chat_template.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "video_preprocessor_config.json",
+        "vocab.json"
+      ],
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "prompt": true,
+      "license": "Apache-2.0"
+    }
+  ],
+  "parameters": {
+    "chat-pixels": [
+      {
+        "name": "promptPreset",
+        "label": "Prompt preset",
+        "description": "简洁描述适合快速检查；详细描述强调画面信息；训练 Prompt 更适合扩散模型；Booru 标签只生成逗号分隔文本，不提供可信置信度。",
+        "type": "choice",
+        "default": "custom",
+        "choices": [
+          "custom",
+          "straightforward",
+          "descriptive",
+          "training_prompt",
+          "booru"
+        ],
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "maxNewTokens",
+        "label": "Maximum new tokens",
+        "description": "限制单张图片生成文本的最大长度；训练描述通常使用 96–256。",
+        "type": "integer",
+        "default": 192,
+        "min": 8.0,
+        "max": 1024.0,
+        "step": 1.0,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "numBeams",
+        "label": "Beam count",
+        "description": "1 最快；提高后结果可能更稳定，但会明显增加耗时和显存。",
+        "type": "integer",
+        "default": 1,
+        "min": 1.0,
+        "max": 5.0,
+        "step": 1.0,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "doSample",
+        "label": "Enable random sampling",
+        "description": "开启后同一张图片可产生不同表述；批量训练数据通常建议关闭。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "temperature",
+        "label": "Sampling temperature",
+        "description": "仅在随机采样开启时生效；数值越高，结果越多样也越不稳定。",
+        "type": "number",
+        "default": 0.7,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "topP",
+        "label": "Top-P",
+        "description": "仅在随机采样开启时生效，用于限制候选 Token 的累计概率。",
+        "type": "number",
+        "default": 0.9,
+        "min": 0.1,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "repetitionPenalty",
+        "label": "Repetition penalty",
+        "description": "轻微提高可减少重复短语；过高会破坏正常语句。",
+        "type": "number",
+        "default": 1.05,
+        "min": 1.0,
+        "max": 1.5,
+        "step": 0.01,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "minPixels",
+        "label": "Minimum visual pixels",
+        "description": "小图会等比放大到接近该像素数；默认约 448×448。",
+        "type": "integer",
+        "default": 200704,
+        "min": 50176.0,
+        "max": 4014080.0,
+        "step": 3136.0,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "maxPixels",
+        "label": "Maximum visual pixels",
+        "description": "大图会等比缩小到不超过该预算；默认约 100 万像素。",
+        "type": "integer",
+        "default": 1003520,
+        "min": 50176.0,
+        "max": 4014080.0,
+        "step": 3136.0,
+        "advanced": true,
+        "required": false
+      }
+    ],
+    "chat_vlm": [
+      {
+        "name": "promptPreset",
+        "label": "Prompt preset",
+        "description": "简洁描述适合快速检查；详细描述强调画面信息；训练 Prompt 更适合扩散模型；Booru 标签只生成逗号分隔文本，不提供可信置信度。",
+        "type": "choice",
+        "default": "custom",
+        "choices": [
+          "custom",
+          "straightforward",
+          "descriptive",
+          "training_prompt",
+          "booru"
+        ],
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "maxNewTokens",
+        "label": "Maximum new tokens",
+        "description": "限制单张图片生成文本的最大长度；训练描述通常使用 96–256。",
+        "type": "integer",
+        "default": 192,
+        "min": 8.0,
+        "max": 1024.0,
+        "step": 1.0,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "numBeams",
+        "label": "Beam count",
+        "description": "1 最快；提高后结果可能更稳定，但会明显增加耗时和显存。",
+        "type": "integer",
+        "default": 1,
+        "min": 1.0,
+        "max": 5.0,
+        "step": 1.0,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "doSample",
+        "label": "Enable random sampling",
+        "description": "开启后同一张图片可产生不同表述；批量训练数据通常建议关闭。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "temperature",
+        "label": "Sampling temperature",
+        "description": "仅在随机采样开启时生效；数值越高，结果越多样也越不稳定。",
+        "type": "number",
+        "default": 0.7,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "topP",
+        "label": "Top-P",
+        "description": "仅在随机采样开启时生效，用于限制候选 Token 的累计概率。",
+        "type": "number",
+        "default": 0.9,
+        "min": 0.1,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "repetitionPenalty",
+        "label": "Repetition penalty",
+        "description": "轻微提高可减少重复短语；过高会破坏正常语句。",
+        "type": "number",
+        "default": 1.05,
+        "min": 1.0,
+        "max": 1.5,
+        "step": 0.01,
+        "advanced": true,
+        "required": false
+      }
+    ],
+    "cl-tagger": [
+      {
+        "name": "threshold",
+        "label": "General tag threshold",
+        "description": "仅保留置信度达到该值的普通标签。降低阈值会增加标签数量，也会增加误识别。",
+        "type": "number",
+        "default": 0.35,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "characterThreshold",
+        "label": "Character tag threshold",
+        "description": "角色名称通常更容易误判，因此使用独立阈值。",
+        "type": "number",
+        "default": 0.6,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "addRatingTag",
+        "label": "Include rating tags",
+        "description": "把 general、sensitive、questionable 或 explicit 中置信度最高的一项写入结果。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "addModelTag",
+        "label": "Include model tags",
+        "description": "写入 CL Tagger 识别出的生成模型类别标签。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      }
+    ],
+    "legacy_image_to_text": [
+      {
+        "name": "maxNewTokens",
+        "label": "Maximum new tokens",
+        "description": "限制模型生成 Caption 的最大长度。",
+        "type": "integer",
+        "default": 64,
+        "min": 4.0,
+        "max": 512.0,
+        "step": 1.0,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "numBeams",
+        "label": "Beam count",
+        "description": "更高的 Beam 数量通常更稳定，但推理更慢且占用更多显存。",
+        "type": "integer",
+        "default": 3,
+        "min": 1.0,
+        "max": 10.0,
+        "step": 1.0,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "doSample",
+        "label": "Enable random sampling",
+        "description": "开启后允许使用温度和 Top-P 生成更多样的描述。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "temperature",
+        "label": "Sampling temperature",
+        "description": "仅在随机采样开启时生效；越高越多样，也越不稳定。",
+        "type": "number",
+        "default": 1.0,
+        "min": 0.1,
+        "max": 2.0,
+        "step": 0.05,
+        "advanced": true,
+        "required": false
+      },
+      {
+        "name": "topP",
+        "label": "Top-P",
+        "description": "仅在随机采样开启时生效，限制累计概率质量。",
+        "type": "number",
+        "default": 0.9,
+        "min": 0.1,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": true,
+        "required": false
+      }
+    ],
+    "wd-tagger": [
+      {
+        "name": "threshold",
+        "label": "General tag threshold",
+        "description": "仅保留置信度达到该值的普通标签。降低阈值会增加标签数量，也会增加误识别。",
+        "type": "number",
+        "default": 0.35,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "characterThreshold",
+        "label": "Character tag threshold",
+        "description": "角色名称通常更容易误判，因此使用独立阈值。",
+        "type": "number",
+        "default": 0.6,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.01,
+        "advanced": false,
+        "required": false
+      },
+      {
+        "name": "addRatingTag",
+        "label": "Include rating tags",
+        "description": "把 general、sensitive、questionable 或 explicit 中置信度最高的一项写入结果。",
+        "type": "boolean",
+        "default": false,
+        "advanced": true,
+        "required": false
+      }
+    ]
+  }
+}

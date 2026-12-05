@@ -1,0 +1,32 @@
+{
+  "model": "wd14-convnext-v1-savedmodel",
+  "repo": "SmilingWolf/wd-v1-4-convnext-tagger",
+  "revision": "4036ca51f1c082b0e7c4496890bbf9eadad5764a",
+  "files": [
+    {
+      "path": "saved_model.pb",
+      "size": 5705852,
+      "sha256": "879466e486e5cec59296e52c9a99cc8faae0c34559a576485492ba5576088d63"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 173829,
+      "sha256": "898dbc30bec9a5173b5531fc9b3d6058ea79182832ec4a102facc33cae7669cd"
+    },
+    {
+      "path": "variables/variables.index",
+      "size": 22566,
+      "sha256": "a8f9634269eecb14cb0f68108ca56850500c72529cfebc2cc4fbebb5e40ec339"
+    },
+    {
+      "path": "variables/variables.data-00000-of-00001",
+      "size": 377365401,
+      "sha256": "604ccaceb90525ad9b8aca44d33bc69b081648b607837198072bda38c081837d"
+    },
+    {
+      "path": "keras_metadata.pb",
+      "size": 654000,
+      "sha256": "41fa84d196aae4c31e1303079af629c30c0770cb01e637e108e287a183c23bef"
+    }
+  ]
+}

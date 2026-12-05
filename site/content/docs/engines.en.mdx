@@ -1,0 +1,16 @@
+---
+title: Choose and configure an image engine
+description: Match model files, parameters and streaming behaviour to the task.
+---
+
+| Engine in the catalogue | Example profile | Inputs and results |
+| --- | --- | --- |
+| `wd-tagger`, `cl-tagger` | `wd-vit-v3`, `cl_tagger_1_01` | Supply an image and set general and character thresholds. Inspect scored labels or the joined text. Each microbatch produces complete tag lists. |
+| `legacy_image_to_text` | `blip-large` | BLIP, BLIP-2 and GIT generate captions. Start with the profile's prompt and language. Use single-beam decoding for incremental text. |
+| `chat_vlm`, `chat-pixels` | `smolvlm2-2.2b`, `qwen2.5-vl-7b` | Choose an instruction and a supported output language. Profiles expose their own token and image-size controls. Larger image inputs use more memory. |
+| `sd-tags` | `wd14-convnext-v2` | For an sd-scripts dataset, choose the profile matching the actual ONNX, optimized CL or SavedModel files and label map. |
+| `sd-blip`, `sd-git` | `sd-blip-large`, `git-large-textcaps` | Reproduce script captioning with the profile's checkpoint format and decoding defaults. |
+
+Use `omokage models --json` to list installed profiles and their parameters. In the workbench, search for the profile and open the readiness panel to resolve missing weights, engine policy or dependencies. Install the displayed extra in the environment that runs the service. For WD or CL, process a small batch and tune thresholds before exporting sidecars. For captioners, keep the prompt, seed and decoding settings with the result when comparing models.
+
+The built-in training method is available on the BLIP family. Choose a reviewed dataset and fit the last decoder layer. A plugin may advertise additional methods. The experiment form shows the methods supplied for the selected model.

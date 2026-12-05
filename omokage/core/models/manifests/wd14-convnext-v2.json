@@ -1,0 +1,17 @@
+{
+  "model": "wd14-convnext-v2",
+  "repo": "SmilingWolf/wd-v1-4-convnext-tagger-v2",
+  "revision": "4b34d1b07bdd8e95494072648960b8a6adcbc0ff",
+  "files": [
+    {
+      "path": "model.onnx",
+      "size": 387820405,
+      "sha256": "71f06ecb7b9df81d8f271da4d43997ea2ed363cdac29aa64fcb256c9631e656a"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 253906,
+      "sha256": "8c8750600db36233a1b274ac88bd46289e588b338218c2e4c62bbc9f2b516368"
+    }
+  ]
+}

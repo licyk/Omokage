@@ -1,0 +1,47 @@
+{
+  "model": "git-large-textcaps",
+  "repo": "microsoft/git-large-textcaps",
+  "revision": "3fd449a0ee1397c50ce05b6f0fde381317d51e35",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 2823,
+      "sha256": "399ba9fb603bc8dd14f7ee6adc7572e21df88736a5033cba5aed087462e320ae"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 141,
+      "sha256": "038491bf746d76c662790d297cd0b4555708784d9263c7517ac42c41621a1fb9"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 503,
+      "sha256": "54404ef25acb1afdee419c0651477c5810559d2063cf261b89878a14155b85e6"
+    },
+    {
+      "path": "pytorch_model.bin",
+      "size": 1576966105,
+      "sha256": "97564716bf9fc378412f8b5e73c9c4739b3bd985ebd78e20247d0da757713593"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 711396,
+      "sha256": "ad3a0d445d3e88c2f679eb9d309cf0f6dd4e6325f559bb815490c935c57e0d24"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 453,
+      "sha256": "5b5d830c6763f67d6f068100a26fe48fbba609e95bd8d428080accaf34eddfdf"
+    },
+    {
+      "path": "vocab.txt",
+      "size": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  ]
+}

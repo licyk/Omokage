@@ -1,0 +1,17 @@
+---
+title: Deploy a workbench and remote worker
+description: Configure storage, a URL prefix, authentication and a private certificate authority.
+---
+
+Start the workbench on the machine holding the dataset. Keep the state directory and model library on persistent storage. The path browser lists directories on this machine. On Unix, separate additional browse roots with a colon; on Windows use a semicolon.
+
+```sh
+export OMOKAGE_DATA_DIR=/srv/omokage/state
+export OMOKAGE_MODEL_DIR=/srv/omokage/models
+export OMOKAGE_BROWSE_ROOTS=/srv/photos:/srv/omokage/models
+omokage webui --prefix /tools/images
+```
+
+When proxying this service, forward the prefix and allow streaming responses on the API routes. Configure `OMOKAGE_ACCESS_TOKEN` in the server environment to require a Bearer token. Open the prefixed URL and use that token to connect. Model imports and administrative settings require a loopback connection.
+
+Start `omokage agent` on the compute host. On the workbench server, store the worker's token in an environment variable. Under **Settings → Remote hosts**, enter the worker URL and that variable's name. For a worker behind HTTPS with a private CA, enter the absolute path to its PEM certificate on the workbench server. Refresh the host to read its devices and installed models. In **Engines**, route the engine to this host. The host must have the chosen weights and runtime dependencies.

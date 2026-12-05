@@ -1,0 +1,17 @@
+---
+title: 开发图片工作台
+description: 跟踪流式结果、页面更新和生产构建。
+---
+
+
+<Mermaid label="图片与事件流向" chart={`flowchart LR
+    U[反推表单] -->|multipart| A[推理接口]
+    A --> E[推理引擎]
+    E -->|NDJSON| U
+    J[任务调度器] --> S[SQLite]
+    J -->|SSE| V[队列与历史]
+    V -->|重连后读取快照| S`} />
+
+`InspectView.vue` 管理图片草稿，通过工作台的基础 URL 访问 API。前台反推持续读取 NDJSON，直到收到终止事件。后台任务在服务端保留输入，历史页可以恢复单张原图和当时的选项。应用外壳共享一条带认证的事件连接，更新详情时按任务 ID 筛选，重连后读取服务端当前状态。
+
+运行 `python scripts/dev.py dev` 同时启动 API 和 Vite。在 `omokage/webui/src/i18n` 的两份字典中修改用户界面文本。调整 FastAPI 模式后运行 `python scripts/dev.py typegen`；通过 `python scripts/dev.py check` 后运行 `python scripts/dev.py web` 和 `python scripts/dev.py test-e2e` 验证生产界面。文档站使用独立的 `site-dev` 和 `site` 子命令。

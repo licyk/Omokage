@@ -1,0 +1,4 @@
+{
+  "[\"blip-large\", \"353689b859fcf0523410b1806dace5fb46ecdf41\", \"decoder-last-layer\", \"NVIDIA GeForce RTX 3090\", \"bfloat16\", \"normal\", 2, \"eager\", \"fit\"]": 1146228224,
+  "[\"blip-large\", \"353689b859fcf0523410b1806dace5fb46ecdf41\", \"decoder-last-layer\", \"NVIDIA GeForce RTX 3090\", \"bfloat16\", \"low\", 2, \"eager\", \"fit\"]": 1145716224
+}

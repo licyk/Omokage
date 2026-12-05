@@ -1,0 +1,17 @@
+{
+  "model": "wd14-vit-v2",
+  "repo": "SmilingWolf/wd-v1-4-vit-tagger-v2",
+  "revision": "6ce0bccf89af92bdd57bc7266161e5a8eae42e70",
+  "files": [
+    {
+      "path": "model.onnx",
+      "size": 373287959,
+      "sha256": "8a21cadd1f88a095094cafbffe3028c3cc3d97f4d58c54344c5994bcf48e24ac"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 253906,
+      "sha256": "8c8750600db36233a1b274ac88bd46289e588b338218c2e4c62bbc9f2b516368"
+    }
+  ]
+}

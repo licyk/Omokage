@@ -1,0 +1,32 @@
+{
+  "model": "sd-wd14-swinv2-v2-savedmodel",
+  "repo": "SmilingWolf/wd-v1-4-swinv2-tagger-v2",
+  "revision": "cdb0c7fdc70646f0af29c6f80f8df564344a69b6",
+  "files": [
+    {
+      "path": "saved_model.pb",
+      "size": 37577107,
+      "sha256": "dae9e67ee047727873c7356c1fad95232819abc3e9714b20f878ebc3175ed36c"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 253906,
+      "sha256": "8c8750600db36233a1b274ac88bd46289e588b338218c2e4c62bbc9f2b516368"
+    },
+    {
+      "path": "variables/variables.index",
+      "size": 24229,
+      "sha256": "4caa24dad2cca231eadd3cb1bf335e417f0c6e9b4bf625cbb69aba6ed4731c9e"
+    },
+    {
+      "path": "variables/variables.data-00000-of-00001",
+      "size": 385176929,
+      "sha256": "b56699435b5f9754ed86b0a0d087c3670097fa2cbcdfce89a0f74731fbbb227a"
+    },
+    {
+      "path": "keras_metadata.pb",
+      "size": 447720,
+      "sha256": "f48bd1aa100ea3db529c42658dc2b5505befef0182035d7d7617e1b0ee7b9feb"
+    }
+  ]
+}

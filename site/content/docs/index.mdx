@@ -1,0 +1,16 @@
+---
+title: 安装与首次反推
+description: 在本机安装 Omokage 并给一张图片生成标签。
+---
+
+使用 Python 3.11 或更高版本。在源码目录构建工作台并安装分类后端。
+
+```sh
+(cd omokage/webui && bun install --frozen-lockfile && npm run build)
+python -m pip install -e '.[tags]'
+omokage inspect image.png --model wd-vit-v3
+```
+
+首次运行会下载该模型的固定修订。用 `omokage models --json` 查看模型所需依赖、缓存状态和参数。使用已经构建好的 wheel 时，可以直接安装 `python -m pip install './omokage-0.1.0-py3-none-any.whl[tags]'`。
+
+运行 `omokage webui` 并打开终端给出的地址。默认监听本机的 7870 端口，端口被占用时会选择可用端口。

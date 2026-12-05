@@ -1,0 +1,82 @@
+{
+  "model": "blip2-opt-6.7b-coco",
+  "repo": "Salesforce/blip2-opt-6.7b-coco",
+  "revision": "fa20c535dcf60c0fab06d95c88729b9aa482b34b",
+  "files": [
+    {
+      "path": "added_tokens.json",
+      "size": 23,
+      "sha256": "bf278ed40222b5cb26b41f7a776034a85a48503238cda9cba490b384fce1a941"
+    },
+    {
+      "path": "config.json",
+      "size": 1010,
+      "sha256": "834da37e61cb5e7b5ef90137bde876dffd86ff3879912ffdeaf26553f3447393"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 141,
+      "sha256": "68f63fe113bc1a113e277280a350aca9b2c4cfd16c82512a25996556903f4bed"
+    },
+    {
+      "path": "merges.txt",
+      "size": 456318,
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    {
+      "path": "model-00001-of-00004.safetensors",
+      "size": 9801958784,
+      "sha256": "550c77506bc91c75bc65c2b1d2e186c0c4a126d88fe6f69a21c322f7d37d3d14"
+    },
+    {
+      "path": "model-00002-of-00004.safetensors",
+      "size": 9934743016,
+      "sha256": "3ecfea6585d67dc28b3cbf6901425df152eee9f8dcd0192be4dcc7a63740cd24"
+    },
+    {
+      "path": "model-00003-of-00004.safetensors",
+      "size": 9934793088,
+      "sha256": "806fd6ee3d14ceb11d34c5adf83a7313143c34601889af6ad9c4ab8813aa3887"
+    },
+    {
+      "path": "model-00004-of-00004.safetensors",
+      "size": 1342507872,
+      "sha256": "7e7b8eaa34f2134fe0f5d3772769d9be2158a344dc44221981d8b6dd0e80069a"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 121654,
+      "sha256": "4aa6821c453293f70dea335c3a9ea369262079114d91df0d5cf419715362d2c5"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 432,
+      "sha256": "bbf224f68eb9f3ab4cfb3da03a37949b2d6a25449384b080caf1c1899d01ff02"
+    },
+    {
+      "path": "processor_config.json",
+      "size": 68,
+      "sha256": "5d33768c38eb7d1963c10c78f2753f6de714ff96744217cf9b2647d83abd016a"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 548,
+      "sha256": "edbf5e1520a90884935090c0cfb0e50e7c9c138906936d43bee1496f3af22094"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 3558841,
+      "sha256": "677b7988b949e3f58c487cf72639bab6257fe350b9b8d984529ba1ab288ac58e"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 882,
+      "sha256": "94f138ffdd5c7a282b607267bfc04f60696507038981e48a239f3712fb9a5ec5"
+    },
+    {
+      "path": "vocab.json",
+      "size": 798293,
+      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+    }
+  ]
+}

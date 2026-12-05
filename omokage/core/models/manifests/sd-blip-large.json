@@ -1,0 +1,42 @@
+{
+  "model": "sd-blip-large",
+  "repo": "Salesforce/blip-image-captioning-large",
+  "revision": "353689b859fcf0523410b1806dace5fb46ecdf41",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 4597,
+      "sha256": "cc1da94d8a57fe398a9fcb4abbf794237c168ee58d2015a106754fab9b008b17"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 445,
+      "sha256": "0aa66e2e9ac3ea3b5cd4388c35072e22db4e1cc1f96c7872bed07749c712ade1"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 711396,
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 527,
+      "sha256": "3169065562f0c7f9d8d046e797d1bf786f267defa3a52ad60faf2631d23a1937"
+    },
+    {
+      "path": "vocab.txt",
+      "size": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    {
+      "path": "model_large_caption.pth",
+      "size": 1785411505,
+      "sha256": "0d79b3b7c41478b5fe55c35b73ca6f3525a09708289371c6c0fac641e588287e"
+    }
+  ]
+}

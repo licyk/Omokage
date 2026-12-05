@@ -1,0 +1,39 @@
+diff --git a/dist/cjs/generator.cjs b/dist/cjs/generator.cjs
+index 0219459ae5fd112c074446412e9696bf36d0fb71..2cbd287704e5dfa32c5003a689d6717f9898073c 100644
+--- a/dist/cjs/generator.cjs
++++ b/dist/cjs/generator.cjs
+@@ -250,7 +250,7 @@ var Generator = class Generator {
+ 			acc,
+ 			routeFileResult
+ 		});
+-		let routeTreeContent = buildResult.routeTreeContent;
++		let routeTreeContent = buildResult.routeTreeContent.replace(/(\bfrom\s+|\bimport\(\s*)(['"])\.\//g, "$1$2@/");
+ 		routeTreeContent = this.config.enableRouteTreeFormatting ? await require_utils.format(routeTreeContent, this.config) : routeTreeContent;
+ 		let newMtimeMs;
+ 		if (this.routeTreeFileCache) if (this.routeTreeFileCache.fileContent === routeTreeContent) {} else newMtimeMs = (await this.safeFileWrite({
+diff --git a/dist/esm/generator.js b/dist/esm/generator.js
+index 4644813cfaf2440f27e789a62b1ecfdfbfbef6dd..c2f86944d260123484d29be0bed5ab796daafa2e 100644
+--- a/dist/esm/generator.js
++++ b/dist/esm/generator.js
+@@ -246,7 +246,7 @@ var Generator = class Generator {
+ 			acc,
+ 			routeFileResult
+ 		});
+-		let routeTreeContent = buildResult.routeTreeContent;
++		let routeTreeContent = buildResult.routeTreeContent.replace(/(\bfrom\s+|\bimport\(\s*)(['"])\.\//g, "$1$2@/");
+ 		routeTreeContent = this.config.enableRouteTreeFormatting ? await format(routeTreeContent, this.config) : routeTreeContent;
+ 		let newMtimeMs;
+ 		if (this.routeTreeFileCache) if (this.routeTreeFileCache.fileContent === routeTreeContent) {} else newMtimeMs = (await this.safeFileWrite({
+diff --git a/src/generator.ts b/src/generator.ts
+index e8cd170e40674a60779ae520d777e5d36a679894..951b221e1c8a92b2f36eefd8cfffd1f06e9561e9 100644
+--- a/src/generator.ts
++++ b/src/generator.ts
+@@ -543,7 +543,7 @@ export class Generator {
+       acc,
+       routeFileResult,
+     })
+-    let routeTreeContent = buildResult.routeTreeContent
++    let routeTreeContent = buildResult.routeTreeContent.replace(/(\bfrom\s+|\bimport\(\s*)(['"])\.\//g, '$1$2@/')
+ 
+     routeTreeContent = this.config.enableRouteTreeFormatting
+       ? await format(routeTreeContent, this.config)

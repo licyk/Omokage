@@ -1,0 +1,52 @@
+{
+  "model": "blip2-flan-t5-xl-coco",
+  "repo": "Salesforce/blip2-flan-t5-xl-coco",
+  "revision": "c9ae253c75005208861ffa6743b245a30a69a98a",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 7682,
+      "sha256": "c34050b49a47cee352e2247697587c6c85412d0ea8349efec353b4732f09752d"
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size": 9443537176,
+      "sha256": "5a6b826f95f42dd890d374a263aa7d6755759cd669a0dbb43888428d50b61ec0"
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size": 6328783032,
+      "sha256": "7a17fca1a2e1888af41bff4c09f0e760ebcf14cc3bc26e98c9585b173f6e47c0"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 133237,
+      "sha256": "e6cac64f6efd6e7bef70e6e9d3d32264ff55615d2e896d7a6ea72d1cc15be71d"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 432,
+      "sha256": "bbf224f68eb9f3ab4cfb3da03a37949b2d6a25449384b080caf1c1899d01ff02"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 2201,
+      "sha256": "5c87151ef0f72a99d1f766a4c418bd2a1f90aaa30a8e22fe5eca9641daebb64f"
+    },
+    {
+      "path": "spiece.model",
+      "size": 791656,
+      "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 2422164,
+      "sha256": "d7af4599a1914d04aaf44839418757f40ccca4c78033edeba369484978378335"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 2536,
+      "sha256": "01ab832076acc18cb4b6571e75d8ce9db7675ea39eeff173762c2ab849bcab79"
+    }
+  ]
+}

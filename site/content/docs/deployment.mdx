@@ -1,0 +1,17 @@
+---
+title: 部署工作台与远端计算节点
+description: 配置持久化目录、URL 前缀、访问令牌和私有证书。
+---
+
+在存放数据集的机器启动工作台。数据和权重应放在持久化目录。目录选择器显示服务端文件，Unix 使用冒号分隔可浏览的根目录，Windows 使用分号。
+
+```sh
+export OMOKAGE_DATA_DIR=/srv/omokage/state
+export OMOKAGE_MODEL_DIR=/srv/omokage/models
+export OMOKAGE_BROWSE_ROOTS=/srv/photos:/srv/omokage/models
+omokage webui --prefix /tools/images
+```
+
+反向代理应转发 URL 前缀，允许 API 流式响应。可在服务端设置 `OMOKAGE_ACCESS_TOKEN`，用浏览器打开带前缀的地址并输入同一令牌。模型导入、服务配置等管理操作要求回环连接。
+
+在计算节点运行 `omokage agent`。在工作台服务端环境变量中保存节点令牌，进入「设置 → 远端主机」，填写节点地址和变量名。节点通过私有 CA 签发的 HTTPS 证书提供服务时，填写工作台服务器上 PEM 证书的绝对路径。刷新节点以查看设备和已安装模型，然后进入引擎页面选择该主机。权重和运行时依赖应安装在执行推理的节点上。

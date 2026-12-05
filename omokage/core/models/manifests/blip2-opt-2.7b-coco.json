@@ -1,0 +1,57 @@
+{
+  "model": "blip2-opt-2.7b-coco",
+  "repo": "Salesforce/blip2-opt-2.7b-coco",
+  "revision": "cda95b9319b722f79c9451a3d8ff92eea02048dc",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 6962,
+      "sha256": "ad744f50c363de47a8e42ae3b53953dd473074743bc78abf5c81b40767fd2081"
+    },
+    {
+      "path": "merges.txt",
+      "size": 456356,
+      "sha256": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size": 9998365880,
+      "sha256": "2e42fbb755c1e6f20163897c930b21195991f30dfd82d17cf65ccf992d4e8c69"
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size": 5497664472,
+      "sha256": "ec126c79363120a346db188eb3524a07547f4fdd6d63a049d855650444dedd4f"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 126730,
+      "sha256": "4fcaa00c9b5edbad0c9dfc02c9f164eca754bd7e257b8b2f4a35c4351e04a173"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 432,
+      "sha256": "bbf224f68eb9f3ab4cfb3da03a37949b2d6a25449384b080caf1c1899d01ff02"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 548,
+      "sha256": "edbf5e1520a90884935090c0cfb0e50e7c9c138906936d43bee1496f3af22094"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 2108602,
+      "sha256": "d07207bc4288996680dac7fb40b3b212ab3f7a7610ba58c6ab5c6b732e4309e0"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 904,
+      "sha256": "de07740f853d38b3fdda326d86d62e052850e2a4dd5f9631f626427f73b63bf4"
+    },
+    {
+      "path": "vocab.json",
+      "size": 798293,
+      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e"
+    }
+  ]
+}

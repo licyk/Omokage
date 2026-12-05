@@ -1,0 +1,17 @@
+---
+title: 接入推理引擎或训练方法
+description: 注册入口点和模型，让结果通过统一运行时流式返回。
+---
+
+在插件的 `pyproject.toml` 注册引擎类，将包安装到服务环境并重启服务，使目录重新发现插件。
+
+```toml
+[project.entry-points."omokage.engines"]
+studio = "studio.engine:StudioEngine"
+```
+
+将 `omokage-models.json` 放入发行包的元数据目录。`models` 和 `parameters` 的格式见内置目录 `omokage/core/models/models.json`。模型的 `parameters` 分组与入口点同名。在包依赖中声明兼容的 Omokage 版本。选配的 `licence_key`、`licence_text`、`variant_licences` 会在选择模型时显示。
+
+实现 `Engine.__init__(model, path, options)`、`infer(images, options, params, stop)` 和 `close()`。推理迭代器返回批内图片索引、事件名和负载，例如 `(0, "item.result", {"text": caption})`。在处理单元之间响应取消，通过 `close()` 释放资源。要在引擎管理页提供额外操作，在 `operations` 声明名称，并实现 `operation(name, payload, context)`。
+
+在 `training_methods` 声明可导入的 `entry`，例如 `studio.train:fit`。通过 `hyperparams` 描述字段类型、默认值、枚举或数值范围。训练入口接收 `path`、`device`、`options`、`samples`、`output`、`stop`、`progress` 关键字参数。从 `options.hyperparams` 取已填写的参数，未填写时使用方法默认值。将与基础模型配置兼容的产物写入 `output`。调用 `progress(step, loss, {"accuracy": score}, "validation")` 即可按阶段记录指标，用户能在实验页切换查看。

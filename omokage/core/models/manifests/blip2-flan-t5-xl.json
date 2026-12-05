@@ -1,0 +1,67 @@
+{
+  "model": "blip2-flan-t5-xl",
+  "repo": "Salesforce/blip2-flan-t5-xl",
+  "revision": "0eb0d3b46c14c1f8c7680bca2693baafdb90bb28",
+  "files": [
+    {
+      "path": "added_tokens.json",
+      "size": 23,
+      "sha256": "61cc266f300a23591ea4c0d216f64b4af16b6ef372c4083ca0a111d667c3df76"
+    },
+    {
+      "path": "config.json",
+      "size": 2224,
+      "sha256": "e84bd1b01fd28fdddc25c28116473d86c4f9968e739ff48daab317480c863b96"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 168,
+      "sha256": "a87bb55053109274ee3adf4c506e4994959233be2071e87dee239a7b6feea5e4"
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size": 9961318232,
+      "sha256": "23bb7a7a78644afa9a138dd6c4360edf51ca5fc6da1c5d01f147b964ad7c0c6d"
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size": 5808636312,
+      "sha256": "c77bd5bcdbc0945c57444d34d28bd4452dc715c3d8aef54e2e91459fdafb7e03"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 127890,
+      "sha256": "544765d9d3c33ee9f875a4f196a8a76d7ef4be9cbe1284f3ae2a4888565c6529"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 432,
+      "sha256": "231d39b9cf3312f5ea2d82b6ea0a2da82cb5b1bd492ccb9feb7dde1303b2dfb5"
+    },
+    {
+      "path": "processor_config.json",
+      "size": 68,
+      "sha256": "5d33768c38eb7d1963c10c78f2753f6de714ff96744217cf9b2647d83abd016a"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 2543,
+      "sha256": "7a1985a994c41886db38c719d2a3d2f40606663cc19d7c5d6a85d349320e06d2"
+    },
+    {
+      "path": "spiece.model",
+      "size": 791656,
+      "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 2422417,
+      "sha256": "9e7f8634597e8e717576e3ff4007b63b1c5c059e20b26d4fd9fe483f24f9efd3"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 20984,
+      "sha256": "d9b923bf12b1a3e040f719270a5c84745ed4a16468d0ef81b5e72463dca4d30b"
+    }
+  ]
+}

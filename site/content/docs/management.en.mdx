@@ -1,0 +1,20 @@
+---
+title: Manage models, devices and remote hosts
+description: Import weights, route an engine and diagnose resource usage.
+---
+
+## Install and verify weights
+
+In **Model library**, search by name or ID and filter by installation status. Download a model, follow its progress, verify the local files or unload its idle resident instance. Under **Import weights**, enter a directory on the server, identify it and choose a matching profile for import. To create a custom model, supply a directory or supported archive, template and a name such as `studio-blip`, then register it. The model identifier accepts letters, digits, underscores, hyphens and periods. **Shared assets** shows a file's cache status and the models using the same digest.
+
+## Manage local and remote engines
+
+Open **Engines** to enable or disable an engine, accept its declared licences and run operations advertised by a plugin. Operations take a model and JSON input. Local filesystem imports and service configuration require a loopback connection.
+
+Start a worker with `omokage agent`. Under **Settings → Remote hosts**, enter a name and the agent URL. For a protected worker, specify the name of an environment variable containing its token in the host process. Refresh the entry to read its models and devices, then select that host for the engine in the library. Select **Local** to use the local engine again.
+
+## Configure the service
+
+**Compute** is four groups — what runs at once, memory, processor and acceleration — covering job concurrency, microbatching, transfers, memory reserves, weight residency, allocators and the TF32-style flags. **Training** is two: the hardware a run starts from and how the run goes. **Downloads** picks among Hugging Face, HF Mirror and ModelScope with switches, plus a custom endpoint tried after them in the order shown. Under **Diagnostics**, inspect device usage, release idle models, or run diagnostics on demand. After moving stored files, use **Storage** to preview old and new path matches before applying repairs.
+
+To mount the workbench below a URL prefix, start it with `omokage webui --prefix /tools/images` and open the printed URL. Set `OMOKAGE_ACCESS_TOKEN` in the server environment to require a token. Enter it in the workbench to authenticate API and event requests. **Appearance** saves the theme, accent colour, contrast and motion preference. The toolbar lets you choose English, Chinese or the system language.

@@ -1,0 +1,23 @@
+---
+title: 在 Python 应用中嵌入工作台
+description: 在进程内启动服务并获取实际监听地址。
+---
+
+`OmokageServer` 在后台线程启动 API 和随包提供的界面。上下文管理器分配可用端口，在退出时关闭服务。
+```python
+import os
+from pathlib import Path
+
+import httpx
+from omokage.embed import OmokageServer
+
+token = os.environ["OMOKAGE_ACCESS_TOKEN"]
+with OmokageServer(Path("state"), token=token, prefix="tools/images") as server:
+    headers = {"Authorization": f"Bearer {token}"}
+    with httpx.Client(base_url=server.url + "/api/v1/", headers=headers) as client:
+        print(client.get("health").raise_for_status().json())
+    print(server.url)
+    input("按回车停止服务。")
+```
+
+在 WebView 中加载界面时，安装含前端资源的 wheel，并在用户操作期间保持上下文打开。嵌入式客户端可使用与 CLI 相同的 multipart 请求发送图片，通过 NDJSON 读取增量事件。

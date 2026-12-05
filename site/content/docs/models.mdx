@@ -1,0 +1,26 @@
+---
+title: 模型、后端与显存
+description: 根据任务选择标签、描述或对话模型，配置权重放置。
+---
+
+| 任务 | 可选模型 | 安装选项 |
+| --- | --- | --- |
+| 带分类置信度的标签 | WD 与 CL，默认 `wd-vit-v3` | `tags` |
+| 自然语言描述 | BLIP、BLIP-2 OPT / Flan-T5、GIT | `captions` |
+| 有指令的描述 | SmolVLM2、Qwen2.5-VL、JoyCaption、ToriiGate、LLaVA-OneVision、Qwen3-VL | `captions` |
+| sd-scripts 输出 | WD ONNX、优化 CL、WD SavedModel、BLIP .pth、GIT TextCaps | 按模型选择 `sd-tags`、`savedmodel` 或 `captions` |
+
+完整 ID、语言、可调整阈值和提示预设见 `omokage models --json`。自定义权重目录通过 `OMOKAGE_MODEL_DIR` 指定，每个模型使用与 ID 同名的子目录。使用兼容的独立脚本权重时，保留清单要求的文件名和标签映射。模型卡中的使用条件适用于相应权重。
+
+```sh
+omokage inspect image.png --model blip-large --prompt '' --params '{"numBeams":1}' --jsonl
+omokage inspect image.png --model wd-vit-v3 --device cuda --weight-budget-mb 180
+```
+
+WD ViT v3 的原生分层路径需要 `native`。ONNX 分图需要 `onnx` 和对应设备的 ONNX Runtime。权重预算以 MiB 计，激活、CUDA 上下文与生成缓存还需要额外显存。整图和分图的实际峰值取决于图优化与执行提供程序；显存足够时可使用默认全常驻。
+
+要加载同格式的本地模型，可使用 `--model-path DIR` 配合相应的 `--model`。例如独立优化 CL 选择直接包含 `model_optimized.onnx` 和 `tag_mapping.json` 的目录。自定义结果的修订记为 `local`，任务快照记录实际目录。
+
+工作台的「模型管理」可预下载、查看进度、从内存卸载或删除安装文件。也可运行 `omokage download MODEL`、`omokage runtime`、`omokage unload MODEL`。管理运行中服务的磁盘文件时使用 `omokage remove MODEL --server http://127.0.0.1:7870`。
+
+用 `omokage devices` 查看可用设备和注意力实现，使用 `--device cuda:1` 选择第二张可见 GPU。注意力优先使用工作台或 CLI 的单次请求设置，其次是模型管理页引擎卡片上保存的默认注意力，最后使用 `OMOKAGE_ATTENTION`；模型不支持所选实现时退回自动。每个设备默认常驻一个模型，Web 服务默认回收空闲十分钟的模型。可通过 `OMOKAGE_MAX_RESIDENT` 和 `OMOKAGE_IDLE_MINUTES` 调整。

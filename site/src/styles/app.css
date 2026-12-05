@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+.product-home {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 6rem) clamp(1rem, 4vw, 4rem);
+}
+.home-intro,
+.home-install,
+.guide-links {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+.home-intro {
+  grid-template-columns: 0.8fr 1.4fr;
+}
+.home-intro h1 {
+  font-size: clamp(3.8rem, 6.7vw, 7rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.065em;
+}
+.home-intro p {
+  max-width: 27rem;
+  margin: 1.5rem 0;
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+}
+.home-link {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.7rem 1.1rem;
+  border-radius: 2rem;
+  background: var(--color-fd-foreground);
+  color: var(--color-fd-background);
+}
+.home-intro img {
+  width: 100%;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.8rem;
+}
+.home-intro figcaption {
+  font-size: 0.75rem;
+  margin-top: 0.65rem;
+  color: var(--color-fd-muted-foreground);
+}
+.home-intro figcaption a {
+  text-decoration: underline;
+}
+.home-install {
+  grid-template-columns: 1fr minmax(0, 1.4fr);
+  border-block: 1px solid var(--color-fd-border);
+  padding-block: 2rem;
+  margin-block: clamp(2rem, 5vw, 5rem) 2rem;
+}
+.product-home h2 {
+  font-size: 1.26rem;
+  font-weight: 620;
+}
+.home-install p,
+.guide-links p {
+  margin-top: 0.5rem;
+  color: var(--color-fd-muted-foreground);
+}
+.home-install pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1.25rem;
+  background: var(--color-fd-muted);
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+}
+.guide-links {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+}
+.guide-links h2 {
+  margin-top: 0.85rem;
+}
+.guide-links a:hover h2 {
+  text-decoration: underline;
+}
+@media (max-width: 780px) {
+  .home-intro,
+  .home-install,
+  .guide-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-sections {
+  position: sticky;
+  top: var(--fd-nav-height, 4rem);
+  z-index: 2;
+  display: flex;
+  width: fit-content;
+  gap: 1rem;
+  padding: .55rem .85rem;
+  margin-bottom: 1.5rem;
+  background: var(--color-fd-background);
+  border: 1px solid var(--color-fd-border);
+  border-radius: 2rem;
+}
+.home-sections [aria-current] { text-decoration: underline; text-underline-offset: .25em; }
+.product-home section { scroll-margin-top: 8rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home-sections) { scroll-behavior: smooth; }
+}

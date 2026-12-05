@@ -1,0 +1,57 @@
+{
+  "model": "toriigate-v0.4-2b",
+  "repo": "Minthy/ToriiGate-v0.4-2B",
+  "revision": "3e798875f7cb24f2c3c25bcf4f2318a23409e50f",
+  "files": [
+    {
+      "path": "chat_template.json",
+      "size": 1050,
+      "sha256": "ad60d90252ed0b0705ba14e2d0ad0fec0beac1ea955642b54059b36052d8bc96"
+    },
+    {
+      "path": "config.json",
+      "size": 1196,
+      "sha256": "422adefa19e62dd175961cec85bc0400344fe5bf9b22bd1182e05aaae78556e0"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 272,
+      "sha256": "d2864bf1edea5863d331edfff48106b586a366f5a2c41aa77731fadc53aa25d2"
+    },
+    {
+      "path": "merges.txt",
+      "size": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "path": "model.safetensors",
+      "size": 4884798456,
+      "sha256": "138f6fc4ec7443f0a77d111e8dbb7fa163ec382032e03e5a79a22d7dad4f5ef4"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 56411,
+      "sha256": "260ab9fa1418d6d6ab79daa1d9da2c47264f3b72edb4630fc799077ac67d27c6"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 347,
+      "sha256": "b5eaad0c2815f07631535dcc58f3c462b0d73693638ad21d19f3c50820eae1cc"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 7029741,
+      "sha256": "cb63a0a23eef3d5b01063a9880a1925a65aaf4d1591d519910ee3527852950a0"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 4190,
+      "sha256": "ff5c4fd898fe8c39591eb70e5d39d2782802d4204d6ae9ba1223252f354842a0"
+    },
+    {
+      "path": "vocab.json",
+      "size": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ]
+}

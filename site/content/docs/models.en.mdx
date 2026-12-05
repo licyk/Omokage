@@ -1,0 +1,26 @@
+---
+title: Models, backends and memory
+description: Select a tagger or captioner and configure weight placement.
+---
+
+| Task | Model families | Install extra |
+| --- | --- | --- |
+| Scored tags | WD and CL, default `wd-vit-v3` | `tags` |
+| Captions | BLIP, BLIP-2 OPT / Flan-T5 and GIT | `captions` |
+| Instruction-based captions | SmolVLM2, Qwen2.5-VL, JoyCaption, ToriiGate, LLaVA-OneVision and Qwen3-VL | `captions` |
+| sd-scripts output | WD ONNX, optimized CL, WD SavedModel, original BLIP .pth and GIT TextCaps | `sd-tags`, `savedmodel` or `captions` according to the model |
+
+Run `omokage models --json` for exact IDs, languages, thresholds and presets. Set `OMOKAGE_MODEL_DIR` to a directory containing one subdirectory per model ID. Compatible script checkpoints use the filenames and label maps listed in the manifest. Consult each checkpoint's model card for its terms of use.
+
+```sh
+omokage inspect image.png --model blip-large --prompt '' --params '{"numBeams":1}' --jsonl
+omokage inspect image.png --model wd-vit-v3 --device cuda --weight-budget-mb 180
+```
+
+Native WD ViT v3 placement needs the `native` extra. ONNX partitions require `onnx` and a runtime for the chosen device. Weight budgets use MiB. Activations, the CUDA context and generation caches consume additional memory. Peak memory depends on graph optimizations and the execution provider. Use default resident execution when the model fits.
+
+To load a compatible local checkpoint, pass `--model-path DIR` with the appropriate `--model` profile. For optimized CL, select the directory containing `model_optimized.onnx` and `tag_mapping.json`. The run records the local directory and reports the revision as `local`.
+
+Open the model library in the workbench to download weights, follow progress, unload a resident model or remove its installed files. The corresponding CLI commands include `omokage download MODEL`, `omokage runtime` and `omokage unload MODEL`. To remove files through a running server, use `omokage remove MODEL --server http://127.0.0.1:7870`.
+
+Run `omokage devices` to see available devices and attention implementations. Select the second visible GPU with `--device cuda:1`. Per-request attention takes precedence over the engine's default attention (set on its card under **Models → Engines**) and the global `OMOKAGE_ATTENTION` default; a model that cannot run the choice falls back to automatic. Each device keeps one model by default. The web service expires idle models after ten minutes. Set `OMOKAGE_MAX_RESIDENT` and `OMOKAGE_IDLE_MINUTES` to change these limits.

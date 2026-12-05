@@ -1,0 +1,16 @@
+---
+title: Install and inspect your first image
+description: Install Omokage locally and generate tags for one image.
+---
+
+Use Python 3.11 or later. From a source checkout, build the workbench and install the tagging backend.
+
+```sh
+(cd omokage/webui && bun install --frozen-lockfile && npm run build)
+python -m pip install -e '.[tags]'
+omokage inspect image.png --model wd-vit-v3
+```
+
+The first run downloads a pinned model revision. Use `omokage models --json` for dependencies, cache status and parameters. To install a built wheel, use `python -m pip install './omokage-0.1.0-py3-none-any.whl[tags]'`.
+
+Run `omokage webui` and open the address printed in the terminal. The default is local port 7870. If occupied, Omokage selects an available port.

@@ -1,0 +1,17 @@
+---
+title: Streaming API and troubleshooting
+description: Consume NDJSON and distinguish tag output, decoder output and weight transfers.
+---
+
+```sh
+curl -N -H 'Accept: application/x-ndjson' -F 'images=@image.png' \
+  -F 'options={"model":"wd-vit-v3"}' http://127.0.0.1:7870/api/v1/runs
+```
+
+Taggers return complete labels as each microbatch finishes. Single-beam captioning emits stable text through `text.delta`. Beam search returns the selected hypothesis once available. Each image ends with `item.result` or `item.error`. Read until `run.finished` or `run.error`. After a disconnect, retrieve saved items with `GET /api/v1/runs/{run_id}`. Cancel explicitly with `POST /api/v1/runs/{run_id}/cancel`.
+
+If the GPU backend fails to load, check ONNX Runtime execution providers and CUDA/cuDNN versions. Reduce batch size when memory runs low, then adjust the weight budget. A budget smaller than one operator or movable block produces an error. Some older BLIP-2 checkpoints give better results with an empty prompt. Use `--prompt ''` to try it.
+
+For parity testing, fix the image, checkpoint revision, precision, device and decoding parameters. Compare probabilities and label order for taggers, token IDs and rendered text for captioners. Record the random generator state and batch order for sampling. See `scripts/parity.py`, `scripts/compare.py`, `scripts/compare_sd.py` and `scripts/measure_onnx.py` in the checkout.
+
+On GPU memory exhaustion the runtime can retry unfinished images individually, use a smaller weight budget, then retry on CPU. Each `run.fallback` event identifies the device, batch size, weight budget and reason. On `item.reset`, clear that image's partial text before appending new deltas. Completed images keep their results. Use `--no-oom-fallback` to disable recovery.

@@ -1,0 +1,72 @@
+{
+  "model": "joycaption-beta-one",
+  "repo": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+  "revision": "ebf414ea497a020da0f82df3913e5b6cb8e9663a",
+  "files": [
+    {
+      "path": "chat_template.json",
+      "size": 1378,
+      "sha256": "03452cd8c685c1aac40a5ff9d837b9063ac56a5bde66ebe3c5b6e1031bdd20be"
+    },
+    {
+      "path": "config.json",
+      "size": 1809,
+      "sha256": "50439f33c87da33e9b6b3e087ec5ef92e75ff5414c6770106e71f75d78310cc3"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 219,
+      "sha256": "18db56f3cfe37e4cd50ab1c0fb3bb8fc60e93cedef2b31b34231304c2f888fc2"
+    },
+    {
+      "path": "model-00001-of-00004.safetensors",
+      "size": 4886313648,
+      "sha256": "04d8ecbd58ed2c84ad18903b52aa61a2166afaf06edccdd1cfa6154f9985c8a5"
+    },
+    {
+      "path": "model-00002-of-00004.safetensors",
+      "size": 4999820904,
+      "sha256": "625bb6363961159a7b244fb43bf226f4cc0a7efd9ea00dc888359a5d0273040c"
+    },
+    {
+      "path": "model-00003-of-00004.safetensors",
+      "size": 4915917680,
+      "sha256": "cecdbab8cd8952b6a7c2043b669a43a71ca06c98745d1f9c2a2456ca0e488875"
+    },
+    {
+      "path": "model-00004-of-00004.safetensors",
+      "size": 2158029896,
+      "sha256": "114f0294c6122541cf9648c3d249df70121fa5fdbf501bab77ebe645bf101469"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 76087,
+      "sha256": "2104394fa4c91e9111c147ba228c914d32aa93feb0f6631f398436374df5d873"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 393,
+      "sha256": "e139cfba814970223df079fbaee21a2847b03926609a1542ee730f5eb7b9c47d"
+    },
+    {
+      "path": "processor_config.json",
+      "size": 195,
+      "sha256": "2531e77d2d096a159fd6dcd9e8a113af2cb75e768c02cd05af8aed972726feb4"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 296,
+      "sha256": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 17209920,
+      "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 51899,
+      "sha256": "e12c89c54bf8ec0dce718ea9e32a19a47f5aefb84211be18d095d1533d4a95dd"
+    }
+  ]
+}

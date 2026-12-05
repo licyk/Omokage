@@ -1,0 +1,17 @@
+{
+  "model": "sd-wd14-swinv2-v2",
+  "repo": "SmilingWolf/wd-v1-4-swinv2-tagger-v2",
+  "revision": "cdb0c7fdc70646f0af29c6f80f8df564344a69b6",
+  "files": [
+    {
+      "path": "model.onnx",
+      "size": 455409152,
+      "sha256": "04ec04fdf7db74b4fed7f4b52f52e04dec4dbad9e4d88d2d178f334079a29fde"
+    },
+    {
+      "path": "selected_tags.csv",
+      "size": 253906,
+      "sha256": "8c8750600db36233a1b274ac88bd46289e588b338218c2e4c62bbc9f2b516368"
+    }
+  ]
+}
