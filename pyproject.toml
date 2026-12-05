@@ -35,7 +35,12 @@ include = ["omokage*"]
 "omokage.webui" = ["dist/**/*"]
 
 [dependency-groups]
-dev = ["pytest", "ruff", "ty", "python-socketio[client]>=5.11,<6"]
+# What the checks need, by what they check. `uv sync --group <name>` installs one; the workflows name a
+# group rather than listing packages, so these stay the one place a test dependency is declared.
+#   dev      lint, types and the unit suite (the tagger engines' tests build tiny ONNX models)
+#   e2e      the browser suite on top of dev, which drives Playwright and reads socket.io channels
+dev = ["pytest", "pytest-cov", "ruff", "ty", "httpx", "tomli-w", "Pillow", "numpy", "onnx", "onnxruntime", "python-socketio[client]>=5.11,<6"]
+e2e = [{ include-group = "dev" }, "playwright"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
