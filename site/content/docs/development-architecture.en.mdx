@@ -1,0 +1,46 @@
+---
+title: "Architecture"
+description: "Layers, service assembly, jobs and event flow, and the model runtime."
+icon: Network
+---
+
+Omokage is structured as `CLI → core ← HTTP`: the command line and the HTTP API handle transport and presentation only, while the business logic lives in `core` and is shared.
+
+## Directories
+
+| Path | Contents |
+| --- | --- |
+| `omokage/cli/` | Typer commands; `app.py` registers them, `factory.py` handles common options and error output |
+| `omokage/api/` | The FastAPI application; `app.py` is the app factory, `routers/` holds the route groups |
+| `omokage/core/` | Business logic: `inference`, `jobs`, `models`, `datasets`, `training`, `settings` |
+| `omokage/runtime/` | The model runtime: loading, placement, eviction, remote calls |
+| `omokage/engines/` | The engine implementations |
+| `omokage/webui/` | The Vue workbench (`src/`) and its build output (`dist/`) |
+
+## Service assembly
+
+`create_app()` assembles the configuration, the model catalogue and the lightweight services at startup, and injects them through `app.state.service`; routes reach the instances via `request.app.state`. The CLI uses the same services, with a context manager owning their lifetime.
+
+Heavy imports (torch, onnxruntime, engine modules) are deferred until they are really needed, so `omokage --help`, the API routes and the frontend all work before any model is loaded.
+
+## Jobs
+
+Inspections, downloads and training are all jobs. A job has an owner, cancellation, device resources and a terminal state; single images and batches go through the same service. A queued job says what it is waiting for (a device, another job, another download).
+
+## Event flow
+
+One inspection produces events at two levels, run and image: `run.started`, `item.started`, `text.delta`, `item.result`, `item.error`, `item.reset`, `run.fallback`, `run.finished`, `run.error`.
+
+HTTP returns NDJSON through a `StreamingResponse`, and the workbench reads the response stream with `fetch`, decoding line by line. Global events (task progress, downloads) travel on a separate live stream that pushes across pages.
+
+## The model runtime
+
+- Models are **loaded lazily** per model and run configuration, then reused.
+- One model stays resident per device by default, evicted in least-recently-used order.
+- Inference and unloading exclude each other.
+- Explicit cancellation and the client disconnecting take the same cancel path.
+- When memory runs out it tries, in order: per-image retry, limited-memory mode, CPU fallback — and each recovery emits `run.fallback`.
+
+## Input handling
+
+Images go through one shared decode layer: EXIF orientation is applied, transparent pixels are composited onto white, and the result is converted to RGB. Engines receive an already-parsed image and inference configuration, and do not validate again.

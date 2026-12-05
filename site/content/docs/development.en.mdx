@@ -1,0 +1,28 @@
+---
+title: "Development"
+description: "For contributors: the development environment, conventions, architecture, adding an engine, the API, the web UI, tests and releases."
+icon: Wrench
+---
+
+This section is for people contributing changes to Omokage. To use Omokage, see the [Quick start](/docs/quick-start).
+
+## Before you start
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]" --group dev
+python scripts/dev.py web-install
+python scripts/dev.py check
+```
+
+<Cards>
+  <Card title="Setup" href="/docs/development-setup" description="Dependencies, the developer task scripts, running the API and workbench locally." />
+  <Card title="Conventions" href="/docs/development-conventions" description="Code style, boundary validation, comments and tests." />
+  <Card title="Architecture" href="/docs/development-architecture" description="Layers, service assembly, jobs and event flow." />
+  <Card title="Adding an engine" href="/docs/development-engine" description="Implement an engine or training method and register it in the catalogue." />
+  <Card title="API" href="/docs/development-api" description="Routes, request models, error codes and type generation." />
+  <Card title="Web UI" href="/docs/development-webui" description="Frontend structure, the component library, state and streaming reads." />
+  <Card title="Testing" href="/docs/development-testing" description="Unit tests, browser tests, engine tests and the smoke test." />
+  <Card title="Releasing" href="/docs/development-release" description="The version file, building wheels, CI and publishing to PyPI." />
+</Cards>

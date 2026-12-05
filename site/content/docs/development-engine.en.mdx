@@ -1,0 +1,65 @@
+---
+title: "Adding an engine"
+description: "Implement an inference engine or a training method, register its entry point and models, and stream results through the shared runtime."
+icon: Plug
+---
+
+A plugin can add an inference engine or a training method without changing Omokage's source: implement the interface, declare the models in the package metadata, and the catalogue discovers it once installed.
+
+## Registering the entry point
+
+Register the engine class in the `omokage.engines` group in the plugin's `pyproject.toml`:
+
+```toml
+[project.entry-points."omokage.engines"]
+studio = "studio.engine:StudioEngine"
+```
+
+The entry point's name is the engine name (a model's `parameters` field refers to it).
+
+## Declaring models
+
+Put `omokage-models.json` in the distribution's metadata directory. The format of `models` and `parameters` is that of the built-in catalogue, `omokage/core/models/models.json`; a model's `parameters` group has the same name as the entry point.
+
+Declare a compatible Omokage version range in the package's dependencies, and the catalogue decides from it whether the engine is usable. The optional `licence_key`, `licence_text` and `variant_licences` are shown when a model is selected and must be accepted by the user.
+
+## Implementing the engine
+
+Subclass `omokage.runtime.engine.Engine` and implement three methods:
+
+```python
+class StudioEngine(Engine):
+    def __init__(self, model: Model, path: Path, options: Options) -> None: ...
+
+    def infer(self, images: list[Image.Image], options: Options, params: dict, stop: Event, /) -> Iterator[tuple[int, str, dict]]: ...
+
+    def close(self) -> None: ...
+```
+
+- The `infer` iterator yields **the image index within the batch, an event name and a payload**, for example `(0, "item.result", {"text": caption})`.
+- Check `stop` between units of work so cancellation is honoured.
+- Release resources in `close()`.
+
+An engine receives an already-parsed image and inference configuration: EXIF, transparent pixels and colour conversion are handled by the shared decode layer.
+
+## Engine operations
+
+To offer extra actions on the engine page, declare their names under `operations` in the metadata and implement:
+
+```python
+def operation(self, name: str, payload: dict, context: OperationContext) -> Any: ...
+```
+
+## Training methods
+
+Declare an importable `entry` under `training_methods`, for example `studio.train:fit`, and describe the fields with `hyperparams`: their type, default, and enum or numeric range.
+
+The training entry takes the keyword arguments `path`, `device`, `options`, `samples`, `output`, `stop` and `progress`:
+
+- Read the filled-in parameters from `options.hyperparams`, falling back to the method's defaults.
+- Write artefacts compatible with the base model's configuration into `output`.
+- Call `progress(step, loss, {"accuracy": score}, "validation")` to record metrics per stage, which users can switch between on the experiment page.
+
+## Installing and discovery
+
+Install the plugin into the Python environment that runs the server and **restart the server**, so the catalogue discovers it. After that, `omokage models --json` and the workbench's model picker both list the new models.

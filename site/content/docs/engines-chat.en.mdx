@@ -1,0 +1,46 @@
+---
+title: "Conversational engines"
+description: "chat_vlm and chat-pixels: instruction-following captions, prompt presets, output language and memory."
+icon: Bot
+---
+
+`chat_vlm` and `chat-pixels` hand the image to a conversational vision model, which writes a caption following your instruction. You give an instruction and choose an output language the model supports. How much of the generation length and image size you can tune depends on the model, and larger inputs use more memory.
+
+## Models
+
+| Model ID | Name | Engine | Languages | Licence |
+| --- | --- | --- | --- | --- |
+| `smolvlm2-2.2b` | SmolVLM2 2.2B | `chat_vlm` | English | Apache-2.0 |
+| `llava-onevision-0.5b` | LLaVA-OneVision 0.5B | `chat_vlm` | English | Apache-2.0 |
+| `joycaption-beta-one` | JoyCaption Beta One | `chat_vlm` | English | Llama 3.1 Community License |
+| `qwen2.5-vl-7b` | Qwen2.5-VL 7B | `chat-pixels` | Chinese, English | Apache-2.0 |
+| `qwen3-vl-4b` | Qwen3-VL 4B | `chat-pixels` | Chinese, English | Apache-2.0 |
+| `toriigate-v0.4-2b` | ToriiGate v0.4 2B | `chat-pixels` | English | Apache-2.0 |
+
+For Chinese output, pick a Qwen model. JoyCaption uses the Llama 3.1 Community License; check its terms before use.
+
+## Prompt presets
+
+`promptPreset` offers ready-made instructions:
+
+| Preset | Use |
+| --- | --- |
+| `custom` | The prompt you write yourself (default) |
+| `straightforward` | A brief caption, good for a quick check |
+| `descriptive` | A detailed caption that emphasises what is in the picture |
+| `training_prompt` | A caption for training, suited to diffusion models |
+| `booru` | Only comma-separated tag text; **no trustworthy confidence** |
+
+## Parameters
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `maxNewTokens` | 192 | The longest text to generate; training captions usually use 96–256 |
+| `numBeams` | | Beam count: 1 is fastest; higher may be steadier but slower |
+| `promptPreset` | `custom` | The prompt preset |
+
+## Memory
+
+These models need the `captions` extra, which brings torch. Models at the 7B scale need a weight budget on a 24 GiB GPU (5000–6000 MiB in measurements); 2B models stay resident.
+
+On CPU these models are slow: a 7B model took over a minute to two minutes in measurements, and the 0.5B LLaVA-OneVision about two minutes. Figures are in [Performance](/docs/advanced-performance).

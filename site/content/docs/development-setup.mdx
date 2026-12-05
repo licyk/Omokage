@@ -1,0 +1,71 @@
+---
+title: "开发环境"
+description: "依赖、开发任务脚本，以及在本地运行 API 和工作台。"
+icon: Terminal
+---
+
+## 需要的工具
+
+| 工具 | 用途 |
+| --- | --- |
+| Python 3.11+ | 运行时 |
+| [uv](https://docs.astral.sh/uv/) | 安装依赖、构建 wheel |
+| [bun](https://bun.sh) | 前端和文档站的依赖与构建 |
+
+## 安装
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]" --group dev
+python scripts/dev.py web-install     # 前端依赖
+python scripts/dev.py site-install    # 文档站依赖
+```
+
+依赖组在 `pyproject.toml` 的 `[dependency-groups]` 中声明：
+
+| 组 | 内容 |
+| --- | --- |
+| `dev` | pytest、pytest-cov、ruff、ty、httpx、onnx、onnxruntime 等 |
+| `e2e` | `dev` 加上 playwright |
+
+CI 用 `uv pip install -e . --group dev` 安装，不手写依赖列表。
+
+## 开发任务
+
+所有开发任务都通过 `scripts/dev.py` 运行：`python scripts/dev.py` 列出全部任务。
+
+| 任务 | 作用 |
+| --- | --- |
+| `dev` | 同时启动可重载的 API 和 Vite 工作台（<kbd>Ctrl</kbd>+<kbd>C</kbd> 停止） |
+| `api-dev` | 只启动 API |
+| `web-dev` | 只启动 Vite（需要 API 已在运行） |
+| `web` | 构建工作台到 `omokage/webui/dist` |
+| `lint` | `ruff check` 和 `ruff format --check` |
+| `format` | `ruff format` 和安全的自动修复 |
+| `typecheck-py` | `ty` 检查 `omokage`、`tests`、`scripts` |
+| `test-py` | pytest |
+| `test-web` | 前端测试和类型检查 |
+| `test-site` | 文档站测试和类型检查 |
+| `test-e2e` | 在无头浏览器中驱动构建好的工作台 |
+| `typegen` | 从 OpenAPI 重新生成前端类型 |
+| `typegen-check` | 检查提交的类型是否与当前 schema 一致 |
+| `wheels` | 构建 sdist 和带工作台的 wheel |
+| `smoke` | 在干净环境中测试安装好的 wheel |
+| `check` | lint、类型、测试、站点测试和类型新鲜度 |
+
+`check` 是提交前应该跑的那一个。
+
+## 本地运行
+
+```bash
+python scripts/dev.py dev
+```
+
+这会同时启动 API（默认 7870）和 Vite 开发服务器（默认 5173），前端请求代理到 API。前端开发代理指向的后端可用 `OMOKAGE_BACKEND` 指定。
+
+调试 CLI：
+
+```bash
+python scripts/dev.py debug inspect image.png --device cpu
+```

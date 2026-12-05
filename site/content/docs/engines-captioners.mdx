@@ -1,0 +1,49 @@
+---
+title: "描述引擎"
+description: "legacy_image_to_text：BLIP、BLIP-2 与 GIT 的描述生成、提示词、解码参数与流式输出。"
+icon: MessageSquareText
+---
+
+`legacy_image_to_text` 用 BLIP、BLIP-2 和 GIT 生成一句英文描述。从模型的默认提示词和语言开始，单束解码支持增量文本。
+
+## 模型
+
+| 模型 ID | 名称 | 语言 | 许可 |
+| --- | --- | --- | --- |
+| `blip-large` | BLIP Large | 英文 | BSD-3-Clause |
+| `git-large-coco` | GIT Large COCO | 英文 | MIT |
+| `blip2-opt-2.7b` | BLIP-2 OPT 2.7B | 英文 | MIT |
+| `blip2-opt-2.7b-coco` | BLIP-2 OPT 2.7B COCO | 英文 | MIT |
+| `blip2-opt-6.7b` | BLIP-2 OPT 6.7B | 英文 | MIT |
+| `blip2-opt-6.7b-coco` | BLIP-2 OPT 6.7B COCO | 英文 | MIT |
+| `blip2-flan-t5-xl` | BLIP-2 FLAN-T5 XL | 英文 | MIT |
+| `blip2-flan-t5-xl-coco` | BLIP-2 FLAN-T5 XL COCO | 英文 | MIT |
+| `blip2-flan-t5-xxl` | BLIP-2 FLAN-T5 XXL | 英文 | MIT |
+
+BLIP 和 BLIP-2 支持文本提示词，GIT 只使用图片。带 `-coco` 后缀的是在 COCO 上微调的版本，描述更偏向常见场景。FLAN-T5 三项另需 SentencePiece。
+
+## 参数
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| `maxNewTokens` | 64 | 生成的最大长度 |
+| `numBeams` | 3 | 束数：更高通常更稳定，但更慢且占更多显存 |
+| `doSample` | 关 | 开启后可用温度和 Top-P 生成更多样的描述 |
+| `temperature` | | 采样温度（需要 `doSample`） |
+| `topP` | | Top-P（需要 `doSample`） |
+
+## 提示词
+
+`--prompt` 写提示词，留空用模型默认。BLIP 系列的默认提示词是训练描述指令；部分旧 BLIP-2 检查点更适合**空提示词**，输出异常时用 `--prompt ''` 验证。
+
+## 流式输出
+
+单束解码（`numBeams: 1`）时通过 `text.delta` 事件返回稳定的增量文本。束搜索在选定候选后返回完整的逐图结果，不给增量。
+
+## 显存与速度
+
+这类模型需要 `captions` 附加依赖（带 torch）。`blip-large` 和 `git-large-coco` 在 CPU 上几秒内完成，BLIP-2 的 6.7B 和 FLAN-T5 XXL 需要权重预算才能在 24 GiB 显卡上运行。实测数据见[性能](/docs/advanced-performance)。
+
+## 训练
+
+内置训练方法支持 BLIP：用已审核的数据集微调解码器最后一层。插件可以提供其他训练方法，见[训练](/docs/guide-train)。

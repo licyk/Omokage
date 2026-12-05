@@ -1,0 +1,124 @@
+---
+title: "HTTP API"
+description: "REST endpoints, NDJSON streaming events, live events, authentication and local-only operations."
+icon: Webhook
+---
+
+The server listens on `http://127.0.0.1:7870` by default, and every endpoint lives under `/api/v1`. With `--prefix` set, the prefix comes before `/api/v1`.
+
+## Submitting an inspection
+
+```sh
+curl -N -H 'Accept: application/x-ndjson' -F 'images=@image.png' \
+  -F 'options={"model":"wd-vit-v3"}' http://127.0.0.1:7870/api/v1/runs
+```
+
+The request is multipart: one or more `images` files plus an `options` JSON. The response's `Content-Type` is `application/x-ndjson`, one JSON event per line. Without `Accept: application/x-ndjson` it returns the final JSON snapshot.
+
+### Events
+
+| Event | Level | Meaning |
+| --- | --- | --- |
+| `run.started` | run | The run began |
+| `item.started` | image | This image started |
+| `text.delta` | image | Stable incremental text from a captioner |
+| `item.result` | image | The complete result for this image |
+| `item.error` | image | This image failed; the others continue |
+| `item.reset` | image | Clear the draft shown for this image (after a memory recovery) |
+| `run.fallback` | run | A recovery happened: actual device, batch size, weight budget and reason |
+| `run.finished` | run | The end, with `status` `completed` |
+| `run.error` | run | The whole run failed, with `code`, `message` and `detail` |
+
+A tagger returns the tags for each image in a micro-batch as soon as it finishes. A captioner returns stable text through `text.delta` under single-beam decoding; beam search returns the complete per-image result once a candidate is chosen. The stream ends at `run.finished` or `run.error`.
+
+Reading it takes care: one JSON line may span several chunks, one chunk may hold several lines, and a UTF-8 character may be split. Use a `TextDecoder` with a carry-over buffer and decode line by line.
+
+### Querying and cancelling
+
+```sh
+curl http://127.0.0.1:7870/api/v1/runs/RUN_ID          # the current state and the saved per-image results
+curl -X POST http://127.0.0.1:7870/api/v1/runs/RUN_ID/cancel
+```
+
+After the connection drops, `GET /api/v1/runs/{run_id}` returns the results already saved. Cancelling and the client disconnecting take the same cancel path.
+
+## Tasks
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/tasks` | List tasks, filtered by `state` or `kind` |
+| `GET` | `/tasks/{key}` | One task |
+| `GET` | `/tasks/{key}/log` | The task log |
+| `POST` | `/tasks/{key}/cancel` | Cancel |
+| `POST` | `/tasks/{key}/run-anyway` | Run even though another task holds the device |
+| `POST` | `/tasks/{key}/priority` | Change the priority |
+| `POST` | `/tasks/{key}/retry` | Retry, optionally only the failed part |
+| `DELETE` | `/tasks/{key}` | Delete |
+| `DELETE` | `/tasks` | Clear the finished tasks |
+
+`GET /events` is the live event stream (NDJSON), which pushes task and download progress across pages.
+
+## Models and runtime
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/models` | The model catalogue |
+| `GET` | `/models/{model_id}/readiness` | Files, runtime and engine policy |
+| `POST` | `/models/{model_id}/download` | Download the weights |
+| `POST` | `/models/{model_id}/unload` | Unload from memory |
+| `DELETE` | `/models/{model_id}` | Delete the files on disk |
+| `POST` | `/models/{model_id}/verify` | Check against the checksums |
+| `GET` | `/engines` | Engines and their settings |
+| `PATCH` | `/engines/{name}` | Update an engine's settings (local only) |
+| `GET` | `/assets` | Shared files |
+| `GET` | `/compute` | Devices and attention implementations |
+| `GET` | `/runtime` | Resident models and downloads |
+| `GET` | `/doctor` | Diagnose |
+| `POST` | `/compute/{device}/release` | Release the idle models on that device |
+
+## Outputs and history
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/outputs` | The result list, with `query`, `model` and `favourite` |
+| `GET` | `/outputs/{run_id}/{item}` | One result in detail |
+| `GET` | `/outputs/{run_id}/{item}/request` | The parameters it was run with |
+| `GET` | `/outputs/{run_id}/{item}/input` | The retained original image |
+| `POST` | `/outputs/{run_id}/{item}/refilter` | Refilter the tags |
+| `POST` | `/outputs/export` | Export |
+| `POST` | `/outputs/zip` | Export the sidecar files as a ZIP |
+
+## Datasets, training and settings
+
+Datasets (`/projects`, `/datasets`, `/samples`), training (`/training`, `/experiments`), presets (`/presets`), settings (`/settings`), storage (`/storage/browse`, `/storage/folder`, `/storage/image`, `/storage/check`) and system information (`/health`, `/version`, `/meta`) all have endpoints.
+
+## Authentication
+
+With `OMOKAGE_ACCESS_TOKEN` set on the server, every data endpoint and the live event stream require the token:
+
+```sh
+curl -H 'Authorization: Bearer TOKEN' http://127.0.0.1:7870/api/v1/models
+```
+
+`OMOKAGE_ALLOWED_HOSTS` lists extra allowed host names, and `allowed_origins` in the settings lists the pages that may call this server cross-origin.
+
+## Local-only operations
+
+Importing weights, registering a model, importing a dataset folder and changing engine settings involve server file paths, and accept connections from the loopback address only. A cross-origin call to these endpoints is refused.
+
+## Calling from Python
+
+```python
+import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:7870/api/v1/") as client:
+    with client.stream(
+        "POST",
+        "runs",
+        headers={"Accept": "application/x-ndjson"},
+        files={"images": open("image.png", "rb")},
+        data={"options": '{"model":"wd-vit-v3"}'},
+    ) as response:
+        for line in response.iter_lines():
+            print(line)
+```

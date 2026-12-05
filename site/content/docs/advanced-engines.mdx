@@ -1,0 +1,56 @@
+---
+title: "引擎细节"
+description: "后端选择、精度、权重预算、注意力实现，以及显存不足时的恢复路径。"
+icon: Cpu
+---
+
+所有引擎都在 Omokage 内部实现，在服务器进程内运行。它们共享同一套加载、放置和恢复逻辑，所以下面的规则对所有模型都适用。
+
+## 后端
+
+| 后端 | 用在哪 | 说明 |
+| --- | --- | --- |
+| `onnx` | 分类模型（WD、CL） | ONNX Runtime；整图或分图执行 |
+| `torch` | 描述模型，以及 WD 的原生分层路径 | 需要 torch |
+| `auto` | 默认 | 按模型和已安装的依赖选择 |
+
+`omokage readiness MODEL --backend onnx` 会说明某个后端为什么不可用。GPU 上的 ONNX Runtime 需要 `onnxruntime-gpu`；加载失败时检查它的 execution providers，以及 CUDA 与 cuDNN 版本。
+
+## 精度
+
+`--dtype` 取 `auto`、`float32`、`float16`、`bfloat16`。分类模型默认 `float32`；描述模型在支持的设备上可以用半精度省显存，但结果可能与 `float32` 有细微差别。做对照时要固定精度。
+
+## 权重预算
+
+`--weight-budget-mb` 让分类模型按预算分层加载权重，而不是全部常驻显存。预算以 MiB 计，激活、CUDA 上下文和生成缓存还需要额外显存。预算低于单个算子或迁移单元所需空间时会报错。
+
+整图和分图的实际峰值取决于图优化和执行提供程序；显存足够时用默认的全常驻最快。
+
+## 注意力
+
+可选实现取决于设备上装了什么：`auto`、`eager`、`sdpa`、`fast`，以及装了 xformers 时的 `xformers`，另有 `flash_attention_2` 和 `sageattention`。
+
+优先级从高到低：
+
+1. 单次请求的设置（工作台的 **注意力**，或 `--attention`）
+2. 模型管理页引擎卡片上保存的默认（`omokage attention --engine NAME --value MODE`）
+3. 环境变量 `OMOKAGE_ATTENTION`
+4. `auto`
+
+模型不支持所选实现时退回 `auto`。`omokage devices` 列出每个设备可用的实现。
+
+## 显存不足时的恢复
+
+加载或推理遇到显存不足时，运行时依次尝试：
+
+1. 逐图重试（减小批大小）
+2. 切换到受限显存模式（按权重预算分层）
+3. 回退到 CPU
+
+每次恢复通过 `run.fallback` 事件报告实际设备、批大小、权重预算和原因。如果已经显示部分文本，收到 `item.reset` 后清空对应图片的草稿，再追加后续的 `text.delta`；已完成的图片结果保留。
+
+用 `--no-oom-fallback` 关闭自动回退，让失败直接报出来。
+
+## 模型的驻留
+
+模型按模型与运行配置惰性加载并复用。默认每个设备常驻一个模型（`OMOKAGE_MAX_RESIDENT`），空闲十分钟后回收（`OMOKAGE_IDLE_MINUTES`）。推理占用与模型卸载互斥：正在使用的模型不会被卸载。

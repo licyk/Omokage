@@ -1,0 +1,65 @@
+---
+title: "sd-scripts 引擎"
+description: "sd-tags、sd-blip 与 sd-git：使用原脚本的权重格式与默认值，为 sd-scripts 数据集反推。"
+icon: FileCode
+---
+
+这组引擎复现 sd-scripts 独立脚本的权重格式和默认参数，用来给 sd-scripts 的数据集反推。当你的数据集要与原脚本的输出完全一致时选择它们。
+
+## 模型
+
+| 模型 ID | 权重格式 | 附加依赖 |
+| --- | --- | --- |
+| `wd14-convnext-v2` | ONNX | `sd-tags` |
+| `wd14-convnext-v2-savedmodel` | TensorFlow SavedModel | `savedmodel` |
+| `wd14-vit-v1` | ONNX | `sd-tags` |
+| `wd14-vit-v1-savedmodel` | SavedModel | `savedmodel` |
+| `wd14-convnext-v1` | ONNX | `sd-tags` |
+| `wd14-convnext-v1-savedmodel` | SavedModel | `savedmodel` |
+| `sd-wd14-swinv2-v2` | ONNX | `sd-tags` |
+| `sd-wd14-swinv2-v2-savedmodel` | SavedModel | `savedmodel` |
+| `sd-cl-optimized` | 优化过的 CL ONNX | `sd-tags` |
+| `sd-blip-large` | BLIP `.pth` | `captions` |
+| `git-large-textcaps` | GIT TextCaps | `captions` |
+
+同名模型有 ONNX 和 SavedModel 两种格式，权重来自同一个仓库；选哪种取决于你的环境里装了什么。
+
+## sd-tags
+
+给 sd-scripts 数据集打标签。参数与原脚本对应：
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| `threshold` | 0.35 | 默认阈值 |
+| `generalThreshold` | -1 | 普通标签阈值；-1 表示用默认值 |
+| `characterThreshold` | -1 | 角色标签阈值 |
+| `copyrightThreshold` | -1 | 版权标签阈值 |
+| `metaThreshold` | -1 | 元标签阈值 |
+
+阈值设为 `-1` 时沿用 `threshold` 的值，这与原脚本的行为一致。
+
+## sd-blip 与 sd-git
+
+使用原脚本的权重格式与解码默认值复现描述。
+
+`sd-blip-large` 的参数：
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| `maxLength` | 75 | 序列最大长度 |
+| `minLength` | 5 | 序列最小长度 |
+| `numBeams` | 1 | 束数 |
+| `doSample` | 开 | 随机采样 |
+| `topP` | 0.9 | Top-P |
+
+注意 `sd-blip-large` 的 `maxLength` 限制的是**总长度**（包含提示词），而工作台模型用的是 `maxNewTokens`（只算新生成的部分）。
+
+## 与工作台模型的差别
+
+| | 工作台模型 | sd-scripts 引擎 |
+| --- | --- | --- |
+| 权重 | 各模型自己的格式 | 原脚本的 ONNX / SavedModel / `.pth` |
+| 预处理 | 统一解码层 | 与原脚本一致 |
+| 目标 | 通用反推 | 与原脚本输出对齐 |
+
+只做通用反推时，用工作台模型（`wd-tagger`、`legacy_image_to_text`）更简单。

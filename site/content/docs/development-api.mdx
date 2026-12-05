@@ -1,0 +1,55 @@
+---
+title: "API"
+description: "路由结构、请求模型、错误码、鉴权与前端类型生成。"
+icon: Webhook
+---
+
+接口的用法见 [HTTP 接口](/docs/advanced-api)；本页讲怎么改它。
+
+## 结构
+
+`omokage/api/app.py` 的 `create_app()` 是应用工厂：装配服务、注册路由、安装错误处理器和中间件。路由按主题放在 `omokage/api/routers/`：
+
+| 路由文件 | 前缀 | 内容 |
+| --- | --- | --- |
+| `runs.py` | `/api/v1/runs` | 提交反推、查询、取消 |
+| `tasks.py`、`queue.py`、`jobs.py` | `/api/v1/tasks` 等 | 任务与队列 |
+| `models.py`、`library.py`、`operations.py` | `/api/v1/models` 等 | 模型、运行时、导入、引擎 |
+| `outputs.py` | `/api/v1/outputs` | 结果与历史 |
+| `datasets.py` | `/api/v1/datasets` 等 | 项目、数据集、样本、候选 |
+| `experiments.py`、`training.py` | `/api/v1/experiments` 等 | 训练 |
+| `presets.py` | `/api/v1/presets` | 参数预设 |
+| `system.py` | `/api/v1` | 健康、版本、设置、客户端状态 |
+| `storage.py` | `/api/v1/storage` | 目录浏览与存储修复 |
+| `agent.py` | `/api/v1/agent` | 远端节点 |
+
+依赖通过 `request.app.state.service` 取得，不在模块级持有状态。
+
+## 请求模型
+
+请求体用 Pydantic 模型定义在 `omokage/core/inference/request.py`（推理选项）和各路由模块。校验只在入口做一次，内部代码接收已知类型的值。
+
+## 错误
+
+领域错误在 `omokage/core/errors.py` 定义，带稳定错误码和 HTTP 状态码；`omokage/api/errors.py` 把它们转成 HTTP 响应，CLI 用 `cli/factory.py` 输出同一套错误码。前端按错误码定位本地文案。
+
+## 鉴权与本地限制
+
+- `OMOKAGE_ACCESS_TOKEN` 启用后，数据接口和实时事件都要求 Bearer 令牌。
+- `OMOKAGE_ALLOWED_HOSTS` 和设置里的 `allowed_origins` 控制主机名与跨源页面。
+- 涉及服务端文件路径的端点（导入权重、登记模型、导入数据集文件夹、修改引擎设置）用 `Depends(local)` 限制为回环连接。
+
+## 类型生成
+
+前端类型 `omokage/webui/src/api/schema.d.ts` 由 OpenAPI schema 生成，**不要手工编辑**：
+
+```bash
+python scripts/dev.py typegen          # 改了路由或模型后重新生成并提交
+python scripts/dev.py typegen-check    # CI 检查是否与当前 schema 一致
+```
+
+`scripts/generate_openapi.py` 只读取应用的 schema，不需要启动监听或加载模型。
+
+<Callout type="warn">
+  上游依赖可能改变 schema 的生成结果（例如 Pydantic 给上传体加 `Format: binary` 注释）。升级依赖后跑一次 `typegen-check`。
+</Callout>

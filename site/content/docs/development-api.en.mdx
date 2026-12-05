@@ -1,0 +1,55 @@
+---
+title: "API"
+description: "Route structure, request models, error codes, authentication and frontend type generation."
+icon: Webhook
+---
+
+Using the API is covered in the [HTTP API](/docs/advanced-api); this page is about changing it.
+
+## Structure
+
+`create_app()` in `omokage/api/app.py` is the application factory: it assembles the services, registers the routes, and installs the error handlers and middleware. Routes are grouped by subject under `omokage/api/routers/`:
+
+| Route file | Prefix | Contents |
+| --- | --- | --- |
+| `runs.py` | `/api/v1/runs` | Submitting inspections, querying, cancelling |
+| `tasks.py`, `queue.py`, `jobs.py` | `/api/v1/tasks` and others | Tasks and the queue |
+| `models.py`, `library.py`, `operations.py` | `/api/v1/models` and others | Models, runtime, imports, engines |
+| `outputs.py` | `/api/v1/outputs` | Results and history |
+| `datasets.py` | `/api/v1/datasets` and others | Projects, datasets, samples, candidates |
+| `experiments.py`, `training.py` | `/api/v1/experiments` and others | Training |
+| `presets.py` | `/api/v1/presets` | Parameter presets |
+| `system.py` | `/api/v1` | Health, version, settings, client state |
+| `storage.py` | `/api/v1/storage` | Folder browsing and storage repair |
+| `agent.py` | `/api/v1/agent` | Remote workers |
+
+Dependencies are reached through `request.app.state.service`; no state is held at module level.
+
+## Request models
+
+Request bodies are Pydantic models defined in `omokage/core/inference/request.py` (inference options) and in the route modules. Validation happens once, at the entry, and internal code receives values of known types.
+
+## Errors
+
+Domain errors are defined in `omokage/core/errors.py` with a stable code and an HTTP status; `omokage/api/errors.py` turns them into HTTP responses, and the CLI prints the same codes through `cli/factory.py`. The frontend locates its local wording by error code.
+
+## Authentication and local limits
+
+- With `OMOKAGE_ACCESS_TOKEN` set, data endpoints and the live event stream require a Bearer token.
+- `OMOKAGE_ALLOWED_HOSTS` and `allowed_origins` in the settings control host names and cross-origin pages.
+- Endpoints that involve server file paths (importing weights, registering a model, importing a dataset folder, changing engine settings) are restricted to loopback connections with `Depends(local)`.
+
+## Type generation
+
+The frontend types, `omokage/webui/src/api/schema.d.ts`, are generated from the OpenAPI schema and must **not be hand-edited**:
+
+```bash
+python scripts/dev.py typegen          # regenerate and commit after changing routes or models
+python scripts/dev.py typegen-check    # CI checks they match the current schema
+```
+
+`scripts/generate_openapi.py` only reads the application's schema; it needs no listener and loads no model.
+
+<Callout type="warn">
+  An upstream dependency can change what the schema generates (Pydantic adding a `Format: binary` comment to an upload body, for example). Run `typegen-check` after upgrading dependencies.
+</Callout>

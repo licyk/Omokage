@@ -1,0 +1,49 @@
+---
+title: "Captioning engines"
+description: "legacy_image_to_text: caption generation with BLIP, BLIP-2 and GIT, prompts, decoding parameters and streaming output."
+icon: MessageSquareText
+---
+
+`legacy_image_to_text` generates one English sentence with BLIP, BLIP-2 and GIT. It starts from the model's own prompt and language, and single-beam decoding supports incremental text.
+
+## Models
+
+| Model ID | Name | Language | Licence |
+| --- | --- | --- | --- |
+| `blip-large` | BLIP Large | English | BSD-3-Clause |
+| `git-large-coco` | GIT Large COCO | English | MIT |
+| `blip2-opt-2.7b` | BLIP-2 OPT 2.7B | English | MIT |
+| `blip2-opt-2.7b-coco` | BLIP-2 OPT 2.7B COCO | English | MIT |
+| `blip2-opt-6.7b` | BLIP-2 OPT 6.7B | English | MIT |
+| `blip2-opt-6.7b-coco` | BLIP-2 OPT 6.7B COCO | English | MIT |
+| `blip2-flan-t5-xl` | BLIP-2 FLAN-T5 XL | English | MIT |
+| `blip2-flan-t5-xl-coco` | BLIP-2 FLAN-T5 XL COCO | English | MIT |
+| `blip2-flan-t5-xxl` | BLIP-2 FLAN-T5 XXL | English | MIT |
+
+BLIP and BLIP-2 accept a text prompt; GIT uses only the image. The `-coco` variants are fine-tuned on COCO, so their captions lean towards everyday scenes. The three FLAN-T5 models also need SentencePiece.
+
+## Parameters
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `maxNewTokens` | 64 | The longest text to generate |
+| `numBeams` | 3 | Beam count: higher is usually steadier, but slower and heavier on memory |
+| `doSample` | off | Allows temperature and Top-P for more varied captions |
+| `temperature` | | Sampling temperature (needs `doSample`) |
+| `topP` | | Top-P (needs `doSample`) |
+
+## Prompts
+
+`--prompt` takes a prompt; empty uses the model's own. The BLIP family's default is a training-caption instruction, while some old BLIP-2 checkpoints suit an **empty prompt** better — try `--prompt ''` when the output looks wrong.
+
+## Streaming output
+
+Under single-beam decoding (`numBeams: 1`), stable incremental text arrives through `text.delta` events. Beam search returns the complete per-image result once a candidate is chosen, with no increments.
+
+## Memory and speed
+
+These models need the `captions` extra, which brings torch. `blip-large` and `git-large-coco` finish within a few seconds on CPU, while BLIP-2 6.7B and FLAN-T5 XXL need a weight budget to fit a 24 GiB GPU. Measured figures are in [Performance](/docs/advanced-performance).
+
+## Training
+
+The built-in training method supports BLIP: it fine-tunes the decoder's last layer on a reviewed dataset. Plugins can provide other methods; see [Training](/docs/guide-train).

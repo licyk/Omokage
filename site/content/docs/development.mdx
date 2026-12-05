@@ -1,0 +1,28 @@
+---
+title: "开发文档"
+description: "面向贡献者：开发环境、约定、架构、接入引擎、API、Web UI、测试与发布。"
+icon: Wrench
+---
+
+本节面向给 Omokage 提交改动的人。想使用 Omokage 的话，看[快速开始](/docs/quick-start)。
+
+## 开始之前
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]" --group dev
+python scripts/dev.py web-install
+python scripts/dev.py check
+```
+
+<Cards>
+  <Card title="开发环境" href="/docs/development-setup" description="依赖、开发任务脚本、本地运行 API 与工作台。" />
+  <Card title="开发约定" href="/docs/development-conventions" description="代码风格、边界校验、注释与测试的约定。" />
+  <Card title="架构" href="/docs/development-architecture" description="分层、服务装配、任务与事件流。" />
+  <Card title="接入引擎" href="/docs/development-engine" description="实现一个引擎或训练方法，并注册到目录。" />
+  <Card title="API" href="/docs/development-api" description="路由、请求模型、错误码与类型生成。" />
+  <Card title="Web UI" href="/docs/development-webui" description="前端结构、组件库、状态与流式读取。" />
+  <Card title="测试" href="/docs/development-testing" description="单元测试、浏览器测试、引擎测试与冒烟测试。" />
+  <Card title="发布" href="/docs/development-release" description="版本文件、构建 wheel、CI 与 PyPI 发布。" />
+</Cards>

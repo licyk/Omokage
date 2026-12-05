@@ -1,0 +1,84 @@
+---
+title: "Performance"
+description: "Measured cold and warm latency and memory use, what layered loading buys, and which settings are worth changing."
+icon: Gauge
+---
+
+This page reports measurements from one machine, to answer "which configuration is fast" and "what to change when memory is short". The numbers were taken on a Ryzen 9 5900X with an RTX 3090, on Linux with Python 3.11, on 2026-12-03. On another machine the ratios change; the directions usually do not.
+
+## Which settings affect speed
+
+| Setting | Effect |
+| --- | --- |
+| **Device** | The largest. Taggers take about 0.4–2.8 s on CPU and about 0.05–0.15 s on CUDA |
+| **Weight budget** | Lets a large model run under a memory limit; fully resident is fastest when memory allows |
+| **Batch size** | Spreads the fixed cost over several images; lower it first when memory is short |
+| **Precision** | A captioner at FP16 is faster than FP32 on CUDA, with slightly different results |
+| **Attention implementation** | `sdpa`, `xformers` and others are faster on models that support them |
+
+## Warm latency per model
+
+A warm request is one made after the model is loaded and the engine initialised. Batch size 1, one 1920×1080 image, from submitting the request to receiving the complete result.
+
+| Model | CPU (s) | CUDA (s) | CUDA weight budget |
+| --- | ---: | ---: | --- |
+| `wd-vit-v3` | 0.49 | 0.07 | Resident |
+| `wd-swinv2-v3` | 0.54 | 0.11 | Resident |
+| `wd-convnext-v3` | 0.45 | 0.08 | Resident |
+| `wd14-vit-v2` | 0.64 | 0.09 | Resident |
+| `wd14-moat-v2` | 0.74 | 0.08 | Resident |
+| `wd-eva02-large-tagger-v3` | 2.16 | 0.14 | Resident |
+| `wd-vit-large-tagger-v3` | 2.75 | 0.13 | Resident |
+| `cl_tagger_1_01` | 2.52 | 0.14 | Resident |
+| `git-large-coco` | 0.84 | 0.07 | Resident |
+| `blip-large` | 2.03 | 0.17 | Resident |
+| `blip2-opt-2.7b` | 8.33 | 0.20 | Resident |
+| `blip2-opt-6.7b` | 10.70 | 10.80 | 5000 MiB |
+| `blip2-flan-t5-xl` | 4.58 | 0.25 | Resident |
+| `blip2-flan-t5-xxl` | 17.05 | 8.70 | 6000 MiB |
+| `smolvlm2-2.2b` | 52.33 | 0.48 | Resident |
+| `toriigate-v0.4-2b` | 46.68 | 0.36 | Resident |
+| `qwen3-vl-4b` | 41.62 | 0.39 | Resident |
+| `llava-onevision-0.5b` | 118.01 | 0.46 | Resident |
+| `qwen2.5-vl-7b` | 83.16 | 8.96 | 5000 MiB |
+| `joycaption-beta-one` | 47.19 | 10.93 | 6000 MiB |
+
+A few things worth noting:
+
+- **Taggers are usable on CPU.** The two largest (EVA02 Large, ViT Large) and CL take 2–3 s on CPU; the rest are between half a second and a second.
+- **Captioners are slow on CPU.** Models at the 7B scale take a minute or two, which suits only the occasional run.
+- **A weight budget costs an order of magnitude.** `blip2-opt-6.7b` is around 0.2 s when resident and over 10 s under a 5000 MiB budget — time traded for memory.
+
+## What layered loading buys
+
+A weight budget lets a model run when memory is short, and changes both latency and memory use. Measured by alternating re-runs (ten warm requests per version, median):
+
+| Configuration | Device | Before (ms) | After (ms) | Speedup |
+| --- | --- | ---: | ---: | ---: |
+| WD ViT v3, block ONNX 256 MiB | CPU | 895.87 | 805.85 | 1.11× |
+| WD ViT v3, block ONNX 256 MiB | CUDA | 404.60 | 211.16 | 1.92× |
+| BLIP Large, Torch 700 MiB | CUDA | 380.53 | 159.01 | 2.39× |
+| LLaVA-OneVision 0.5B, Torch 700 MiB | CUDA | 1,046.13 | 726.05 | 1.44× |
+
+Block execution also lowers memory: on CPU the peak process size for WD ViT blocks fell from 630 MiB to 463 MiB; BLIP transferred 192 MiB of weights per request instead of 1502 MiB, and LLaVA 3031 MiB instead of 5839 MiB.
+
+## What to do when memory is short
+
+Try these in order; usually nothing else needs changing:
+
+1. **Lower the batch size.** The most direct, and memory falls roughly linearly.
+2. **Add a weight budget.** `--weight-budget-mb 180` for a tagger; for captioners take 700–6000 MiB at the scale of the table above.
+3. **Lower the precision.** Use `--dtype float16` on CUDA.
+4. **Change the attention implementation.** Some implementations use less memory on long sequences.
+
+By default the runtime retries on the same device and then falls back to CPU, and the result says where it fell back to; see [Engine details](/docs/advanced-engines#recovering-when-memory-runs-out).
+
+## How it was measured
+
+- All 36 model configurations in the catalogue were covered: 52 measurements on CPU and 64 on CUDA. The 15 ONNX models were measured whole-graph and with 256 MiB blocks, on both devices.
+- The input was one 1920×1080 image at batch size 1. Generation used single-beam greedy decoding, seed 42, at most 8 new tokens.
+- Timing runs from submitting the request to receiving the first complete result, and includes reading the image, preprocessing, inference, post-processing and storing the result. A cold request also includes engine initialisation and loading the local weights.
+- CPU used FP32; on CUDA, tagging used FP32 and generation FP16.
+- A speedup is the median warm latency before divided by the median after; greater than 1 means faster.
+
+A single measurement's difference may be noise: configurations that looked slower in the main table mostly did not reproduce under alternating re-runs. When comparing two configurations, run each several times and take the median.

@@ -1,0 +1,58 @@
+---
+title: "Testing"
+description: "Unit tests, browser tests, engine tests, the wheel smoke test and the API type freshness check."
+icon: TestTube
+---
+
+By the repository's conventions, tests target the real implementation, do not duplicate business logic and minimise mocks.
+
+## Unit tests
+
+```bash
+python scripts/dev.py test-py                     # everything
+python -m pytest tests/test_tagging.py -q         # one file
+```
+
+Tests live under `tests/`, which `testpaths` in `pyproject.toml` points at. A test that needs an optional dependency declares it and skips itself — the training tests use `pytest.importorskip("torch")`, for example.
+
+## Browser tests
+
+`tests/e2e/` drives the built workbench in a real browser: every page loads without errors, an inspection completes and shows its result, and the file browser walks the server's folders.
+
+```bash
+python scripts/dev.py web            # build the workbench first
+python scripts/dev.py test-e2e
+```
+
+Edge is the default; `OMOKAGE_E2E_CHANNEL` names another channel (CI uses `chromium`).
+
+## Engine tests
+
+`tests/engines/` checks the engine contract against installed real models:
+
+```bash
+python scripts/dev.py test-engines              # every installed model
+python scripts/dev.py test-engines wd-vit-v3    # a model or a family
+```
+
+## Wheel smoke test
+
+`scripts/smoke_wheels.py` installs the wheel in a clean environment outside the source tree and runs `tests/wheel/`:
+
+```bash
+python scripts/dev.py wheels
+python scripts/dev.py smoke --dist dist
+python scripts/dev.py smoke --dist dist --python 3.13
+```
+
+## Type freshness
+
+`python scripts/dev.py typegen-check` checks that the committed `schema.d.ts` matches the current OpenAPI schema. After changing backend routes or models, run `typegen` and commit the result.
+
+## All at once
+
+```bash
+python scripts/dev.py check
+```
+
+It runs lint, Python type checking, unit tests, frontend tests, site tests and the type freshness check in turn. This is the one to run before committing, and it is equivalent to CI.

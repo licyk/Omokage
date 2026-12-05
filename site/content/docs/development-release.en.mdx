@@ -1,0 +1,63 @@
+---
+title: "Releasing"
+description: "The version file, building wheels, CI checks and publishing to PyPI."
+icon: PackageCheck
+---
+
+## The version file
+
+The version lives in `omokage/version.py`:
+
+```python
+VERSION = "0.1.0"
+```
+
+`pyproject.toml` reads it through `dynamic = ["version"]`. **Pushing a commit to `main` that changes this file triggers a release.**
+
+## Building
+
+```bash
+python scripts/dev.py wheels                     # build the sdist and the wheel with the workbench
+python scripts/dev.py wheels --skip-web          # reuse the existing workbench build
+python scripts/dev.py smoke --dist dist          # try it in a clean environment
+```
+
+`scripts/build_wheels.py` builds the workbench with bun first, then builds the sdist and the wheel from a clean source tree, so the wheel carries the frontend assets.
+
+## The release pipeline
+
+`.github/workflows/release.yml` runs when the version file changes:
+
+1. **What to release** — reads the version file and checks whether PyPI already has that version.
+2. **Checks** — calls `ci.yml` to run every check.
+3. **Build** — builds the sdist and the wheel, and checks the metadata with `twine check --strict`.
+4. **smoke** — installs the wheel in clean Python 3.11 and 3.13 environments and tests it.
+5. **Publish** — publishes to PyPI with the `TWINE_PASSWORD` secret; a version that already exists is skipped.
+
+The `Release` workflow can also be triggered by hand from the Actions page.
+
+## Secrets
+
+| Secret | Used for |
+| --- | --- |
+| `TWINE_PASSWORD` | The PyPI API token |
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+| Job | Contents |
+| --- | --- |
+| `host` | Three platforms × Python 3.11/3.12/3.13, each linted, type-checked and unit-tested |
+| `web` | Frontend tests, type check, API type freshness |
+| `browser` | Builds the workbench and runs the browser tests in headless Chromium |
+| `site` | The documentation site's types, tests and build |
+| `passed` | The summary: fails when any job failed or was cancelled, and is the check to require in branch protection |
+
+## Before releasing
+
+```bash
+python scripts/dev.py check
+```
+
+Make sure it is green, then push the commit that changes `omokage/version.py`.

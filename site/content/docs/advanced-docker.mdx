@@ -1,0 +1,47 @@
+---
+title: "Docker"
+description: "镜像的构建阶段、持久化卷、附加依赖，以及反向代理与子路径。"
+icon: Container
+---
+
+仓库根目录的 `Dockerfile` 用多阶段构建：先用 bun 安装前端依赖、在 Node 里构建工作台，再把构建结果放进 Python 包，最后装进精简的 Python 镜像。
+
+## 构建与运行
+
+```bash
+docker build -t omokage .
+docker run -p 7870:7870 -v omokage-data:/data omokage
+```
+
+## 附加依赖
+
+镜像默认只装 `tags`（分类模型）。用构建参数加上别的：
+
+```bash
+docker build --build-arg EXTRAS=tags,captions -t omokage .
+```
+
+`captions` 带来 torch，镜像会明显变大。
+
+## 数据与模型
+
+容器里 `OMOKAGE_DATA_DIR` 是 `/data/state`，`OMOKAGE_MODEL_DIR` 是 `/data/models`，都落在挂载的 `/data` 卷里。模型权重和反推记录因此在容器重建后仍然保留。
+
+## 监听地址
+
+镜像的启动命令是 `omokage webui --host 0.0.0.0 --port 7870 --strict-port`，这样容器外的端口映射才能到达它。直接对外提供服务时，请配合下面的反向代理和令牌。
+
+## 反向代理与子路径
+
+把工作台挂在子路径下：
+
+```bash
+docker run -p 7870:7870 -v omokage-data:/data omokage \
+  omokage webui --host 0.0.0.0 --port 7870 --strict-port --prefix /tools/images
+```
+
+反向代理需要：转发 URL 前缀，并**不缓冲** API 的流式响应（NDJSON），否则事件会被攒起来。启用令牌保护时设置 `OMOKAGE_ACCESS_TOKEN`，在浏览器打开带前缀的地址并输入同一令牌。
+
+## GPU
+
+要用 NVIDIA 显卡，需要 NVIDIA Container Toolkit，并在运行时加上 `--gpus all`；镜像里还要有对应 CUDA 版本的 torch 和 `onnxruntime-gpu`。

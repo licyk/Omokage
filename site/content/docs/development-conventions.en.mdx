@@ -1,0 +1,50 @@
+---
+title: "Conventions"
+description: "Repository rules: breaking changes, validation boundaries, comments, generated files, tests and extracting functions."
+icon: ScrollText
+---
+
+`AGENTS.md` at the repository root is the authoritative set of rules; this page explains what it means for everyday changes.
+
+## Breaking changes are fine
+
+Backward compatibility is not required. Do not add compatibility layers or keep obsolete interfaces just to preserve existing behaviour. Change it properly.
+
+## Validate once, at the boundary
+
+- External data is validated **once, at the entry boundary**; internal code receives values of known types and does not repeat defensive checks.
+- Validate only what correct operation needs. Tolerate unknown fields in configuration files and upstream data instead of rejecting otherwise usable input.
+
+## No complexity for unlikely cases
+
+Do not add complexity for speculative, extremely unlikely race conditions or security edge cases. If you believe it is necessary, first say exactly what could go wrong, how likely it is and how much code it would take, and proceed only once approved. Do not silently widen the scope of a change.
+
+## Structure
+
+- **The main function holds the normal flow.** Validation and implementation details go in small helpers below it.
+- **Do not extract functions early.** A function used once stays inline, unless it will be reused, encapsulates genuinely complex logic, or names a concept clearly.
+- **`__init__.py` is a module entry point**: it re-exports attributes, and the implementation lives in its own file.
+
+## Comments
+
+Comment only **non-obvious constraints** and **counterintuitive behaviour**. Do not comment self-explanatory code.
+
+## Generated files
+
+Do not hand-edit generated files. Change the source and regenerate. The frontend's `src/api/schema.d.ts`, for example, comes from the OpenAPI schema: after changing backend routes or models, run `python scripts/dev.py typegen` and commit the result.
+
+## Tests
+
+- **Test the real implementation.** Do not duplicate business logic in tests.
+- **Minimise mocks.**
+- Follow the workflows the repository already has; do not introduce tools or workflows it does not use.
+
+## Tooling
+
+| Tool | Configuration |
+| --- | --- |
+| ruff | `[tool.ruff]` in `pyproject.toml`, line length 180 |
+| ty | `[tool.ty.*]` |
+| pytest | `[tool.pytest.ini_options]` |
+
+Run `python scripts/dev.py check` before committing.

@@ -1,0 +1,124 @@
+---
+title: "HTTP 接口"
+description: "REST 端点、NDJSON 流式事件、实时事件、鉴权与本地操作限制。"
+icon: Webhook
+---
+
+服务默认监听 `http://127.0.0.1:7870`，接口都在 `/api/v1` 下。设置了 `--prefix` 时，前缀在 `/api/v1` 之前。
+
+## 提交反推
+
+```sh
+curl -N -H 'Accept: application/x-ndjson' -F 'images=@image.png' \
+  -F 'options={"model":"wd-vit-v3"}' http://127.0.0.1:7870/api/v1/runs
+```
+
+请求是 multipart：一个或多个 `images` 文件，加一个 `options` JSON。响应的 `Content-Type` 是 `application/x-ndjson`，每行一个 JSON 事件。不带 `Accept: application/x-ndjson` 时返回最终的 JSON 快照。
+
+### 事件
+
+| 事件 | 层级 | 含义 |
+| --- | --- | --- |
+| `run.started` | 运行 | 任务开始 |
+| `item.started` | 图片 | 这张图片开始处理 |
+| `text.delta` | 图片 | 描述模型输出的稳定增量文本 |
+| `item.result` | 图片 | 这张图片的完整结果 |
+| `item.error` | 图片 | 这张图片失败；其他图片继续 |
+| `item.reset` | 图片 | 清空这张图片已显示的草稿（显存恢复后） |
+| `run.fallback` | 运行 | 发生恢复：实际设备、批大小、权重预算和原因 |
+| `run.finished` | 运行 | 结束，`status` 为 `completed` |
+| `run.error` | 运行 | 整个运行失败，带 `code`、`message`、`detail` |
+
+分类器每完成一个微批就返回其中各图的标签。描述模型在单束解码中通过 `text.delta` 返回稳定的文本；beam search 在选定候选后返回完整的逐图结果。读到 `run.finished` 或 `run.error` 即结束。
+
+读取时要注意：一条 JSON 行可能横跨多个数据块，一个数据块可能含多行，UTF-8 字符可能被切开。用 `TextDecoder` 加跨块余留缓冲逐行解码。
+
+### 查询与取消
+
+```sh
+curl http://127.0.0.1:7870/api/v1/runs/RUN_ID          # 当前状态与已保存的逐图结果
+curl -X POST http://127.0.0.1:7870/api/v1/runs/RUN_ID/cancel
+```
+
+连接断开后用 `GET /api/v1/runs/{run_id}` 查询已保存的结果。取消与客户端断开走同一条取消路径。
+
+## 任务
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| `GET` | `/tasks` | 列出任务，可按 `state`、`kind` 筛选 |
+| `GET` | `/tasks/{key}` | 单个任务 |
+| `GET` | `/tasks/{key}/log` | 任务日志 |
+| `POST` | `/tasks/{key}/cancel` | 取消 |
+| `POST` | `/tasks/{key}/run-anyway` | 另一个任务占着设备时仍然运行 |
+| `POST` | `/tasks/{key}/priority` | 调整优先级 |
+| `POST` | `/tasks/{key}/retry` | 重试，可只重试失败的部分 |
+| `DELETE` | `/tasks/{key}` | 删除 |
+| `DELETE` | `/tasks` | 清除已结束的任务 |
+
+`GET /events` 是实时事件流（NDJSON），用于跨页面推送任务和下载进度。
+
+## 模型与运行时
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| `GET` | `/models` | 模型目录 |
+| `GET` | `/models/{model_id}/readiness` | 文件、运行时和引擎策略 |
+| `POST` | `/models/{model_id}/download` | 下载权重 |
+| `POST` | `/models/{model_id}/unload` | 从内存卸载 |
+| `DELETE` | `/models/{model_id}` | 删除磁盘文件 |
+| `POST` | `/models/{model_id}/verify` | 按校验和核对 |
+| `GET` | `/engines` | 引擎列表与设置 |
+| `PATCH` | `/engines/{name}` | 更新引擎设置（仅本地） |
+| `GET` | `/assets` | 共享文件 |
+| `GET` | `/compute` | 设备与注意力实现 |
+| `GET` | `/runtime` | 常驻模型与下载 |
+| `GET` | `/doctor` | 诊断 |
+| `POST` | `/compute/{device}/release` | 释放该设备上的空闲模型 |
+
+## 输出与历史
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| `GET` | `/outputs` | 结果列表，支持 `query`、`model`、`favourite` |
+| `GET` | `/outputs/{run_id}/{item}` | 单条结果详情 |
+| `GET` | `/outputs/{run_id}/{item}/request` | 当初的请求参数 |
+| `GET` | `/outputs/{run_id}/{item}/input` | 留存的原图 |
+| `POST` | `/outputs/{run_id}/{item}/refilter` | 重新过滤标签 |
+| `POST` | `/outputs/export` | 导出 |
+| `POST` | `/outputs/zip` | 导出附加文件为 ZIP |
+
+## 数据集、训练与设置
+
+数据集（`/projects`、`/datasets`、`/samples`）、训练（`/training`、`/experiments`）、预设（`/presets`）、设置（`/settings`）、存储（`/storage/browse`、`/storage/folder`、`/storage/image`、`/storage/check`）和系统信息（`/health`、`/version`、`/meta`）都有对应端点。
+
+## 鉴权
+
+在服务端设置 `OMOKAGE_ACCESS_TOKEN` 后，所有数据接口和实时事件都要求令牌：
+
+```sh
+curl -H 'Authorization: Bearer TOKEN' http://127.0.0.1:7870/api/v1/models
+```
+
+`OMOKAGE_ALLOWED_HOSTS` 列出额外允许的主机名；设置里的 `allowed_origins` 列出可以跨源调用此服务器的页面。
+
+## 仅本机的操作
+
+导入权重、登记模型、导入数据集文件夹和修改引擎设置涉及服务端文件路径，只接受来自回环地址的连接。跨源调用这些端点会被拒绝。
+
+## Python 调用
+
+```python
+import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:7870/api/v1/") as client:
+    with client.stream(
+        "POST",
+        "runs",
+        headers={"Accept": "application/x-ndjson"},
+        files={"images": open("image.png", "rb")},
+        data={"options": '{"model":"wd-vit-v3"}'},
+    ) as response:
+        for line in response.iter_lines():
+            print(line)
+```

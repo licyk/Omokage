@@ -1,0 +1,65 @@
+---
+title: "sd-scripts engines"
+description: "sd-tags, sd-blip and sd-git: the original scripts' weight formats and defaults, for inspecting an sd-scripts dataset."
+icon: FileCode
+---
+
+This group reproduces the weight formats and default parameters of the standalone sd-scripts scripts, for inspecting an sd-scripts dataset. Choose them when your dataset must match what the original scripts produce.
+
+## Models
+
+| Model ID | Weight format | Extra |
+| --- | --- | --- |
+| `wd14-convnext-v2` | ONNX | `sd-tags` |
+| `wd14-convnext-v2-savedmodel` | TensorFlow SavedModel | `savedmodel` |
+| `wd14-vit-v1` | ONNX | `sd-tags` |
+| `wd14-vit-v1-savedmodel` | SavedModel | `savedmodel` |
+| `wd14-convnext-v1` | ONNX | `sd-tags` |
+| `wd14-convnext-v1-savedmodel` | SavedModel | `savedmodel` |
+| `sd-wd14-swinv2-v2` | ONNX | `sd-tags` |
+| `sd-wd14-swinv2-v2-savedmodel` | SavedModel | `savedmodel` |
+| `sd-cl-optimized` | The optimised CL ONNX | `sd-tags` |
+| `sd-blip-large` | BLIP `.pth` | `captions` |
+| `git-large-textcaps` | GIT TextCaps | `captions` |
+
+A model name appears in both ONNX and SavedModel form, with weights from the same repository; which to pick depends on what your environment has installed.
+
+## sd-tags
+
+Tags an sd-scripts dataset. Its parameters correspond to the original script's:
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `threshold` | 0.35 | The default threshold |
+| `generalThreshold` | -1 | General tag threshold; -1 means the default |
+| `characterThreshold` | -1 | Character tag threshold |
+| `copyrightThreshold` | -1 | Copyright tag threshold |
+| `metaThreshold` | -1 | Meta tag threshold |
+
+A threshold of `-1` falls back to `threshold`, which is how the original script behaves.
+
+## sd-blip and sd-git
+
+Reproduce captions using the original scripts' weight formats and decoding defaults.
+
+`sd-blip-large` takes:
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `maxLength` | 75 | Maximum sequence length |
+| `minLength` | 5 | Minimum sequence length |
+| `numBeams` | 1 | Beam count |
+| `doSample` | on | Random sampling |
+| `topP` | 0.9 | Top-P |
+
+Note that `sd-blip-large`'s `maxLength` limits the **total** length (prompt included), whereas the workbench models use `maxNewTokens` (only what is newly generated).
+
+## How they differ from the workbench models
+
+| | Workbench models | sd-scripts engines |
+| --- | --- | --- |
+| Weights | Each model's own format | The original script's ONNX / SavedModel / `.pth` |
+| Preprocessing | The shared decode layer | As the original script does it |
+| Goal | General inspection | Matching the original script's output |
+
+For general inspection, the workbench models (`wd-tagger`, `legacy_image_to_text`) are simpler.

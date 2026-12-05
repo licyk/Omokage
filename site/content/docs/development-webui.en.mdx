@@ -1,0 +1,53 @@
+---
+title: "Web UI"
+description: "Frontend structure, the component library and theme, state management, streaming reads and the build."
+icon: LayoutDashboard
+---
+
+The workbench is a Vue 3 + TypeScript + Vite single-page app. Its source is in `omokage/webui/src/`, its build output in `omokage/webui/dist/`, and it ships inside the wheel.
+
+## Structure
+
+| Path | Contents |
+| --- | --- |
+| `src/views/` | The pages: image inspection, models, history, datasets, training, settings |
+| `src/ui/` | The component library and theme tokens |
+| `src/api/` | The request client and the generated types (`schema.d.ts`) |
+| `src/stores/` | Pinia state: preferences, tasks |
+| `src/components/` | Components shared across pages |
+| `src/i18n/` | Chinese and English wording |
+
+## Components and theme
+
+The interface is built on Material Design 3: `src/ui/` generates colour roles from a seed colour and writes them as CSS variables, while `tokens.css` defines typography, shape and spacing. Feature pages use only the components `src/ui/` exposes, not raw controls, so theme, motion and keyboard behaviour stay consistent.
+
+## Requests and types
+
+Ordinary requests go through an `openapi-fetch` client whose types come from `src/api/schema.d.ts` (generated from OpenAPI; do not edit it by hand). The streaming inspection has its own `fetch` consumer:
+
+- It uses `Response.body`, a `TextDecoder` and a carry-over buffer to decode line by line.
+- One JSON line may span several chunks, one chunk may hold several lines, and a UTF-8 character may be split.
+- An `AbortController` aborts the request, and the server's terminal state decides what cancelling means.
+
+## Live state
+
+Global events (task progress, downloads) arrive over socket.io and throttle query invalidation; after a reconnect, REST restores the current tasks. The request-level stream is read by the submitting request itself, updating state per run and per image.
+
+## Wording
+
+Two wording tables live under `src/i18n/`. The interface language follows the browser and can be switched in the toolbar; a model's output language is set separately. Errors find their local wording by stable error code, and text a model returns is shown as it is.
+
+## Building
+
+```bash
+python scripts/dev.py web-install    # install dependencies
+python scripts/dev.py web            # build into omokage/webui/dist
+python scripts/dev.py test-web       # tests and type check
+python scripts/dev.py web-dev        # Vite only (an API must be running)
+```
+
+`vite.config.ts` sets `base: './'` and uses hash routing so deep links need no server rewrite; `deriveBaseUrl()` works out the deployment prefix from the script's `/assets/` location, so it also works under `--prefix`.
+
+## Motion
+
+Entering and leaving, adding and removing list items, and size changes all use the motion role tokens in `src/ui/motion/`, and respect the **Reduced** option under **Settings › Appearance › Motion**.

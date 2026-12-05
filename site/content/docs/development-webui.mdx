@@ -1,0 +1,53 @@
+---
+title: "Web UI"
+description: "前端结构、组件库与主题、状态管理、流式读取与构建。"
+icon: LayoutDashboard
+---
+
+工作台是 Vue 3 + TypeScript + Vite 的单页应用，源码在 `omokage/webui/src/`，构建产物在 `omokage/webui/dist/`，随 wheel 分发。
+
+## 结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/views/` | 各页面：图片反推、模型、历史、数据集、训练、设置 |
+| `src/ui/` | 组件库与主题令牌 |
+| `src/api/` | 请求客户端与生成的类型（`schema.d.ts`） |
+| `src/stores/` | Pinia 状态：偏好、任务 |
+| `src/components/` | 跨页面组件 |
+| `src/i18n/` | 中英文文案 |
+
+## 组件与主题
+
+界面基于 Material Design 3：`src/ui/` 由种子色生成颜色角色并写成 CSS 变量，`tokens.css` 定义排版、形状和间距。业务页面只用 `src/ui/` 暴露的组件，不直接写原生控件，这样主题、动效和键盘操作保持一致。
+
+## 请求与类型
+
+普通请求走 `openapi-fetch` 客户端，类型来自 `src/api/schema.d.ts`（由 OpenAPI 生成，不要手改）。流式反推由专门的 `fetch` 消费器处理：
+
+- 用 `Response.body`、`TextDecoder` 和跨块余留缓冲逐行解码。
+- 一条 JSON 行可能横跨多个数据块，一个数据块可能含多行，UTF-8 字符可能被切开。
+- `AbortController` 中止请求，取消状态以服务端终态为准。
+
+## 实时状态
+
+全局事件（任务进度、下载）通过 socket.io 接收并节流失效查询，重连后用 REST 恢复当前任务。请求级流由提交请求自己读取，按运行和图片更新状态。
+
+## 文案
+
+`src/i18n/` 下有两份文案表。界面语言跟随浏览器，可在工具栏切换；模型输出的语言单独设置。错误按稳定错误码定位本地文案，模型返回的正文原样呈现。
+
+## 构建
+
+```bash
+python scripts/dev.py web-install    # 安装依赖
+python scripts/dev.py web            # 构建到 omokage/webui/dist
+python scripts/dev.py test-web       # 测试和类型检查
+python scripts/dev.py web-dev        # 只跑 Vite（需要 API 在运行）
+```
+
+`vite.config.ts` 设 `base: './'`，用 Hash 路由减少深链对服务端重写的依赖；`deriveBaseUrl()` 从脚本的 `/assets/` 位置推导部署前缀，所以 `--prefix` 下也能工作。
+
+## 动效
+
+进入和返回、列表增删、尺寸变化都使用 `src/ui/motion/` 的动效角色令牌，并尊重 **设置 › 外观 › 动画** 的「减少」选项。

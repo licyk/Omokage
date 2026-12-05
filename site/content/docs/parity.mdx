@@ -1,0 +1,97 @@
+---
+title: "原版对照"
+description: "各模型与原版实现的对照结果：分数、标签顺序、正文与 token，以及分层加载的显存实测。"
+icon: FlaskConical
+---
+
+本页记录 Omokage 与原版实现的对照结果：同样的输入、同样的权重下，输出是否一致。测试于 2026-12-03 在 Linux、Python 3.11 和 RTX 3090 上进行，原版取自 lora-scripts 的固定提交。
+
+## 结论
+
+| 范围 | 结果 |
+| --- | --- |
+| 10 个分类模型 × 3 张图片 | 全部分类分数、标签顺序和正文一致 |
+| 15 个描述模型 × 1 张图片 | 完整 token 序列和最终正文一致 |
+| 11 个 sd-scripts 权重 × 2 张图片 | 输出文本和换行与原脚本一致 |
+
+CLI、HTTP 和工作台共用同一个 `InspectService`，所以这三种入口的结果相同。
+
+## 分类模型
+
+比较三张图片的全部分类分数、有序标签和正文，默认 CPU、FP32。
+
+| 模型 ID | 图片数 | 结果 |
+| --- | ---: | --- |
+| `wd-convnext-v3` | 3 | 分数、标签、正文一致 |
+| `wd-swinv2-v3` | 3 | 分数、标签、正文一致 |
+| `wd-vit-v3` | 3 | 分数、标签、正文一致 |
+| `wd14-convnextv2-v2` | 3 | 分数、标签、正文一致 |
+| `wd14-swinv2-v2` | 3 | 分数、标签、正文一致 |
+| `wd14-vit-v2` | 3 | 分数、标签、正文一致 |
+| `wd14-moat-v2` | 3 | 分数、标签、正文一致 |
+| `wd-eva02-large-tagger-v3` | 3 | 分数、标签、正文一致 |
+| `wd-vit-large-tagger-v3` | 3 | 分数、标签、正文一致 |
+| `cl_tagger_1_01` | 3 | 分数、标签、正文一致 |
+
+## 描述模型
+
+比较原版输出的完整 token ID 和最终正文，再检查单束文本增量的拼接。
+
+| 模型 ID | 结果 |
+| --- | --- |
+| `blip-large`、`git-large-coco` | token、正文一致 |
+| `blip2-opt-2.7b`、`blip2-opt-2.7b-coco` | token、正文一致 |
+| `blip2-opt-6.7b`、`blip2-opt-6.7b-coco` | token、正文一致 |
+| `blip2-flan-t5-xl`、`blip2-flan-t5-xl-coco` | token、正文一致 |
+| `blip2-flan-t5-xxl` | token、正文一致 |
+| `smolvlm2-2.2b`、`qwen2.5-vl-7b`、`joycaption-beta-one` | token、正文一致 |
+| `toriigate-v0.4-2b`、`llava-onevision-0.5b`、`qwen3-vl-4b` | token、正文一致 |
+
+Qwen3-VL 的 CUDA BF16 中文描述预设也逐 token 一致。部分 OPT 模型在默认指令下会回显提示词，单独用空提示词核对过。
+
+## sd-scripts 权重
+
+直接运行原脚本命令，比较输出文本和换行。
+
+| 模型 ID | 结果 |
+| --- | --- |
+| `wd14-convnext-v2`、`wd14-convnext-v2-savedmodel` | 两张图与原脚本一致 |
+| `wd14-vit-v1`、`wd14-vit-v1-savedmodel` | 两张图与原脚本一致 |
+| `wd14-convnext-v1`、`wd14-convnext-v1-savedmodel` | 两张图与原脚本一致 |
+| `sd-wd14-swinv2-v2`、`sd-wd14-swinv2-v2-savedmodel` | 两张图与原脚本一致 |
+| `sd-cl-optimized` | 两张图与原脚本一致 |
+| `git-large-textcaps` | 两张图与原脚本一致 |
+| `sd-blip-large` | CPU 贪心与原脚本一致；CUDA FP32、seed 42 的默认采样也逐图一致 |
+
+## 已知差异
+
+**`sd-blip-large` 在 CPU 上默认采样有一项可复现差异。** 原脚本在设种子后初始化网络、再加载训练好的权重；Omokage 的请求直接使用独立生成器。相同 Torch 2.8.0、相同 seed 42 下，两张图的 CPU 抽样结果不同。把原脚本首次采样前的 CPU RNG 状态交给 Omokage 后，两张图逐字一致。
+
+Omokage 保留请求级随机数，不为复现历史初始化的随机消耗而在每次推理时初始化整网。
+
+## 分层加载的显存实测
+
+权重预算让模型在更少显存下运行。实测的峰值与数值差异：
+
+| CUDA 样例 | 实测结果 |
+| --- | --- |
+| `cl_tagger_1_01` ORT | 进程峰值 2328 → 660 MiB（预算 172 MiB）；分数最大绝对差 1.79e-07 |
+| `wd-swinv2-v3` ORT | 进程峰值 1304 → 564 MiB（预算 100 MiB）；分数最大绝对差 0 |
+| `wd-vit-v3` ORT | 进程峰值 800 → 484 MiB（预算 100 MiB）；分数最大绝对差 1.79e-07 |
+| WD ViT v3 原生 Torch | 峰值 407 → 163 MiB；三个原生结果逐位一致 |
+| LLaVA-OneVision 0.5B | 2831 → 1789 MiB；700 MiB 预算下首段正文 0.56 秒、最终结果 1.87 秒，16 个 token 与全常驻一致 |
+
+ORT 数值包含执行上下文与临时内存；Torch 数值是 `max_memory_allocated`。个别小图分段后峰值可能持平或升高。CL 的最大单算子约需 171 MiB，100 MiB 的预算会得到明确错误。
+
+## 环境差异
+
+两个旧检查点（BLIP-2 OPT 2.7B COCO、Flan-T5 XL COCO）缺少新版 processor 所需的图像占位配置，参考值用 Transformers 4.46.3 生成。SmolVLM2 在新版 Transformers 的视觉合并会在横图上崩溃，参考值用 4.57.6 生成；Omokage 在新版上复现了它的输出。
+
+## 复现
+
+```sh
+python scripts/parity.py reference wd-vit-v3 --run reference
+python scripts/compare.py wd-vit-v3 --reference reference --run candidate
+python scripts/compare_sd.py git-large-textcaps
+python scripts/measure_onnx.py cl_tagger_1_01 --budgets 256 172
+```

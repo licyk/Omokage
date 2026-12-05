@@ -1,0 +1,50 @@
+---
+title: "分类引擎"
+description: "wd-tagger 与 cl-tagger：标签与分数、阈值、输出格式，以及显存与速度。"
+icon: Tags
+---
+
+分类引擎给图片生成**逗号分隔的标签**，适合训练图像生成模型。它们输出标签和置信度分数，每个微批完成后返回其中各图的完整标签。
+
+## 模型
+
+| 模型 ID | 名称 | 仓库 |
+| --- | --- | --- |
+| `wd-vit-v3` | WD ViT v3（默认） | `SmilingWolf/wd-vit-tagger-v3` |
+| `wd-swinv2-v3` | WD SwinV2 v3 | `SmilingWolf/wd-swinv2-tagger-v3` |
+| `wd-convnext-v3` | WD ConvNeXt v3 | `SmilingWolf/wd-convnext-tagger-v3` |
+| `wd-eva02-large-tagger-v3` | WD EVA02 Large v3 | `SmilingWolf/wd-eva02-large-tagger-v3` |
+| `wd-vit-large-tagger-v3` | WD ViT Large v3 | `SmilingWolf/wd-vit-large-tagger-v3` |
+| `wd14-convnextv2-v2` | WD ConvNeXtV2 v2 | `SmilingWolf/wd-v1-4-convnextv2-tagger-v2` |
+| `wd14-swinv2-v2` | WD SwinV2 v2 | `SmilingWolf/wd-v1-4-swinv2-tagger-v2` |
+| `wd14-vit-v2` | WD ViT v2 | `SmilingWolf/wd-v1-4-vit-tagger-v2` |
+| `wd14-moat-v2` | WD MOAT v2 | `SmilingWolf/wd-v1-4-moat-tagger-v2` |
+| `cl_tagger_1_01` | CL Tagger 1.01 | `cella110n/cl_tagger` |
+
+所有 WD 共用根目录的 `model.onnx` 和 `selected_tags.csv`；CL 使用不同的预处理和标签映射文件。全部模型的语言能力标为 `booru`（标签是 booru 词表，不随界面语言变化）。
+
+## 参数
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| `threshold` | 0.35 | 普通标签阈值：只保留置信度达到该值的标签 |
+| `characterThreshold` | 0.6 | 角色标签阈值：角色名更容易误判，所以单独设置 |
+| `addRatingTag` | | 把 `general`、`sensitive`、`questionable`、`explicit` 中置信度最高的一项写进结果 |
+
+降低阈值会增加标签数量，也会增加误识别。批量打标时先用少量图片调整阈值，再导出标注。
+
+## 输出格式
+
+工作台的 **标签输出** 一组控制最终文本：始终包含、排除、下划线替换为空格、转义括号、去重、包含置信度、分隔符。这些只改写文本，不改变模型给出的分数。
+
+打开 **保留原始分数** 后结果里带模型给出的分数，可以在历史中重新过滤；关闭时只保留拼好的文本，重新过滤时只应用格式。
+
+## 后端与显存
+
+| 路径 | 需要 | 说明 |
+| --- | --- | --- |
+| 整图 ONNX | `tags` | 默认，显存足够时最快 |
+| ONNX 分图 | `onnx-blocks` | 权重按预算分块加载，用时间换显存 |
+| 原生 Torch 分层 | `native` | 只支持 WD，权重按预算分层 |
+
+`--weight-budget-mb` 控制预算。实测数据见[性能](/docs/advanced-performance)：分类模型在 CPU 上约 0.4–2.8 秒，CUDA 上约 0.05–0.15 秒。

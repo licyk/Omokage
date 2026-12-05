@@ -1,0 +1,50 @@
+---
+title: "Tagging engines"
+description: "wd-tagger and cl-tagger: tags and scores, thresholds, output formatting, and memory and speed."
+icon: Tags
+---
+
+The tagging engines generate **comma-separated tags** for an image, which is what an image-generation model is trained on. They output tags and confidence scores, and return the complete tags for each image in a micro-batch as soon as it finishes.
+
+## Models
+
+| Model ID | Name | Repository |
+| --- | --- | --- |
+| `wd-vit-v3` | WD ViT v3 (default) | `SmilingWolf/wd-vit-tagger-v3` |
+| `wd-swinv2-v3` | WD SwinV2 v3 | `SmilingWolf/wd-swinv2-tagger-v3` |
+| `wd-convnext-v3` | WD ConvNeXt v3 | `SmilingWolf/wd-convnext-tagger-v3` |
+| `wd-eva02-large-tagger-v3` | WD EVA02 Large v3 | `SmilingWolf/wd-eva02-large-tagger-v3` |
+| `wd-vit-large-tagger-v3` | WD ViT Large v3 | `SmilingWolf/wd-vit-large-tagger-v3` |
+| `wd14-convnextv2-v2` | WD ConvNeXtV2 v2 | `SmilingWolf/wd-v1-4-convnextv2-tagger-v2` |
+| `wd14-swinv2-v2` | WD SwinV2 v2 | `SmilingWolf/wd-v1-4-swinv2-tagger-v2` |
+| `wd14-vit-v2` | WD ViT v2 | `SmilingWolf/wd-v1-4-vit-tagger-v2` |
+| `wd14-moat-v2` | WD MOAT v2 | `SmilingWolf/wd-v1-4-moat-tagger-v2` |
+| `cl_tagger_1_01` | CL Tagger 1.01 | `cella110n/cl_tagger` |
+
+All WD models share `model.onnx` and `selected_tags.csv` at the repository root; CL uses a different preprocessing and tag-mapping file. Every model's language capability is `booru` (the tags come from a booru vocabulary and do not follow the interface language).
+
+## Parameters
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `threshold` | 0.35 | General tag threshold: keeps tags whose confidence reaches it |
+| `characterThreshold` | 0.6 | Character tag threshold: character names are easier to misjudge, so they get their own |
+| `addRatingTag` | | Writes the highest-confidence of `general`, `sensitive`, `questionable` and `explicit` into the result |
+
+Lowering a threshold gives more tags and more false positives. When tagging in bulk, tune the thresholds on a few images first, then export.
+
+## Output formatting
+
+The **Tag output** group in the workbench shapes the final text: always include, exclude, replace underscores with spaces, escape brackets, deduplicate, include confidence, separator. These only rewrite the text; they do not change the scores the model produced.
+
+With **Keep raw scores** on, the result carries the model's scores and can be refiltered in history; with it off, only the joined text is kept, and refiltering only applies formatting.
+
+## Backends and memory
+
+| Path | Needs | Notes |
+| --- | --- | --- |
+| Whole-graph ONNX | `tags` | The default, and fastest when memory allows |
+| ONNX blocks | `onnx-blocks` | Weights load in blocks under a budget, trading time for memory |
+| Native Torch layers | `native` | WD only, weights in layers under a budget |
+
+`--weight-budget-mb` sets the budget. Measured figures are in [Performance](/docs/advanced-performance): taggers take about 0.4–2.8 s on CPU and 0.05–0.15 s on CUDA.

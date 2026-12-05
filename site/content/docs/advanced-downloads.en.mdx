@@ -1,0 +1,41 @@
+---
+title: "Download sources"
+description: "Hugging Face, mirrors, a self-hosted endpoint, pinned revisions and checksums."
+icon: CloudDownload
+---
+
+Model weights come from Hugging Face compatible repositories. What is downloaded is a **pinned revision**, so a model ID always resolves to the same version.
+
+## Sources and order
+
+Under **Settings › Downloads**, switch sources on and arrange the **Try order**:
+
+| Source | Suits |
+| --- | --- |
+| **Hugging Face** | The default |
+| **hf-mirror.com** | Mainland China, usually faster |
+| **ModelScope** | Mainland China |
+| **Custom endpoint** | A mirror you host; tried after the chosen sources |
+
+The service tries them in the order shown until one succeeds.
+
+## Pinned revisions and checksums
+
+The catalogue records each model's repository, revision and file checksums:
+
+```bash
+omokage download wd-vit-v3     # download the pinned revision
+omokage verify wd-vit-v3       # check local files against the checksums
+```
+
+Downloading again after an interruption reuses the files already there. Within one process, a model is downloaded only once.
+
+## Shared files
+
+Files several models under one engine share (tag mappings, tokenizers, …) are downloaded once into `.assets/` inside the model directory, and are then available to all of them. **Models › Shared files** shows each file's cache state and the models that use it.
+
+## The model directory
+
+It is `models/` inside the data directory by default, with one subfolder per model named after its ID. Use `OMOKAGE_MODEL_DIR` to put it elsewhere.
+
+A custom weights folder can be loaded with `--model-path DIR` alongside the matching `--model`; the revision of such a result is recorded as `local`.

@@ -1,0 +1,53 @@
+---
+title: "Remote workers"
+description: "Run models on another machine: start the agent, register the node, choose where a task runs, and weights and certificates."
+icon: Server
+---
+
+Models can run on another machine while the interface, the results and the history stay on yours. This suits putting inference on a machine with a GPU while you work from a laptop.
+
+## Starting a node
+
+On the machine that will run inference, install Omokage and the extras it needs, then run:
+
+```bash
+omokage agent --host 0.0.0.0 --port 7871
+```
+
+A node listens on **7871** by default. `--prefix`, `--ssl-certfile` and `--ssl-keyfile` mean the same as for `webui`.
+
+Weights and runtime dependencies belong on the node that **runs inference**: this machine only sends images and parameters.
+
+## Registering the node
+
+On the main server's machine, **Add host** under **Settings › Remote hosts**, giving a **Name** and an **Address** (for example `https://gpu-box:7871`).
+
+If the node needs authentication, name the environment variable in the main server process that holds the node token (not the token itself). If the node serves HTTPS with a certificate from a private CA, give the absolute path of the PEM certificate on the main server's machine (**CA certificate**).
+
+After refreshing you can see the models and devices the node offers.
+
+## Choosing where it runs
+
+Pick that node under **Models › Engines**, and from then on that engine's tasks go to the node; choose **Local** to run on this machine again.
+
+## What travels between them
+
+- Images are cached on the node by content digest (SHA-256), so the same image is not sent twice.
+- The node reports the models and devices it can use, and the main server routes accordingly; readiness is asked per model.
+- Both sides use the same protocol version, and a mismatch is refused with the reason.
+
+## Where weights are kept
+
+Choose under **Settings › Remote hosts**:
+
+| Option | What it does |
+| --- | --- |
+| **Keep a copy of the weights on the host** | A streamed model keeps the weights already moved into memory, for the next run |
+| **Prefetch weights** | Loads the next layer while the current one runs |
+
+## The matching commands
+
+```bash
+omokage agent                          # on the node
+omokage devices                        # the devices available there
+```

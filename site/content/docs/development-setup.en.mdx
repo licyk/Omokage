@@ -1,0 +1,71 @@
+---
+title: "Setup"
+description: "Dependencies, the developer task scripts, and running the API and workbench locally."
+icon: Terminal
+---
+
+## What you need
+
+| Tool | Used for |
+| --- | --- |
+| Python 3.11+ | The runtime |
+| [uv](https://docs.astral.sh/uv/) | Installing dependencies and building wheels |
+| [bun](https://bun.sh) | Dependencies and builds for the frontend and the documentation site |
+
+## Installing
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]" --group dev
+python scripts/dev.py web-install     # frontend dependencies
+python scripts/dev.py site-install    # documentation site dependencies
+```
+
+The dependency groups are declared under `[dependency-groups]` in `pyproject.toml`:
+
+| Group | Contents |
+| --- | --- |
+| `dev` | pytest, pytest-cov, ruff, ty, httpx, onnx, onnxruntime and the rest |
+| `e2e` | `dev` plus playwright |
+
+CI installs with `uv pip install -e . --group dev` rather than listing packages by hand.
+
+## Developer tasks
+
+Every developer task runs through `scripts/dev.py`: `python scripts/dev.py` lists them all.
+
+| Task | What it does |
+| --- | --- |
+| `dev` | Run the reloadable API and the Vite workbench together (<kbd>Ctrl</kbd>+<kbd>C</kbd> stops both) |
+| `api-dev` | Run only the API |
+| `web-dev` | Run only Vite (an API server must already be running) |
+| `web` | Build the workbench into `omokage/webui/dist` |
+| `lint` | `ruff check` and `ruff format --check` |
+| `format` | `ruff format` and the safe automatic fixes |
+| `typecheck-py` | `ty` over `omokage`, `tests` and `scripts` |
+| `test-py` | pytest |
+| `test-web` | Frontend tests and type check |
+| `test-site` | Documentation site tests and type check |
+| `test-e2e` | Drive the built workbench in a headless browser |
+| `typegen` | Regenerate the frontend types from OpenAPI |
+| `typegen-check` | Check that the committed types match the current schema |
+| `wheels` | Build the sdist and the wheel with the workbench |
+| `smoke` | Exercise an installed wheel in a clean environment |
+| `check` | Lint, types, tests, site tests and type freshness |
+
+`check` is the one to run before committing.
+
+## Running locally
+
+```bash
+python scripts/dev.py dev
+```
+
+This starts the API (7870 by default) and the Vite dev server (5173 by default), with frontend requests proxied to the API. `OMOKAGE_BACKEND` points the dev proxy at a different backend.
+
+Debugging the CLI:
+
+```bash
+python scripts/dev.py debug inspect image.png --device cpu
+```

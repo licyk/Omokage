@@ -1,0 +1,97 @@
+---
+title: "Parity"
+description: "How each model compares with the original implementation: scores, tag order, text and tokens, plus measured memory under layered loading."
+icon: FlaskConical
+---
+
+This page records how Omokage compares with the original implementations: given the same input and the same weights, is the output the same? The tests ran on 2026-12-03 on Linux with Python 3.11 and an RTX 3090, against a pinned commit of lora-scripts.
+
+## In short
+
+| Scope | Result |
+| --- | --- |
+| 10 taggers × 3 images | All classification scores, tag order and text match |
+| 15 captioners × 1 image | The full token sequence and final text match |
+| 11 sd-scripts weights × 2 images | Output text and line endings match the original scripts |
+
+The CLI, the HTTP API and the workbench share one `InspectService`, so all three give the same results.
+
+## Taggers
+
+All classification scores, ordered tags and text were compared across three images, on CPU at FP32 by default.
+
+| Model ID | Images | Result |
+| --- | ---: | --- |
+| `wd-convnext-v3` | 3 | Scores, tags and text match |
+| `wd-swinv2-v3` | 3 | Scores, tags and text match |
+| `wd-vit-v3` | 3 | Scores, tags and text match |
+| `wd14-convnextv2-v2` | 3 | Scores, tags and text match |
+| `wd14-swinv2-v2` | 3 | Scores, tags and text match |
+| `wd14-vit-v2` | 3 | Scores, tags and text match |
+| `wd14-moat-v2` | 3 | Scores, tags and text match |
+| `wd-eva02-large-tagger-v3` | 3 | Scores, tags and text match |
+| `wd-vit-large-tagger-v3` | 3 | Scores, tags and text match |
+| `cl_tagger_1_01` | 3 | Scores, tags and text match |
+
+## Captioners
+
+The original's complete token IDs and final text were compared, then the concatenation of single-beam text increments.
+
+| Model ID | Result |
+| --- | --- |
+| `blip-large`, `git-large-coco` | Tokens and text match |
+| `blip2-opt-2.7b`, `blip2-opt-2.7b-coco` | Tokens and text match |
+| `blip2-opt-6.7b`, `blip2-opt-6.7b-coco` | Tokens and text match |
+| `blip2-flan-t5-xl`, `blip2-flan-t5-xl-coco` | Tokens and text match |
+| `blip2-flan-t5-xxl` | Tokens and text match |
+| `smolvlm2-2.2b`, `qwen2.5-vl-7b`, `joycaption-beta-one` | Tokens and text match |
+| `toriigate-v0.4-2b`, `llava-onevision-0.5b`, `qwen3-vl-4b` | Tokens and text match |
+
+Qwen3-VL's CUDA BF16 Chinese-caption preset also matches token for token. Some OPT models echo the prompt under the default instruction, and were checked separately with an empty prompt.
+
+## sd-scripts weights
+
+The original script commands were run directly, and the output text and line endings compared.
+
+| Model ID | Result |
+| --- | --- |
+| `wd14-convnext-v2`, `wd14-convnext-v2-savedmodel` | Both images match the original script |
+| `wd14-vit-v1`, `wd14-vit-v1-savedmodel` | Both images match the original script |
+| `wd14-convnext-v1`, `wd14-convnext-v1-savedmodel` | Both images match the original script |
+| `sd-wd14-swinv2-v2`, `sd-wd14-swinv2-v2-savedmodel` | Both images match the original script |
+| `sd-cl-optimized` | Both images match the original script |
+| `git-large-textcaps` | Both images match the original script |
+| `sd-blip-large` | CPU greedy matches; CUDA FP32 default sampling at seed 42 matches image by image |
+
+## Known difference
+
+**`sd-blip-large` has one reproducible difference in default CPU sampling.** The original script seeds, initialises the network and then loads the trained weights; an Omokage request uses an independent generator directly. With the same Torch 2.8.0 and the same seed 42, CPU sampling differs on both images. Handing Omokage the CPU RNG state from just before the original script's first sample makes both images match word for word.
+
+Omokage keeps request-level randomness rather than initialising the whole network on every inference to reproduce that historical consumption of randomness.
+
+## Measured memory under layered loading
+
+A weight budget lets a model run with less memory. Measured peaks and numerical differences:
+
+| CUDA sample | Measured |
+| --- | --- |
+| `cl_tagger_1_01` ORT | Process peak 2328 → 660 MiB (budget 172 MiB); largest absolute score difference 1.79e-07 |
+| `wd-swinv2-v3` ORT | Process peak 1304 → 564 MiB (budget 100 MiB); largest absolute score difference 0 |
+| `wd-vit-v3` ORT | Process peak 800 → 484 MiB (budget 100 MiB); largest absolute score difference 1.79e-07 |
+| WD ViT v3 native Torch | Peak 407 → 163 MiB; the three native results match bit for bit |
+| LLaVA-OneVision 0.5B | 2831 → 1789 MiB; under a 700 MiB budget, first text at 0.56 s and the final result at 1.87 s, with 16 tokens matching the resident run |
+
+ORT figures include the execution context and temporary memory; Torch figures are `max_memory_allocated`. For some small images the peak may stay level or rise after splitting. CL's largest single operator needs about 171 MiB, so a 100 MiB budget gives a clear error.
+
+## Environment differences
+
+Two old checkpoints (BLIP-2 OPT 2.7B COCO and Flan-T5 XL COCO) lack the image placeholder configuration the newer processor needs, so their reference values were produced with Transformers 4.46.3. SmolVLM2's vision merging in the newer Transformers crashes on a landscape image, so its reference was produced with 4.57.6; Omokage reproduces its output on the newer version.
+
+## Reproducing
+
+```sh
+python scripts/parity.py reference wd-vit-v3 --run reference
+python scripts/compare.py wd-vit-v3 --reference reference --run candidate
+python scripts/compare_sd.py git-large-textcaps
+python scripts/measure_onnx.py cl_tagger_1_01 --budgets 256 172
+```

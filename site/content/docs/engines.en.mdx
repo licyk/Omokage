@@ -1,0 +1,36 @@
+---
+title: "Engine reference"
+description: "How each engine reproduces its upstream: inputs and outputs, behaviour kept, parameters and memory."
+icon: Cpu
+---
+
+Omokage groups models by **engine**: an engine defines a kind of weight format, input handling and output. The 36 models in the catalogue belong to six engines.
+
+| Engine | Models | Output | Extra | Guide |
+| --- | ---: | --- | --- | --- |
+| `wd-tagger` | 9 | Tags | `tags` | [Tagging engines](/docs/engines-taggers) |
+| `cl-tagger` | 1 | Tags | `tags` | [Tagging engines](/docs/engines-taggers) |
+| `legacy_image_to_text` | 9 | Captions | `captions` | [Captioning engines](/docs/engines-captioners) |
+| `chat_vlm`, `chat-pixels` | 6 | Captions | `captions` | [Conversational engines](/docs/engines-chat) |
+| `sd-tags`, `sd-blip`, `sd-git` | 11 | Tags or captions | `sd-tags` / `savedmodel` / `captions` | [sd-scripts engines](/docs/engines-sd) |
+
+## What they share
+
+- **Input**: every engine receives the same preprocessed image. Transparent pixels are composited onto white, EXIF orientation is applied, and the result is converted to RGB.
+- **Output**: taggers give tags and scores, captioners give text. Under streaming decoding, stable increments arrive through `text.delta`.
+- **Parameters**: each model has its own set, and `omokage models --json` lists them all.
+- **Licences**: a model card's terms apply to its weights.
+
+## Which engine to pick
+
+| You want | Choose |
+| --- | --- |
+| Tags for training an image-generation model | `wd-tagger`, `wd-vit-v3` by default |
+| Better character tags | `cl-tagger` |
+| One English sentence | `legacy_image_to_text`, such as `blip-large` or `git-large-coco` |
+| Instruction-following captions with a chosen language | `chat_vlm` / `chat-pixels` |
+| Output identical to an sd-scripts dataset | `sd-tags`, `sd-blip`, `sd-git` |
+
+## Parity
+
+How each engine compares with the original implementation (scores, tag order, text) is in [Parity](/docs/parity).

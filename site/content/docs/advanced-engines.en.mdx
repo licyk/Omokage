@@ -1,0 +1,56 @@
+---
+title: "Engine details"
+description: "Backend choice, precision, weight budgets, attention implementations, and the recovery path when memory runs out."
+icon: Cpu
+---
+
+Every engine is implemented inside Omokage and runs in the server process. They share one set of loading, placement and recovery rules, so what follows applies to every model.
+
+## Backends
+
+| Backend | Used by | Notes |
+| --- | --- | --- |
+| `onnx` | The taggers (WD, CL) | ONNX Runtime; whole-graph or block execution |
+| `torch` | The captioners, and the native layered path of the WD taggers | Needs torch |
+| `auto` | The default | Chosen from the model and the installed dependencies |
+
+`omokage readiness MODEL --backend onnx` explains why a backend is unusable. ONNX Runtime on a GPU needs `onnxruntime-gpu`; when loading fails, check its execution providers and the CUDA and cuDNN versions.
+
+## Precision
+
+`--dtype` takes `auto`, `float32`, `float16` and `bfloat16`. Taggers default to `float32`; captioners can use half precision on a device that supports it to save memory, but results may differ slightly from `float32`. Fix the precision when comparing.
+
+## Weight budgets
+
+`--weight-budget-mb` makes a tagger load its weights in layers under a budget instead of keeping them all resident. The budget is in MiB, and activations, the CUDA context and the generation cache need memory on top of it. A budget smaller than a single operator or transfer unit is an error.
+
+The actual peak of whole-graph and block execution depends on graph optimisation and the execution provider; when memory allows, the default fully resident mode is fastest.
+
+## Attention
+
+The implementations available depend on what the device has: `auto`, `eager`, `sdpa`, `fast`, `xformers` when it is installed, plus `flash_attention_2` and `sageattention`.
+
+From highest to lowest priority:
+
+1. The setting for a single request (**Attention** in the workbench, or `--attention`)
+2. The default saved on the engine card in the models page (`omokage attention --engine NAME --value MODE`)
+3. The environment variable `OMOKAGE_ATTENTION`
+4. `auto`
+
+A model that does not support the chosen implementation falls back to `auto`. `omokage devices` lists what each device offers.
+
+## Recovering when memory runs out
+
+When loading or inference runs out of memory, the runtime tries, in order:
+
+1. Retrying image by image (a smaller batch)
+2. Switching to the limited-memory mode (layers under a weight budget)
+3. Falling back to CPU
+
+Each recovery reports the actual device, batch size, weight budget and reason through a `run.fallback` event. If some text was already shown, an `item.reset` clears that image's draft before the following `text.delta` events are appended; results already finished are kept.
+
+`--no-oom-fallback` turns automatic fallback off, so a failure is reported directly.
+
+## Residency
+
+Models are loaded lazily per model and run configuration, then reused. By default one model stays resident per device (`OMOKAGE_MAX_RESIDENT`) and is released after ten idle minutes (`OMOKAGE_IDLE_MINUTES`). Inference and unloading exclude each other: a model in use is never unloaded.

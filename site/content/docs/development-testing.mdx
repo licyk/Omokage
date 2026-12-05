@@ -1,0 +1,58 @@
+---
+title: "测试"
+description: "单元测试、浏览器测试、引擎测试、wheel 冒烟测试与 API 类型新鲜度检查。"
+icon: TestTube
+---
+
+按仓库约定，测试针对真实实现，不在测试里重复业务逻辑，尽量不用 mock。
+
+## 单元测试
+
+```bash
+python scripts/dev.py test-py                     # 全部
+python -m pytest tests/test_tagging.py -q         # 单个文件
+```
+
+测试在 `tests/` 下，`pyproject.toml` 的 `testpaths` 指向它。需要可选依赖的测试自己声明并跳过，例如训练相关的测试用 `pytest.importorskip("torch")`。
+
+## 浏览器测试
+
+`tests/e2e/` 在真实浏览器中驱动构建好的工作台：每个页面加载无报错，一次反推能完成并显示结果，文件浏览器能走服务端的目录。
+
+```bash
+python scripts/dev.py web            # 先构建工作台
+python scripts/dev.py test-e2e
+```
+
+默认用 Edge；用 `OMOKAGE_E2E_CHANNEL` 指定别的通道（CI 用 `chromium`）。
+
+## 引擎测试
+
+`tests/engines/` 用已安装的真实模型验证引擎契约：
+
+```bash
+python scripts/dev.py test-engines              # 全部已安装模型
+python scripts/dev.py test-engines wd-vit-v3    # 指定模型或家族
+```
+
+## wheel 冒烟测试
+
+`scripts/smoke_wheels.py` 在源码树之外的干净环境里安装 wheel 并运行 `tests/wheel/`：
+
+```bash
+python scripts/dev.py wheels
+python scripts/dev.py smoke --dist dist
+python scripts/dev.py smoke --dist dist --python 3.13
+```
+
+## 类型新鲜度
+
+`python scripts/dev.py typegen-check` 检查提交的 `schema.d.ts` 是否与当前 OpenAPI schema 一致。改了后端路由或模型后运行 `typegen` 并提交结果。
+
+## 一次跑完
+
+```bash
+python scripts/dev.py check
+```
+
+它依次运行 lint、Python 类型检查、单元测试、前端测试、站点测试和类型新鲜度检查。这是提交前应该跑的那一个，也是 CI 的等价物。

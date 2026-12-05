@@ -1,0 +1,46 @@
+---
+title: "架构"
+description: "分层、服务装配、任务与事件流、模型运行时。"
+icon: Network
+---
+
+Omokage 的结构是 `CLI → core ← HTTP`：命令行和 HTTP 接口只处理传输与呈现，业务逻辑在 `core` 里共享。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `omokage/cli/` | Typer 命令；`app.py` 注册命令，`factory.py` 处理公共选项与错误输出 |
+| `omokage/api/` | FastAPI 应用；`app.py` 是应用工厂，`routers/` 是各组路由 |
+| `omokage/core/` | 业务逻辑：`inference`、`jobs`、`models`、`datasets`、`training`、`settings` |
+| `omokage/runtime/` | 模型运行时：加载、放置、回收、远端调用 |
+| `omokage/engines/` | 各引擎的实现 |
+| `omokage/webui/` | Vue 工作台（`src/`）和构建产物（`dist/`） |
+
+## 服务装配
+
+`create_app()` 在启动时装配配置、模型目录和轻量服务，通过 `app.state.service` 注入依赖；路由用 `request.app.state` 取得实例。CLI 用同一套服务，生命周期由上下文管理器负责。
+
+重型导入（torch、onnxruntime、引擎模块）延后到真正需要时，所以 `omokage --help`、API 路由和前端在模型还没加载时就能工作。
+
+## 任务
+
+反推、下载、训练都是任务。任务有归属、取消、设备资源和终态；单图和多图通过同一服务执行。排队时会说明在等什么（设备、其他任务、其他下载）。
+
+## 事件流
+
+一次反推按运行和图片两个层级产生事件：`run.started`、`item.started`、`text.delta`、`item.result`、`item.error`、`item.reset`、`run.fallback`、`run.finished`、`run.error`。
+
+HTTP 通过 `StreamingResponse` 返回 NDJSON；工作台用 `fetch` 读响应流逐行解码。全局事件（任务进度、下载）走另一条实时流，用于跨页面推送。
+
+## 模型运行时
+
+- 模型按模型与运行配置**惰性加载并复用**。
+- 每个设备默认常驻一个模型，按最近使用顺序回收。
+- 推理占用与模型卸载互斥。
+- 显式取消和客户端断开走同一条取消路径。
+- 显存不足时依次尝试：逐图重试、受限显存模式、回退到 CPU，每次恢复发出 `run.fallback`。
+
+## 输入处理
+
+图片在统一解码层处理：EXIF 转正、透明像素合成到白底、转 RGB。引擎只接收已解析的图像和推理配置，不重复校验。

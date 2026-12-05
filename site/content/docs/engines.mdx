@@ -1,0 +1,36 @@
+---
+title: "引擎参考"
+description: "各引擎如何复现其上游：输入与输出、保留的行为、参数与显存。"
+icon: Cpu
+---
+
+Omokage 把模型按**引擎**分组：一个引擎定义了一类权重格式、输入处理和输出方式。目录中的 36 个模型分属 6 个引擎。
+
+| 引擎 | 模型数 | 输出 | 附加依赖 | 教程 |
+| --- | ---: | --- | --- | --- |
+| `wd-tagger` | 9 | 标签 | `tags` | [分类引擎](/docs/engines-taggers) |
+| `cl-tagger` | 1 | 标签 | `tags` | [分类引擎](/docs/engines-taggers) |
+| `legacy_image_to_text` | 9 | 描述 | `captions` | [描述引擎](/docs/engines-captioners) |
+| `chat_vlm`、`chat-pixels` | 6 | 描述 | `captions` | [对话式引擎](/docs/engines-chat) |
+| `sd-tags`、`sd-blip`、`sd-git` | 11 | 标签或描述 | `sd-tags` / `savedmodel` / `captions` | [sd-scripts 引擎](/docs/engines-sd) |
+
+## 通用规则
+
+- **输入**：所有引擎接收同一套预处理后的图片。透明像素会合成到白底，EXIF 方向会被转正，统一转成 RGB。
+- **输出**：标签模型给出标签和分数，描述模型给出文本。流式解码时通过 `text.delta` 给出稳定增量。
+- **参数**：每个模型有自己的参数集合，`omokage models --json` 列出全部。
+- **许可**：模型卡上的使用条件适用于对应权重。
+
+## 选哪个引擎
+
+| 想要 | 选择 |
+| --- | --- |
+| 给训练图像生成模型用的标签 | `wd-tagger`，默认 `wd-vit-v3` |
+| 角色标签更准 | `cl-tagger` |
+| 一句英文描述 | `legacy_image_to_text`，如 `blip-large`、`git-large-coco` |
+| 按指令描述、能指定语言 | `chat_vlm` / `chat-pixels` |
+| 与 sd-scripts 数据集完全一致的输出 | `sd-tags`、`sd-blip`、`sd-git` |
+
+## 对照结果
+
+各引擎与原版实现的对照（分数、标签顺序、正文）见[原版对照](/docs/parity)。

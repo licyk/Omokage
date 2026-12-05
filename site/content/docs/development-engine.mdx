@@ -1,0 +1,65 @@
+---
+title: "接入引擎"
+description: "实现一个推理引擎或训练方法，注册入口点与模型，让结果通过统一运行时流式返回。"
+icon: Plug
+---
+
+插件可以在不改动 Omokage 源码的情况下加入新的推理引擎或训练方法：实现接口、在包元数据里声明模型，安装后目录就会发现它。
+
+## 注册入口点
+
+在插件的 `pyproject.toml` 中把引擎类注册到 `omokage.engines` 组：
+
+```toml
+[project.entry-points."omokage.engines"]
+studio = "studio.engine:StudioEngine"
+```
+
+入口点的名字就是引擎名（模型的 `parameters` 字段引用它）。
+
+## 声明模型
+
+把 `omokage-models.json` 放进发行包的元数据目录。`models` 和 `parameters` 的格式见内置目录 `omokage/core/models/models.json`；模型的 `parameters` 分组与入口点同名。
+
+在包的依赖里声明兼容的 Omokage 版本范围，目录会据此判断引擎是否可用。选配的 `licence_key`、`licence_text` 和 `variant_licences` 会在选择模型时显示，需要用户接受。
+
+## 实现引擎
+
+继承 `omokage.runtime.engine.Engine`，实现三个方法：
+
+```python
+class StudioEngine(Engine):
+    def __init__(self, model: Model, path: Path, options: Options) -> None: ...
+
+    def infer(self, images: list[Image.Image], options: Options, params: dict, stop: Event, /) -> Iterator[tuple[int, str, dict]]: ...
+
+    def close(self) -> None: ...
+```
+
+- `infer` 的迭代器产出**批内图片索引、事件名和负载**，例如 `(0, "item.result", {"text": caption})`。
+- 在处理单元之间检查 `stop`，响应取消。
+- 用 `close()` 释放资源。
+
+引擎只接收已解析的图像和推理配置：EXIF、透明像素和色彩转换由统一解码层处理。
+
+## 引擎操作
+
+要在引擎管理页提供额外操作，在元数据里声明 `operations` 的名称，并实现：
+
+```python
+def operation(self, name: str, payload: dict, context: OperationContext) -> Any: ...
+```
+
+## 训练方法
+
+在 `training_methods` 中声明可导入的 `entry`，例如 `studio.train:fit`；用 `hyperparams` 描述字段类型、默认值、枚举或数值范围。
+
+训练入口接收 `path`、`device`、`options`、`samples`、`output`、`stop`、`progress` 关键字参数：
+
+- 从 `options.hyperparams` 取已填写的参数，未填写时用方法默认值。
+- 把与基础模型配置兼容的产物写入 `output`。
+- 调用 `progress(step, loss, {"accuracy": score}, "validation")` 按阶段记录指标，用户能在实验页切换查看。
+
+## 安装与发现
+
+把插件包装进运行服务的 Python 环境并**重启服务**，目录才会重新发现它。之后 `omokage models --json` 和工作台的模型选择器都会列出新模型。

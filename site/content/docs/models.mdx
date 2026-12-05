@@ -1,0 +1,79 @@
+---
+title: "模型目录"
+description: "全部 36 个模型：ID、仓库、固定修订、许可、大小与所需附加依赖。"
+icon: Boxes
+---
+
+目录共 36 个模型。每个模型在目录中记录了仓库、**固定修订**、文件校验和与许可，所以同一个 ID 总是下载同一个版本。`omokage models --json` 给出机器可读的完整清单，包含每个模型的参数。
+
+## 分类模型
+
+需要 `tags`。输出逗号分隔的标签和分数。
+
+| 模型 ID | 仓库 | 许可 |
+| --- | --- | --- |
+| `wd-vit-v3` | `SmilingWolf/wd-vit-tagger-v3` | Apache-2.0 |
+| `wd-swinv2-v3` | `SmilingWolf/wd-swinv2-tagger-v3` | Apache-2.0 |
+| `wd-convnext-v3` | `SmilingWolf/wd-convnext-tagger-v3` | Apache-2.0 |
+| `wd-eva02-large-tagger-v3` | `SmilingWolf/wd-eva02-large-tagger-v3` | Apache-2.0 |
+| `wd-vit-large-tagger-v3` | `SmilingWolf/wd-vit-large-tagger-v3` | Apache-2.0 |
+| `wd14-convnextv2-v2` | `SmilingWolf/wd-v1-4-convnextv2-tagger-v2` | 见模型卡 |
+| `wd14-swinv2-v2` | `SmilingWolf/wd-v1-4-swinv2-tagger-v2` | 见模型卡 |
+| `wd14-vit-v2` | `SmilingWolf/wd-v1-4-vit-tagger-v2` | 见模型卡 |
+| `wd14-moat-v2` | `SmilingWolf/wd-v1-4-moat-tagger-v2` | Apache-2.0 |
+| `cl_tagger_1_01` | `cella110n/cl_tagger` | Apache-2.0 |
+
+## 经典描述模型
+
+需要 `captions`。输出一句英文描述。
+
+| 模型 ID | 仓库 | 许可 |
+| --- | --- | --- |
+| `blip-large` | `Salesforce/blip-image-captioning-large` | BSD-3-Clause |
+| `git-large-coco` | `microsoft/git-large-coco` | MIT |
+| `blip2-opt-2.7b` | `Salesforce/blip2-opt-2.7b` | MIT |
+| `blip2-opt-2.7b-coco` | `Salesforce/blip2-opt-2.7b-coco` | MIT |
+| `blip2-opt-6.7b` | `Salesforce/blip2-opt-6.7b` | MIT |
+| `blip2-opt-6.7b-coco` | `Salesforce/blip2-opt-6.7b-coco` | MIT |
+| `blip2-flan-t5-xl` | `Salesforce/blip2-flan-t5-xl` | MIT |
+| `blip2-flan-t5-xl-coco` | `Salesforce/blip2-flan-t5-xl-coco` | MIT |
+| `blip2-flan-t5-xxl` | `Salesforce/blip2-flan-t5-xxl` | MIT |
+
+## 对话式视觉模型
+
+需要 `captions`。按指令生成描述，可指定输出语言。
+
+| 模型 ID | 仓库 | 语言 | 许可 |
+| --- | --- | --- | --- |
+| `smolvlm2-2.2b` | `HuggingFaceTB/SmolVLM2-2.2B-Instruct` | 英文 | Apache-2.0 |
+| `llava-onevision-0.5b` | `llava-hf/llava-onevision-qwen2-0.5b-ov-hf` | 英文 | Apache-2.0 |
+| `joycaption-beta-one` | `fancyfeast/llama-joycaption-beta-one-hf-llava` | 英文 | Llama 3.1 Community License |
+| `qwen2.5-vl-7b` | `Qwen/Qwen2.5-VL-7B-Instruct` | 中文、英文 | Apache-2.0 |
+| `qwen3-vl-4b` | `Qwen/Qwen3-VL-4B-Instruct` | 中文、英文 | Apache-2.0 |
+| `toriigate-v0.4-2b` | `Minthy/ToriiGate-v0.4-2B` | 英文 | Apache-2.0 |
+
+## sd-scripts 兼容权重
+
+| 模型 ID | 仓库 | 附加依赖 |
+| --- | --- | --- |
+| `wd14-convnext-v2` | `SmilingWolf/wd-v1-4-convnext-tagger-v2` | `sd-tags` |
+| `wd14-convnext-v2-savedmodel` | `SmilingWolf/wd-v1-4-convnext-tagger-v2` | `savedmodel` |
+| `wd14-vit-v1` | `SmilingWolf/wd-v1-4-vit-tagger` | `sd-tags` |
+| `wd14-vit-v1-savedmodel` | `SmilingWolf/wd-v1-4-vit-tagger` | `savedmodel` |
+| `wd14-convnext-v1` | `SmilingWolf/wd-v1-4-convnext-tagger` | `sd-tags` |
+| `wd14-convnext-v1-savedmodel` | `SmilingWolf/wd-v1-4-convnext-tagger` | `savedmodel` |
+| `sd-wd14-swinv2-v2` | `SmilingWolf/wd-v1-4-swinv2-tagger-v2` | `sd-tags` |
+| `sd-wd14-swinv2-v2-savedmodel` | `SmilingWolf/wd-v1-4-swinv2-tagger-v2` | `savedmodel` |
+| `sd-cl-optimized` | `cella110n/cl_tagger` | `sd-tags` |
+| `sd-blip-large` | `Salesforce/blip-image-captioning-large` | `captions` |
+| `git-large-textcaps` | `microsoft/git-large-textcaps` | `captions` |
+
+## 许可
+
+表中「见模型卡」的模型，目录里没有记录显式许可；使用前请查看它仓库里的模型卡。模型卡上的使用条件适用于对应权重。
+
+## 自定义模型
+
+用 `--model-path DIR` 配合对应的 `--model` 加载同格式的本地目录，例如直接包含 `model_optimized.onnx` 和 `tag_mapping.json` 的目录。这类结果的修订记为 `local`，任务快照记录实际目录。
+
+登记自定义模型时，模型标识可以包含字母、数字、下划线、连字符或点。

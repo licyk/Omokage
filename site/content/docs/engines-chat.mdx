@@ -1,0 +1,46 @@
+---
+title: "对话式引擎"
+description: "chat_vlm 与 chat-pixels：按指令生成描述、提示词预设、输出语言与显存。"
+icon: Bot
+---
+
+`chat_vlm` 和 `chat-pixels` 把图片交给对话式视觉模型，按你写的指令生成描述。输入指令，选择模型支持的输出语言。可调的生成长度和图像尺寸取决于模型，较大的输入会消耗更多显存。
+
+## 模型
+
+| 模型 ID | 名称 | 引擎 | 语言 | 许可 |
+| --- | --- | --- | --- | --- |
+| `smolvlm2-2.2b` | SmolVLM2 2.2B | `chat_vlm` | 英文 | Apache-2.0 |
+| `llava-onevision-0.5b` | LLaVA-OneVision 0.5B | `chat_vlm` | 英文 | Apache-2.0 |
+| `joycaption-beta-one` | JoyCaption Beta One | `chat_vlm` | 英文 | Llama 3.1 Community License |
+| `qwen2.5-vl-7b` | Qwen2.5-VL 7B | `chat-pixels` | 中文、英文 | Apache-2.0 |
+| `qwen3-vl-4b` | Qwen3-VL 4B | `chat-pixels` | 中文、英文 | Apache-2.0 |
+| `toriigate-v0.4-2b` | ToriiGate v0.4 2B | `chat-pixels` | 英文 | Apache-2.0 |
+
+需要中文输出时选 Qwen 系列。JoyCaption 使用 Llama 3.1 社区许可，使用前请确认它的条件。
+
+## 提示词预设
+
+`promptPreset` 提供几个现成的指令：
+
+| 预设 | 用途 |
+| --- | --- |
+| `custom` | 使用你自己写的提示词（默认） |
+| `straightforward` | 简洁描述，适合快速检查 |
+| `descriptive` | 详细描述，强调画面信息 |
+| `training_prompt` | 训练用描述，适合扩散模型 |
+| `booru` | 只生成逗号分隔的标签文本；**不提供可信置信度** |
+
+## 参数
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| `maxNewTokens` | 192 | 生成文本的最大长度；训练描述通常用 96–256 |
+| `numBeams` | | 束数：1 最快；提高后结果可能更稳定，但更慢 |
+| `promptPreset` | `custom` | 提示词预设 |
+
+## 显存
+
+这类模型需要 `captions` 附加依赖（带 torch）。7B 级别的模型在 24 GiB 显卡上需要权重预算（实测 5000–6000 MiB）；2B 级别常驻即可。
+
+CPU 上这类模型很慢：实测 7B 模型要一分多钟到两分钟，0.5B 的 LLaVA-OneVision 约两分钟。数据见[性能](/docs/advanced-performance)。

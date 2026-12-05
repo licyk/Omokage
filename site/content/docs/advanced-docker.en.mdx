@@ -1,0 +1,47 @@
+---
+title: "Docker"
+description: "The image's build stages, persistent volumes, extras, and reverse proxies with a sub-path."
+icon: Container
+---
+
+The `Dockerfile` at the repository root is a multi-stage build: bun installs the frontend dependencies and Node builds the workbench, the build output goes into the Python package, and that is installed into a slim Python image.
+
+## Building and running
+
+```bash
+docker build -t omokage .
+docker run -p 7870:7870 -v omokage-data:/data omokage
+```
+
+## Extras
+
+The image installs only `tags` (the taggers) by default. Add others with a build argument:
+
+```bash
+docker build --build-arg EXTRAS=tags,captions -t omokage .
+```
+
+`captions` brings torch, which makes the image considerably larger.
+
+## Data and models
+
+In the container `OMOKAGE_DATA_DIR` is `/data/state` and `OMOKAGE_MODEL_DIR` is `/data/models`, both inside the mounted `/data` volume. Model weights and inspection records therefore survive rebuilding the container.
+
+## The listening address
+
+The image starts with `omokage webui --host 0.0.0.0 --port 7870 --strict-port`, so a port mapping from outside the container can reach it. When serving directly to the network, pair it with the reverse proxy and token below.
+
+## Reverse proxy and sub-path
+
+To serve the workbench under a sub-path:
+
+```bash
+docker run -p 7870:7870 -v omokage-data:/data omokage \
+  omokage webui --host 0.0.0.0 --port 7870 --strict-port --prefix /tools/images
+```
+
+The proxy must forward the URL prefix and must **not buffer** the API's streaming responses (NDJSON), or events pile up. To turn on token protection, set `OMOKAGE_ACCESS_TOKEN` and enter the same token in the browser at the prefixed address.
+
+## GPUs
+
+Using an NVIDIA GPU needs the NVIDIA Container Toolkit, `--gpus all` at run time, and torch plus `onnxruntime-gpu` for the matching CUDA version inside the image.

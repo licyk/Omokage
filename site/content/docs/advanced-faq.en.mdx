@@ -1,0 +1,59 @@
+---
+title: "FAQ"
+description: "Common questions about ports, downloads, memory, devices, licences, differing results and tasks."
+icon: CircleHelp
+---
+
+## Starting and ports
+
+**The port is taken.** `omokage webui` picks a free port and prints the actual address. To fix the port, use `--port 7870 --strict-port`, which fails instead when it is taken.
+
+**How do other machines on the network reach it?** Use `--host 0.0.0.0` and set `OMOKAGE_ACCESS_TOKEN`. It is also worth listing the pages that will reach it under **Settings › Allowed origins**.
+
+**Can the workbench sit under a sub-path?** `omokage webui --prefix /tools/images`, then open the address the terminal prints. The proxy must forward the prefix and must not buffer streaming responses.
+
+## Downloads
+
+**Downloads are slow or fail.** Change the source under **Settings › Downloads** (Hugging Face, hf-mirror.com, ModelScope), or give a self-hosted endpoint. The service tries them in the order shown.
+
+**A download seems stuck.** A download is a task, and its progress shows live in the **Tasks** panel at the top right and at the bottom of the page. Leaving the page does not interrupt it.
+
+**Is a model downloaded twice?** No. Weights are downloaded at a pinned revision and reused, and files shared by several models under one engine are downloaded once.
+
+**Model files are damaged.** Press **Verify** on the models page, or run `omokage verify MODEL`. The damaged files are listed; delete and download again.
+
+## Devices and memory
+
+**A GPU is present but unused.** Run `omokage doctor`; it prints the command that installs the right torch build. Taggers use ONNX Runtime, which needs `onnxruntime-gpu` on a GPU.
+
+**Not enough memory.** Lower the batch size first, then give a tagger `--weight-budget-mb 180` to load in layers. By default it retries on the same device and then falls back to CPU; `--no-oom-fallback` turns that off. Each recovery says in the result which device it fell back to.
+
+**How much memory do loaded models use?** **Models in memory** at the top right lists each loaded model with its device and the memory its weights occupy.
+
+**When is a model released?** One model stays resident per device by default, and is released after ten idle minutes. `OMOKAGE_MAX_RESIDENT` and `OMOKAGE_IDLE_MINUTES` change that.
+
+## Models and licences
+
+**A model reports a missing dependency.** Match it against the table in [Installation](/docs/installation#extras) and install the extra in the environment **running the server**, then refresh.
+
+**A model needs a licence accepted.** Accept the licence declared by the engine or model variant under **Models › Engines** before using it.
+
+**Can I use my own weights?** Yes. Load a local folder with `--model-path DIR` alongside the matching `--model`, or register it under **Import weights** in the workbench.
+
+## Results
+
+**Two inspections of the same image differ.** Fix the seed (`--seed`), the precision, the batch size and the prompt. A captioner at `float16` may differ slightly from `float32`.
+
+**An old BLIP-2 checkpoint gives empty or odd output.** Some old checkpoints suit an empty prompt better; try `--prompt ''`.
+
+**A result has no scores.** A tagger keeps only the joined text by default. **Keep raw scores** must be on for refiltering to use scores; otherwise refiltering only applies formatting.
+
+**Text that was already shown was cleared.** After a memory recovery the runtime emits `item.reset`, so that image's draft is cleared before later increments arrive; results already finished are kept.
+
+## Tasks
+
+**The image list disappeared when I started.** Submitted images go into a task, and the list then shows that task's state; results already submitted stay in the result area.
+
+**A task keeps queueing.** The task panel says what it waits for (the GPU, another task, another download). When another task holds the device you can press **Run anyway**.
+
+**Does leaving the page interrupt a task?** No. Inspections and downloads are server-side tasks; watch their progress in the task panel at the top right.

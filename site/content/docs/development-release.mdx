@@ -1,0 +1,63 @@
+---
+title: "发布"
+description: "版本文件、构建 wheel、CI 检查与 PyPI 发布。"
+icon: PackageCheck
+---
+
+## 版本文件
+
+版本写在 `omokage/version.py`：
+
+```python
+VERSION = "0.1.0"
+```
+
+`pyproject.toml` 用 `dynamic = ["version"]` 从它读取。**推送一个改动了这个文件的 commit 到 `main`，就会触发发布。**
+
+## 构建
+
+```bash
+python scripts/dev.py wheels                     # 构建 sdist 和带工作台的 wheel
+python scripts/dev.py wheels --skip-web          # 复用已有的工作台构建
+python scripts/dev.py smoke --dist dist          # 在干净环境里试用
+```
+
+`scripts/build_wheels.py` 先用 bun 构建工作台，再从干净的源码树构建 sdist 和 wheel，所以 wheel 里带着前端资源。
+
+## 发布流程
+
+`.github/workflows/release.yml` 在版本文件变化时运行：
+
+1. **What to release** —— 读取版本文件，检查 PyPI 上是否已有这个版本。
+2. **Checks** —— 调用 `ci.yml` 跑全部检查。
+3. **Build** —— 构建 sdist 和 wheel，用 `twine check --strict` 检查元数据。
+4. **smoke** —— 在 Python 3.11 和 3.13 的干净环境里安装 wheel 并测试。
+5. **Publish** —— 用 `TWINE_PASSWORD` 密钥发布到 PyPI；已存在的版本跳过。
+
+也可以在 Actions 页面手动触发 `Release` 工作流。
+
+## 密钥
+
+| 密钥 | 用途 |
+| --- | --- |
+| `TWINE_PASSWORD` | PyPI API 令牌 |
+
+## CI
+
+`.github/workflows/ci.yml` 在每次推送和拉取请求上运行：
+
+| 任务 | 内容 |
+| --- | --- |
+| `host` | 三个平台 × Python 3.11/3.12/3.13，各自 lint、类型检查、单元测试 |
+| `web` | 前端测试、类型检查、API 类型新鲜度 |
+| `browser` | 构建工作台并在无头 Chromium 中运行浏览器测试 |
+| `site` | 文档站的类型、测试和构建 |
+| `passed` | 汇总：任何任务失败或取消时它失败，用作分支保护的那一个检查 |
+
+## 发布前
+
+```bash
+python scripts/dev.py check
+```
+
+确认全绿后再推送改动了 `omokage/version.py` 的 commit。
