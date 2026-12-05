@@ -43,11 +43,10 @@ export function readStoredLocale(): string | null {
   }
 }
 
-export function storeLocale(locale: Locale | "auto"): void {
+export function storeLocale(locale: Locale): void {
   if (typeof window === "undefined") return;
   try {
-    if (locale === "auto") window.localStorage.removeItem(LOCALE_STORAGE_KEY);
-    else window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // A blocked storage API must not prevent language selection.
   }

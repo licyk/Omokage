@@ -25,7 +25,6 @@ export const messages = {
         "Install weights and configure the devices and hosts that run them.",
       ],
     ],
-    system: "System default",
     missingPage: "Documentation page not found",
   },
   "zh-CN": {
@@ -44,7 +43,6 @@ export const messages = {
       ["用审核后的图片训练", "修改标注，训练描述模型，再用新权重进行反推。"],
       ["管理推理环境", "安装模型权重，配置运行任务的设备与远端节点。"],
     ],
-    system: "跟随系统",
     missingPage: "找不到文档页面",
   },
 };
