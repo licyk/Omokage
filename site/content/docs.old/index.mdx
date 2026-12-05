@@ -1,0 +1,24 @@
+---
+title: 安装与首次反推
+description: 在本机安装 Omokage 并给一张图片生成标签。
+icon: Rocket
+---
+
+使用 Python 3.11 或更高版本。从 PyPI 安装，并带上分类后端所需的 ONNX Runtime：
+
+```sh
+python -m pip install 'omokage[tags]'
+omokage inspect image.png --model wd-vit-v3
+```
+
+首次运行会下载该模型的固定修订。用 `omokage models --json` 查看模型所需依赖、缓存状态和参数。
+
+需要说明文字的模型要装 `captions` 附加依赖（它带 torch）：
+
+```sh
+python -m pip install 'omokage[captions]'
+```
+
+想从源码运行，见[工作台开发](./webui-development.mdx)。
+
+运行 `omokage webui` 并打开终端给出的地址。默认监听本机的 7870 端口，端口被占用时会选择可用端口。

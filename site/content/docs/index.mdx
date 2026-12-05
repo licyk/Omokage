@@ -1,24 +1,53 @@
 ---
-title: 安装与首次反推
-description: 在本机安装 Omokage 并给一张图片生成标签。
-icon: Rocket
+title: "Omokage"
+description: "在本机给图片生成标签和描述：一个网页工作台、一个命令行和一套 HTTP 接口。"
+icon: House
 ---
 
-使用 Python 3.11 或更高版本。从 PyPI 安装，并带上分类后端所需的 ONNX Runtime：
+Omokage 给图片生成**标签**和**描述**：标签是逗号分隔的词（适合训练图像生成模型），描述是一句或多句自然语言。它把多款开源反推模型——WD 与 CL 分类器、BLIP / BLIP-2 / GIT 图像描述模型，以及 Qwen-VL、LLaVA、JoyCaption 等对话式视觉模型——放进**一个平台**：同一个本地服务器、同一个网页工作台和同一个命令行工具 `omokage`。你可以用它给单张图片或整个文件夹打标、把结果写成训练数据集、审核后微调描述模型，并用自己的图片训练新的描述模型。
 
-```sh
-python -m pip install 'omokage[tags]'
-omokage inspect image.png --model wd-vit-v3
-```
+所有模型都在 Omokage 内部实现，在服务器进程内运行；只有一个 Python 环境，不需要为每个模型单独搭建。无论由哪个模型处理，请求、参数、任务和结果的形式都相同。
 
-首次运行会下载该模型的固定修订。用 `omokage models --json` 查看模型所需依赖、缓存状态和参数。
+<Cards>
+  <Card title="第一次使用" href="/docs/quick-start" description="从零开始，最快给第一张图片生成标签。" />
+  <Card title="安装" href="/docs/installation" description="系统要求，以及用 PyPI、源码或 Docker 安装。" />
+  <Card title="首次运行" href="/docs/first-run" description="从哪里开始、检查设备、下载模型和选择后端。" />
+  <Card title="常见问题" href="/docs/advanced-faq" description="端口、下载、显存、设备等常见问题。" />
+</Cards>
 
-需要说明文字的模型要装 `captions` 附加依赖（它带 torch）：
+## 能做什么
 
-```sh
-python -m pip install 'omokage[captions]'
-```
+| 功能 | 说明 | 教程 |
+| --- | --- | --- |
+| 图片反推 | 拖入图片或选择文件夹，选模型、设备和参数，生成标签或描述；可以连续提交多个任务，进度在页面底部和右上角的任务面板中。 | [图片反推](/docs/guide-inspect) |
+| 服务端文件夹 | 从服务端浏览并选择文件夹，其中的图片按名序全部反推，可逐张预览。 | [服务端文件夹](/docs/guide-inspect#服务端文件夹) |
+| 标注文件 | 把结果以同名 `.txt` 写在原图旁，或用 `--output-dir` 保留目录结构；已有标注可跳过、覆盖、仅补空或前后拼接。 | [标注文件](/docs/guide-inspect#标注文件) |
+| 模型 | 模型目录的下载、校验与导入，各模型的可用状态、设备、精度与选项，以及共享文件。 | [模型](/docs/guide-models) |
+| 历史 | 所有反推结果：搜索、筛选、收藏、下载、用同样的设置再运行。 | [历史](/docs/guide-history) |
+| 数据集 | 把反推结果整理成已审核样本，导出或加入训练。 | [数据集](/docs/guide-datasets) |
+| 训练 | 用自己的图片和描述微调描述模型，登记为新模型。 | [训练](/docs/guide-train) |
+| 设置 | 语言、服务器、计算设备、下载来源、存储、外观等。 | [设置](/docs/guide-settings) |
+| 远端节点 | 在另一台机器上运行模型（那里运行 `omokage agent`），结果和界面留在本机。 | [远端节点](/docs/advanced-remote) |
+| 接口 | REST 接口、NDJSON 流式事件、WebSocket 实时事件，以及 Python 调用。 | [HTTP 接口](/docs/advanced-api) |
 
-想从源码运行，见[工作台开发](./webui-development.mdx)。
+## 模型
 
-运行 `omokage webui` 并打开终端给出的地址。默认监听本机的 7870 端口，端口被占用时会选择可用端口。
+| 引擎 | 模型数 | 输出 | 需要的附加依赖 |
+| --- | --- | --- | --- |
+| WD 分类器 | 9 | 标签 | `tags` |
+| CL 分类器 | 1 | 标签 | `tags` |
+| 经典图像描述（BLIP、BLIP-2、GIT） | 9 | 描述 | `captions` |
+| 对话式视觉模型（Qwen-VL、LLaVA、JoyCaption 等） | 6 | 描述 | `captions` |
+| sd-scripts 兼容权重（SD 标签与描述） | 11 | 标签或描述 | `sd-tags` / `savedmodel` |
+
+共 36 个模型。每个模型的具体仓库、修订、许可和参数见[模型目录](/docs/models)，各引擎如何复现其上游见[引擎参考](/docs/engines)。
+
+## 文档板块
+
+<Cards>
+  <Card title="使用教程" href="/docs/guide" description="逐个页面讲解图片反推、模型、历史、数据集、训练与设置。" />
+  <Card title="命令行" href="/docs/cli" description="不打开浏览器也能完成全部操作：命令参考、配置文件与环境变量。" />
+  <Card title="进阶" href="/docs/advanced" description="引擎细节、HTTP 接口、远端节点、性能、下载来源、Docker、嵌入与常见问题。" />
+  <Card title="引擎参考" href="/docs/engines" description="各引擎如何复现其上游：保留的行为、偏差、显存与速度、对照结果。" />
+  <Card title="开发文档" href="/docs/development" description="面向贡献者：开发约定、架构与设计参考、运行时、接入引擎、API、Web UI、测试与发布。" />
+</Cards>

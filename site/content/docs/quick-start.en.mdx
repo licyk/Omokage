@@ -1,0 +1,84 @@
+---
+title: "Quick start"
+description: "From nothing to tags for your first image: install, start, glance at the settings, inspect one image, then switch to a captioner."
+icon: Rocket
+---
+
+This page takes the shortest route. Each step's details are in [Installation](/docs/installation) and [First run](/docs/first-run).
+
+<Steps>
+<Step>
+
+### Install Omokage
+
+Python 3.11 or later is required. Install from PyPI with the tagging backend's ONNX Runtime:
+
+```bash
+pip install "omokage[tags]"
+omokage doctor                  # check devices and installed engines
+```
+
+Using only caption models also needs the `captions` extra, which brings torch; see [Installation](/docs/installation).
+
+</Step>
+<Step>
+
+### Start the workbench
+
+```bash
+omokage webui
+```
+
+When the server is ready the terminal prints the address, and the browser opens it. The default port is **7870** and the default is local access only; if the port is taken, Omokage picks a free one. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop the server.
+
+</Step>
+<Step>
+
+### Glance at the settings
+
+The interface opens on the **Image inspection** page, and nothing needs configuring before you try it. Before downloading a model, two settings are worth a look:
+
+- **Settings › Downloads**: where models come from (**Hugging Face**, **hf-mirror.com**, **ModelScope**; the last two are usually faster in mainland China).
+- **Settings › Compute**: this machine's GPUs and the available attention implementations.
+
+To download right away, see step 5 below or [First run](/docs/first-run).
+
+</Step>
+<Step>
+
+### Inspect your first image
+
+1. Drag an image onto the **Image inspection** page, or use the picker.
+2. Choose **WD ViT v3** in **Model** (the default).
+3. Press **Start inspection** at the bottom of the page.
+
+The first run downloads the model (WD ViT v3 is about 380 MB); the progress shows at the bottom of the page and in **Tasks** at the top right. When it finishes, the result appears in the result area below, and clicking the thumbnail opens the image full screen.
+
+</Step>
+<Step>
+
+### Switch to a captioner
+
+1. Open the **Model** picker and choose a caption model, for example **BLIP Large**. Models that are not ready carry **Not downloaded**, **Missing dependency** and similar marks, but can still be selected.
+2. The main button at the bottom turns into the step the model is missing: here, the command that installs the `captions` extra, or **Download BLIP Large (size)**. Follow it and wait for the progress bar.
+3. Once downloaded, the main button is back. You can write an instruction in **Prompt**, then press **Start inspection**.
+
+A download is a task: you can leave the page and watch its progress in **Tasks** at the top right. The first inspection loads the model; later ones are much faster.
+
+</Step>
+</Steps>
+
+## The same from the command line
+
+```bash
+omokage inspect image.png --model wd-vit-v3                                    # tags
+omokage download blip-large                                                     # download a model
+omokage inspect image.png --model blip-large --prompt '' --jsonl                # a caption, one event per line
+```
+
+## Next
+
+- What every option on the inspection page means: [Image inspection](/docs/guide-inspect).
+- Writing results as sidecar files beside the images: [Sidecar files](/docs/guide-inspect#sidecar-files).
+- Inspecting a whole folder at once: [Server folders](/docs/guide-inspect#server-folders).
+- A GPU that is not being used, or slow downloads: [First run](/docs/first-run) and the [FAQ](/docs/advanced-faq).

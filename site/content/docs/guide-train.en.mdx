@@ -1,0 +1,45 @@
+---
+title: "Training"
+description: "Fine-tune a captioner on a reviewed dataset: create an experiment, choose the method and parameters, stages and metrics, export and register."
+icon: GraduationCap
+---
+
+The **Training** page has two tabs: **Datasets** and **Experiments**. An experiment fine-tunes a base model on your dataset.
+
+## Creating an experiment
+
+Press **New experiment**, give it an **Experiment name** and choose:
+
+| Option | What it is |
+| --- | --- |
+| **Dataset** | Which reviewed dataset to train on |
+| **Base model** | Which model to fine-tune. The built-in training method supports BLIP; plugins can provide others |
+| **Method** | The training method; the form lists what the chosen base model supports, and shows **Unavailable** when it supports none |
+| **Steps** | The number of training steps |
+| **Learning rate** | The learning rate |
+| **Batch size** | How many images each step uses |
+| **Keep checkpoints** | Keeps the intermediate checkpoints |
+| **Deterministic training** | Slower, but the same number of steps gives the same result |
+
+**Train on this dataset** on the dataset page opens a new experiment with that dataset already chosen.
+
+## Stages and metrics
+
+The plan, the stages and the metrics all live on the experiment page. Once training starts you can see the current stage, the progress and the loss curve; when the experiment finishes, its weights can be exported and registered as a new model.
+
+Training is a task: you can leave the page and watch its progress in the **Tasks** panel at the top right.
+
+## What training needs
+
+Training a captioner needs the `captions` extra, which brings torch. Without it the experiment says what is missing; install it in the environment running the server, see [Installation](/docs/installation#extras).
+
+## Preparing the dataset
+
+An experiment learns from a dataset, so add the images and review their annotations first; see [Datasets](/docs/guide-datasets).
+
+## The matching commands
+
+```bash
+omokage manage experiments                     # plan, run and inspect experiments
+omokage manage experiments --server http://127.0.0.1:7870
+```

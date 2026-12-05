@@ -1,0 +1,65 @@
+---
+title: "Command line"
+description: "Everything without a browser: the command overview, the command reference, the configuration file and environment variables."
+icon: Terminal
+---
+
+Every action in the interface has a matching `omokage` command. The commands come in two kinds: **local commands** run directly on this machine (inference, downloads, diagnostics), and **management commands** go through `omokage manage` to operate datasets, experiments, jobs and settings, either locally or against a running server.
+
+```bash
+omokage --help              # list every command
+omokage inspect --help      # the options of one command
+omokage manage --help       # the subcommands of the management commands
+```
+
+## Command overview
+
+| Command | What it does |
+| --- | --- |
+| `omokage inspect` | Inspect one or more images or directories, in input order |
+| `omokage webui` | Serve the API and the workbench |
+| `omokage models` | List models, revisions, parameters and whether they are installed |
+| `omokage download` | Download one pinned model |
+| `omokage verify` | Check local model files against their pinned checksums |
+| `omokage remove` | Remove weights locally, or through a running server |
+| `omokage readiness` | Check a model's files, runtime and engine policy |
+| `omokage doctor` | Diagnose the local runtime and the installed engines |
+| `omokage devices` | List local compute devices and attention implementations |
+| `omokage attention` | Set an engine's default attention |
+| `omokage runtime` | Show resident models and downloads in a running server |
+| `omokage unload` | Release a model from a running server's memory |
+| `omokage agent` | Run a remote inference node on another machine |
+| `omokage api` | Call the management API |
+| `omokage manage` | Manage jobs, datasets, training and deployment |
+
+## Global options
+
+Every command accepts:
+
+| Option | What it does |
+| --- | --- |
+| `--data-dir PATH` | Use this Omokage data directory |
+| `--debug` | Print debug logs |
+
+## A typical session
+
+```bash
+# look at the environment first
+omokage doctor
+omokage devices
+
+# inspect
+omokage inspect image.png --model wd-vit-v3
+omokage inspect ./images --model wd-vit-v3 --batch-size 4 --jsonl
+omokage inspect ./images --output-dir ./captions --policy fill_empty --review
+
+# manage models
+omokage download blip-large
+omokage verify blip-large
+omokage runtime
+```
+
+## Details
+
+- Every option of every command: the [Command reference](/docs/cli-commands).
+- The configuration file, environment variables and the data directory: [Configuration](/docs/cli-config).

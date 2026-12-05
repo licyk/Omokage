@@ -1,0 +1,101 @@
+---
+title: "Configuration"
+description: "The data directory, environment variables, the structure of the settings file, and what each setting means."
+icon: SlidersHorizontal
+---
+
+Omokage is configured from three places: **command options**, **environment variables** and the **settings file**. The workbench's **Settings** page writes that file; a command option only applies to the run it is given to.
+
+## The data directory
+
+The default is `~/.local/share/omokage` (on Windows, `.local\share\omokage` under your user folder). It holds settings, model weights, inspection records, datasets and training experiments.
+
+| Content | Location |
+| --- | --- |
+| Settings file | `settings.toml` |
+| Model weights | `models/<model ID>/` |
+| Shared files | `models/.assets/` |
+| ONNX block cache | `graphs/` |
+
+Use `omokage --data-dir PATH` or the environment variable `OMOKAGE_DATA_DIR` to put it elsewhere. After moving it, repair the references with `omokage manage storage` or under **Settings › Storage**.
+
+## Environment variables
+
+| Variable | What it does | Default |
+| --- | --- | --- |
+| `OMOKAGE_DATA_DIR` | The data directory | `~/.local/share/omokage` |
+| `OMOKAGE_MODEL_DIR` | The model directory | `models` inside the data directory |
+| `OMOKAGE_SETTINGS_FILE` | The settings file | `settings.toml` inside the data directory |
+| `OMOKAGE_LOCALE` | The language of the command line and developer commands | Follows the system |
+| `OMOKAGE_ACCESS_TOKEN` | Turns on access-token protection | Unset |
+| `OMOKAGE_ALLOWED_HOSTS` | Extra allowed host names, comma separated | Unset |
+| `OMOKAGE_ATTENTION` | The global default attention implementation | `auto` |
+| `OMOKAGE_MAX_RESIDENT` | How many models stay resident per device | `1` |
+| `OMOKAGE_IDLE_MINUTES` | How long a model is idle before being released (minutes) | `10` |
+| `OMOKAGE_THREADS` | ONNX threads for the tagging engines | `4` |
+| `OMOKAGE_BACKEND` | The backend the frontend dev proxy points at | `http://127.0.0.1:7870` |
+
+## The settings file
+
+`settings.toml` is a TOML file. Read and write it with `omokage manage settings` rather than by hand.
+
+```toml
+[compute]
+device = "auto"
+inference_jobs = 2
+device_jobs = 1
+memory = "normal"
+vram_mode = "auto"
+fast = ["tf32"]
+
+[training]
+batch_size = 1
+micro_batch = 1
+precision = "float32"
+seed = 1234
+deterministic = false
+keep_checkpoints = 0
+checkpoint_interval = 10
+
+[downloads]
+```
+
+### Compute
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `device` | `auto` | The default device |
+| `devices` | `[]` | The visible devices |
+| `inference_jobs` | `2` | How many inference tasks run at once (1–64) |
+| `device_jobs` | `1` | How many tasks each device takes (1–16) |
+| `memory` | `normal` | Memory tier: `normal`, `low`, `lowest` |
+| `vram_mode` | `auto` | Memory strategy: `auto`, `high`, `normal`, `low`, `none`, `shared` |
+| `vram_limit_mb` | `0` | Memory ceiling in MiB; `0` means no limit |
+| `low_ratio` | `0.35` | The ratio for the low memory tier |
+| `fast` | `[]` | Acceleration switches: `tf32`, `fp16_accumulation`, `cudnn_benchmark`, `sdpa_reduced_precision` |
+| `attention` | | The global default attention |
+| `idle_minutes` | | How long a model is idle before being released |
+| `pinned_models` | `[]` | Models that stay resident |
+| `resource_limits` | `{}` | Concurrency limits for named resources |
+
+### Training
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `batch_size` | `1` | Images per step |
+| `micro_batch` | `1` | Micro-batch size within a step |
+| `precision` | `float32` | `float32`, `bfloat16`, `float16` |
+| `seed` | `1234` | Random seed |
+| `deterministic` | `false` | Deterministic training: slower, but the same number of steps gives the same result |
+| `keep_checkpoints` | `0` | How many checkpoints to keep |
+| `checkpoint_interval` | `10` | Steps between checkpoints |
+
+### Other
+
+| Key | Meaning |
+| --- | --- |
+| `downloads` | Download sources and the order they are tried in |
+| `storage_roots` | Extra roots the folder browser may show (colon separated on Unix, semicolon on Windows) |
+| `allowed_origins` | Pages allowed to call this server cross-origin |
+| `hosts` | Remote workers: name, address, the token's environment variable, where weights are kept |
+| `licences` | Accepted licences and model variants |

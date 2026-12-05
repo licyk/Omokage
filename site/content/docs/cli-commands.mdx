@@ -1,0 +1,134 @@
+---
+title: "命令参考"
+description: "inspect、webui、模型与运行时命令、管理命令的全部选项。"
+icon: BookOpen
+---
+
+所有命令都接受 `--data-dir PATH` 和 `--debug`。本机没有服务时，管理命令加 `--local` 直接操作本地数据；服务在运行时用 `--server URL` 指向它。
+
+## inspect
+
+按输入顺序反推一张或多张图片、目录。目录会递归展开；同一任务内的 `item_id` 区分同名图片。
+
+```bash
+omokage inspect image.png
+omokage inspect ./images --model blip-large --prompt '' --jsonl
+```
+
+### 模型与设备
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--model` | `wd-vit-v3` | 模型 ID |
+| `--model-path DIR` | | 用所选模型的配置加载这个本地目录；修订记为 `local` |
+| `--device` | `auto` | `auto`、`cpu`、`cuda:1` 等 |
+| `--dtype` | `auto` | `auto`、`float32`、`float16`、`bfloat16` |
+| `--backend` | `auto` | `auto`、`onnx`、`torch` |
+| `--batch-size` | `1` | 一次送入模型的图片数 |
+| `--weight-budget-mb` | | 分类模型的权重预算（MiB），留空为全常驻 |
+| `--attention` | | `auto`、`eager`、`sdpa`、`flash_attention_2`、`fast`、`sageattention`、`xformers` |
+| `--preset` | | 使用保存的参数预设 |
+
+### 参数
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--params` | `{}` | 模型参数的 JSON |
+| `--prompt` | 模型默认 | 描述模型的提示词 |
+| `--language` | `en` | 输出语言 |
+| `--seed` | | 随机种子 |
+| `--raw` / `--no-raw` | 关 | 保留模型给出的原始分数 |
+| `--postprocess` | `{}` | 标签后处理的 JSON（阈值、排除项、分隔符等） |
+
+### 加速与恢复
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--compile` | | 编译模型 |
+| `--cuda-graphs` / `--no-cuda-graphs` | 关 | CUDA 图 |
+| `--static-cache` / `--no-static-cache` | 关 | 静态缓存 |
+| `--attention-sites` | `{}` | 按位置指定注意力实现 |
+| `--attention-self` / `--no-attention-self` | | 自注意力开关 |
+| `--attention-stride` / `--no-attention-stride` | | 稀疏注意力步幅 |
+| `--timeout` | | 超时（秒） |
+| `--oom-retry` / `--no-oom-retry` | | 显存不足时在同一设备上重试 |
+| `--oom-fallback` / `--no-oom-fallback` | 开 | 显存不足时回退到 CPU |
+
+### 输出
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--json` | | 输出最终快照 |
+| `--jsonl` / `--no-jsonl` | | 每个事件产生时输出一行 |
+| `--plan` / `--no-plan` | 关 | 只预览会处理哪些文件，不推理 |
+| `--extension` | | 只处理这些扩展名 |
+
+### 写入
+
+默认只预览，不写任何文件。
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--write` / `--no-write` | 关 | 在图片旁生成同名 `.txt` |
+| `--output-dir PATH` | | 写入这个目录，保留输入目录的相对路径 |
+| `--policy` | `skip` | 已有标注时：`skip`、`fill_empty`、`overwrite`、`prepend`、`append` |
+| `--review` / `--no-review` | 关 | 写入前逐图确认；可以拒绝单张 |
+
+文件在推理期间被编辑时会报告冲突。
+
+## webui
+
+启动 API 和工作台。
+
+| 选项 | 默认 | 作用 |
+| --- | --- | --- |
+| `--host` | `127.0.0.1` | 监听地址 |
+| `--port` | `7870` | 端口 |
+| `--strict-port` / `--no-strict-port` | 关 | 端口被占用时是否报错而不是换端口 |
+| `--prefix` | | 把工作台挂在子路径下 |
+| `--ssl-certfile` / `--ssl-keyfile` | | HTTPS 证书与私钥 |
+
+## 模型与运行时
+
+```bash
+omokage models --json                  # 机器可读的模型清单
+omokage download wd-vit-v3             # 下载一个固定修订的模型
+omokage verify wd-vit-v3               # 按校验和核对
+omokage readiness wd-vit-v3 --backend onnx
+omokage remove wd-vit-v3               # 删除本地权重
+omokage remove wd-vit-v3 --server http://127.0.0.1:7870
+omokage runtime                        # 运行中服务的常驻模型与下载
+omokage unload wd-vit-v3               # 从内存释放
+omokage devices                        # 设备与注意力实现（JSON）
+omokage attention --engine wd-tagger --value sdpa   # 引擎默认注意力
+omokage doctor --engine wd-tagger      # 诊断
+```
+
+`omokage attention` 不带 `--value` 时，该引擎重新跟随环境默认。
+
+## agent
+
+在另一台机器上运行远端推理节点。选项与 `webui` 相同（`--host`、`--port`、`--prefix`、`--ssl-certfile`、`--ssl-keyfile`），默认端口是 **7871**。
+
+## manage
+
+管理任务、数据集、训练与部署。
+
+| 选项 | 作用 |
+| --- | --- |
+| `--server URL` | 操作运行中的服务 |
+| `--local` / `--no-local` | 直接操作本机数据 |
+| `--wait` / `--no-wait` | 等待操作完成 |
+
+| 子命令 | 作用 |
+| --- | --- |
+| `omokage manage jobs` | 查看与控制任务 |
+| `omokage manage datasets` | 管理图片数据集与标注 |
+| `omokage manage experiments` | 计划、运行与查看训练实验 |
+| `omokage manage download` | 下载模型与共享文件 |
+| `omokage manage settings` | 读取或更新服务设置 |
+| `omokage manage storage` | 检查与修复存储路径 |
+
+## api
+
+调用管理接口；用 `--output` 导出数据集归档。

@@ -1,0 +1,134 @@
+---
+title: "Command reference"
+description: "Every option of inspect, webui, the model and runtime commands, and the management commands."
+icon: BookOpen
+---
+
+Every command accepts `--data-dir PATH` and `--debug`. When no server is running, add `--local` to a management command to operate on local data directly; when one is running, point at it with `--server URL`.
+
+## inspect
+
+Inspects one or more images or directories, in input order. Directories are expanded recursively, and `item_id` distinguishes same-named images within one run.
+
+```bash
+omokage inspect image.png
+omokage inspect ./images --model blip-large --prompt '' --jsonl
+```
+
+### Model and device
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--model` | `wd-vit-v3` | The model ID |
+| `--model-path DIR` | | Load this local folder with the selected model's profile; its revision is recorded as `local` |
+| `--device` | `auto` | `auto`, `cpu`, `cuda:1`, … |
+| `--dtype` | `auto` | `auto`, `float32`, `float16`, `bfloat16` |
+| `--backend` | `auto` | `auto`, `onnx`, `torch` |
+| `--batch-size` | `1` | How many images go to the model at once |
+| `--weight-budget-mb` | | A tagger's weight budget in MiB; empty means fully resident |
+| `--attention` | | `auto`, `eager`, `sdpa`, `flash_attention_2`, `fast`, `sageattention`, `xformers` |
+| `--preset` | | Use a saved parameter preset |
+
+### Parameters
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--params` | `{}` | Model parameters as JSON |
+| `--prompt` | the model's own | The captioner's prompt |
+| `--language` | `en` | Output language |
+| `--seed` | | Random seed |
+| `--raw` / `--no-raw` | off | Keep the raw scores the model produced |
+| `--postprocess` | `{}` | Tag post-processing as JSON (thresholds, exclusions, separator, …) |
+
+### Acceleration and recovery
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--compile` | | Compile the model |
+| `--cuda-graphs` / `--no-cuda-graphs` | off | CUDA graphs |
+| `--static-cache` / `--no-static-cache` | off | Static cache |
+| `--attention-sites` | `{}` | Attention implementation per site |
+| `--attention-self` / `--no-attention-self` | | Self-attention switch |
+| `--attention-stride` / `--no-attention-stride` | | Sparse attention stride |
+| `--timeout` | | Timeout in seconds |
+| `--oom-retry` / `--no-oom-retry` | | Retry on the same device when memory runs out |
+| `--oom-fallback` / `--no-oom-fallback` | on | Fall back to CPU when memory runs out |
+
+### Output
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--json` | | Print the final snapshot |
+| `--jsonl` / `--no-jsonl` | | Print one line as each event is produced |
+| `--plan` / `--no-plan` | off | Only preview which files would be processed; no inference |
+| `--extension` | | Only process these extensions |
+
+### Writing
+
+By default nothing is written; the run only previews.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--write` / `--no-write` | off | Write a `.txt` of the same name beside each image |
+| `--output-dir PATH` | | Write into this folder, keeping the input folder's relative paths |
+| `--policy` | `skip` | When a caption exists: `skip`, `fill_empty`, `overwrite`, `prepend`, `append` |
+| `--review` / `--no-review` | off | Confirm each image before writing; single images can be refused |
+
+A file edited while inference is running is reported as a conflict.
+
+## webui
+
+Serves the API and the workbench.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--host` | `127.0.0.1` | The address to listen on |
+| `--port` | `7870` | The port |
+| `--strict-port` / `--no-strict-port` | off | Fail instead of switching ports when the port is taken |
+| `--prefix` | | Serve the workbench under a sub-path |
+| `--ssl-certfile` / `--ssl-keyfile` | | HTTPS certificate and key |
+
+## Models and runtime
+
+```bash
+omokage models --json                  # the machine-readable catalogue
+omokage download wd-vit-v3             # download one pinned model
+omokage verify wd-vit-v3               # check against the checksums
+omokage readiness wd-vit-v3 --backend onnx
+omokage remove wd-vit-v3               # delete local weights
+omokage remove wd-vit-v3 --server http://127.0.0.1:7870
+omokage runtime                        # resident models and downloads in a running server
+omokage unload wd-vit-v3               # release from memory
+omokage devices                        # devices and attention implementations (JSON)
+omokage attention --engine wd-tagger --value sdpa   # an engine's default attention
+omokage doctor --engine wd-tagger      # diagnose
+```
+
+`omokage attention` without `--value` makes that engine follow the environment's default again.
+
+## agent
+
+Runs a remote inference node on another machine. It takes the same options as `webui` (`--host`, `--port`, `--prefix`, `--ssl-certfile`, `--ssl-keyfile`), and its default port is **7871**.
+
+## manage
+
+Manages jobs, datasets, training and deployment.
+
+| Option | What it does |
+| --- | --- |
+| `--server URL` | Operate on a running server |
+| `--local` / `--no-local` | Operate on local data directly |
+| `--wait` / `--no-wait` | Wait for the operation to finish |
+
+| Subcommand | What it does |
+| --- | --- |
+| `omokage manage jobs` | Inspect and control scheduled work |
+| `omokage manage datasets` | Manage image datasets and annotations |
+| `omokage manage experiments` | Plan, run and inspect training experiments |
+| `omokage manage download` | Download models and shared assets |
+| `omokage manage settings` | Read or update service settings |
+| `omokage manage storage` | Check and repair storage paths |
+
+## api
+
+Calls the management API; use `--output` to export a dataset archive.

@@ -1,0 +1,52 @@
+---
+title: "Datasets"
+description: "Turn results into reviewed samples: import images, generate candidates, compare and adopt annotations, check and deduplicate, export."
+icon: Database
+---
+
+The **Datasets** page manages the images and annotations used for training. Every image in a dataset has a **baseline** annotation (the reviewed version) and any number of **candidate** annotations (versions a model generated).
+
+## Creating a dataset
+
+Press **New dataset** and give it a name. A dataset can belong to a **project**, which is a convenient way to group them.
+
+## Adding images
+
+Two sources:
+
+- **Upload images**: drag images in, or click to choose. PNG, JPEG, WebP and any format Pillow can read are supported.
+- **Import folder**: choose a folder on the server and add the images it holds.
+
+## Annotations and candidates
+
+When images have just been added and carry no annotation, generate candidates first:
+
+1. Select the images and press **Generate candidates for the selected images**, choosing a **Candidate preset** (which model parameters to generate with).
+2. **Only process changed images** skips images already processed.
+3. Afterwards **Candidate annotations** lists the candidate for each image and shows the counts of **missing · stale · current**.
+
+**Compare candidates** puts the baseline and the candidate side by side for each image; when satisfied, **Adopt the candidate as the reviewed annotation**. **Preview candidate selection** shows in bulk which ones would be adopted.
+
+## Checking images
+
+- **Check images**: confirms the image files are still there and reports **N checked · M missing**.
+- **Find duplicates**: looks for duplicate images; when there are none it says **No duplicates**.
+
+## What goes into training
+
+Each image can be **included in training** or **excluded from training**, and the dataset page shows **N excluded**. Excluded images stay out of training.
+
+## Exporting
+
+**Export dataset ZIP** packs the images and annotations for download.
+
+## Adding from history
+
+On the **History** page, tick the results that kept their original image and add them to a chosen dataset in bulk; you can also open the result picker from the dataset page.
+
+## The matching commands
+
+```bash
+omokage manage datasets                        # manage datasets
+omokage manage datasets --server http://127.0.0.1:7870
+```

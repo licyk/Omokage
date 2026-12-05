@@ -1,0 +1,63 @@
+---
+title: "Settings"
+description: "General, compute, training, downloads, storage, remote hosts, diagnostics, appearance and about."
+icon: Settings
+---
+
+The **Settings** page is divided by topic. After a change is saved it shows **Settings saved**; anything that needs a restart says **Takes effect the next time the server starts**.
+
+## General
+
+The interface language: Chinese, English or **Auto** (follow the browser). The command line and developer commands follow the system locale, and can be set with `OMOKAGE_LOCALE=zh-CN` or `OMOKAGE_LOCALE=en`. A model's output language is set separately on the image inspection page.
+
+## Compute
+
+Controls concurrency, memory, processors and acceleration:
+
+| Group | Contents |
+| --- | --- |
+| **Concurrency** | How many tasks run at once |
+| **Memory** | The memory available and the amount reserved |
+| **Processors** | CPU allocator, CPU threads, CUDA allocator |
+| **Acceleration** | Switches such as TF32 |
+
+## Training
+
+Training settings come in two groups: **Hardware** and **Run**.
+
+## Downloads
+
+Use the switches to choose download sources: **Hugging Face**, **hf-mirror.com**, **ModelScope**. The service tries them in the **Try order** shown. **Custom endpoint** takes the base URL of a mirror you host yourself, which is tried after the chosen sources.
+
+## Storage
+
+Shows where the **Data folder** and the **Settings file** are.
+
+After moving the data directory, fill in the **Old folder** and the **New folder**, press **Check paths** to see what matches, then **Fix the paths found** to repair the references; when it finishes it reports **N files checked · M fixed**.
+
+## Remote hosts
+
+Run `omokage agent` on another machine, then **Add host** here: give it a **Name** and an **Address**. If the node needs authentication, name the environment variable in the main server process that holds the node token. After refreshing you can see the models and devices the node offers.
+
+Choose where the **host keeps weights**: whether to **keep a copy of the weights on the host**, and whether streamed models **prefetch weights** (loading the next layer while the current one runs).
+
+## Diagnostics
+
+See device usage and free memory, release idle models, or run diagnostics on demand.
+
+## Appearance
+
+| Option | Values |
+| --- | --- |
+| **Theme** | Light, dark, follow system |
+| **Color** | The accent colour |
+| **Contrast** | Standard, medium, high |
+| **Motion** | Follow system, reduced |
+
+## About
+
+Version information, and notes on access control: the token is set by the server's `--token` or `OMOKAGE_ACCESS_TOKEN`, and the workbench asks for it when needed; **Allowed origins** lists the pages that may call this server cross-origin, one per line.
+
+## Access control
+
+Set `OMOKAGE_ACCESS_TOKEN` in the server's environment to turn on token protection; use `omokage webui --prefix /tools/images` to serve the workbench under a sub-path. See [Deployment](/docs/deployment).

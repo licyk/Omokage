@@ -1,0 +1,112 @@
+---
+title: "Installation"
+description: "System requirements, what each extra brings, installing Omokage from PyPI, from source or with Docker, where data lives, and updating and uninstalling."
+icon: Download
+---
+
+Omokage is a Python distribution: the server, the web workbench, the command line and every engine run in the same Python environment, and the workbench is already inside the wheel. The base package gives you the API, the command line and the workbench; the **extras** decide which models you can use.
+
+## System requirements
+
+| Item | Requirement |
+| --- | --- |
+| Operating system | Linux, Windows, macOS |
+| Python | 3.11 or later |
+| Disk | Plus the models (the smallest tagger is about 380 MB, the largest captioners several GB) |
+| GPU | Optional. An NVIDIA GPU accelerates inference; every model also runs on CPU, but slowly |
+| Network | PyPI for installation; Hugging Face, hf-mirror or ModelScope for model downloads (chosen in **Settings › Downloads**) |
+
+No system programs are needed: image decoding, resizing and tag mapping all come with the Python wheels.
+
+## Extras
+
+Choose by the models you intend to use; several can be installed together.
+
+| Extra | Brings | Used for |
+| --- | --- | --- |
+| `tags` | ONNX Runtime | The WD and CL taggers (the default model, `wd-vit-v3`, needs only this) |
+| `captions` | torch, torchvision, safetensors, tokenizers, jinja2 | BLIP, BLIP-2, GIT and every conversational vision model |
+| `onnx-blocks` | onnx, onnxruntime | ONNX block execution (tagging under a memory limit) |
+| `native` | torch, onnx | The native layered path of the WD taggers |
+| `sd-tags` | onnxruntime, opencv-python-headless | sd-scripts compatible ONNX weights |
+| `savedmodel` | tensorflow, opencv-python-headless | sd-scripts compatible SavedModel weights |
+
+`captions` brings torch, and torch's build (CUDA, ROCm, CPU) is your choice: install torch from the index that suits this machine **first**, then Omokage, so that installing Omokage leaves that build in place.
+
+## Ways to install
+
+<Tabs items={["PyPI", "Source", "Docker"]}>
+<Tab value="PyPI">
+
+The package on PyPI is `omokage`. Install it into a virtual environment of your own. For taggers only:
+
+```bash
+pip install "omokage[tags]"
+omokage doctor
+omokage webui                                   # http://127.0.0.1:7870
+```
+
+For captioners, install the torch build for this machine first, then Omokage with `captions`:
+
+```bash
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA; other builds below
+pip install "omokage[tags,captions]"
+```
+
+Pick the torch index by hardware:
+
+```bash
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA (cu126, cu128, cu130, …: whichever your driver supports)
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/rocm6.4  # AMD, Linux
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/xpu      # Intel GPUs
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cpu      # CPU only
+```
+
+uv works the same way: `uv pip install "omokage[tags]"` inside the environment.
+
+</Tab>
+<Tab value="Source">
+
+You need uv, and [bun](https://bun.sh) to build the web workbench.
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]"
+python scripts/dev.py web-install && python scripts/dev.py web    # the first time builds the workbench
+.venv/bin/omokage webui
+```
+
+</Tab>
+<Tab value="Docker">
+
+The `Dockerfile` at the repository root builds an image with the workbench. The data directory is `/data/state` and the model directory is `/data/models`, both inside the mounted `/data` volume. The image installs only `tags` by default; add other extras with the build argument `--build-arg EXTRAS=tags,captions`:
+
+```bash
+docker build -t omokage .
+docker run -p 7870:7870 -v omokage-data:/data omokage
+```
+
+</Tab>
+</Tabs>
+
+## Where data lives
+
+The default data directory is `~/.local/share/omokage` (on Windows, `.local\share\omokage` under your user folder). It holds settings, model weights, inspection records, datasets and training experiments. Use `omokage --data-dir PATH` or the environment variable `OMOKAGE_DATA_DIR` to put it elsewhere.
+
+| Content | Environment variable | Default location |
+| --- | --- | --- |
+| Data directory | `OMOKAGE_DATA_DIR` | `~/.local/share/omokage` |
+| Model directory | `OMOKAGE_MODEL_DIR` | `models` inside the data directory |
+| Settings file | `OMOKAGE_SETTINGS_FILE` | `settings.toml` inside the data directory |
+
+After moving the data directory, fill in the old and the new path under **Settings › Storage**, check what matches, then repair the references; from the command line, `omokage manage storage`.
+
+## Updating and uninstalling
+
+```bash
+pip install --upgrade "omokage[tags]"     # update
+pip uninstall omokage                      # uninstall (keeps the data directory)
+```
+
+Uninstalling does not delete model weights or data. To remove one model's weights, use `omokage remove MODEL`.

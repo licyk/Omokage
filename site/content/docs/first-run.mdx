@@ -1,0 +1,61 @@
+---
+title: "首次运行"
+description: "从哪里开始、检查设备与后端、下载第一个模型、选择下载来源，以及常见的第一步问题。"
+icon: Flag
+---
+
+装好之后第一次运行会做三件事：确认设备、下载模型、加载引擎。全部模型都在 Omokage 内部实现，不需要为每个模型单独搭环境。
+
+## 从哪里开始
+
+```bash
+omokage doctor        # 诊断本机运行时与已安装的引擎
+omokage devices       # 列出可用设备和注意力实现
+omokage models        # 列出模型、修订、参数和本地是否已安装
+```
+
+`omokage doctor` 报告 Python 版本、已安装的包（torch、onnxruntime、xformers 等）、可用设备，以及在缺少 torch 时给出适合本机的安装命令。`omokage devices` 以 JSON 输出每个设备支持的注意力实现（`auto`、`eager`、`sdpa`、`fast`，以及装了 xformers 时的 `xformers`）。
+
+## 下载第一个模型
+
+默认模型是 `wd-vit-v3`（WD ViT v3，约 380 MB）。第一次反推会自动下载，也可以提前下载：
+
+```bash
+omokage download wd-vit-v3
+omokage verify wd-vit-v3        # 按固定的校验和核对本地文件
+```
+
+下载的是**固定修订**：同一个模型 ID 总是取同一个版本，结果因此可复现。下载进度在工作台的右上角 **任务** 面板和页面底部都能看到。
+
+## 选择下载来源
+
+在 **设置 › 下载** 中选择模型从哪里下载：**Hugging Face**、**hf-mirror.com**、**ModelScope**，也可以填一个自定义端点。服务按显示的顺序依次尝试。在中国大陆，后两者通常更快。
+
+## 检查模型是否就绪
+
+```bash
+omokage readiness wd-vit-v3                          # 文件、运行时和引擎策略
+omokage readiness blip-large --backend torch         # 指定后端
+```
+
+`readiness` 会说明模型缺什么：权重文件、附加依赖，还是当前后端不可用。工作台的模型选择器用同样的检查显示 **未下载**、**缺少依赖** 等标记。
+
+## 设备与后端
+
+| 情况 | 做法 |
+| --- | --- |
+| 有 NVIDIA 显卡 | 默认 `--device auto` 会用它；`omokage devices` 确认它被看到 |
+| 多张显卡 | `--device cuda:1` 指定第二张可见 GPU |
+| 只用 CPU | `--device cpu`；所有模型都能跑，但描述模型较慢 |
+| 显存不足 | 分类模型加 `--weight-budget-mb 180` 走分层加载；必要时 `--no-oom-fallback` 关闭自动回退 |
+| 换后端 | `--backend onnx` 或 `--backend torch`（默认 `auto`） |
+
+默认每个设备常驻一个模型，空闲十分钟后回收。用 `OMOKAGE_MAX_RESIDENT` 和 `OMOKAGE_IDLE_MINUTES` 调整；运行中的服务用 `omokage runtime` 查看常驻模型与下载，`omokage unload MODEL` 释放某个模型。
+
+## 常见的第一步问题
+
+- **有显卡却没被用上**：`omokage doctor` 会给出安装正确 torch 构建的命令；ONNX Runtime 的 GPU 版需要 `onnxruntime-gpu`。
+- **下载很慢或失败**：换一个下载来源，见上。
+- **模型显示缺少依赖**：对照[安装](/docs/installation)中的附加依赖表，在运行服务的环境里安装。
+- **端口被占用**：`omokage webui` 会自动换端口；需要固定端口时用 `--port 7870 --strict-port`。
+- **更多问题**：见[常见问题](/docs/advanced-faq)。

@@ -1,0 +1,49 @@
+---
+title: "History"
+description: "Every inspection result: search, filter, favourite, view the raw result, refilter tags, run again, export and delete."
+icon: History
+---
+
+The **History** page has two tabs: **Outputs** (the result for each image) and **Runs** (the record of each submission).
+
+## Outputs
+
+Search the generated text, filter by model, or show favourites only. Each result is a card:
+
+- Click the card or the eye icon to open its detail: the tags, the device and timings, and the **Raw result** (the full JSON the model produced).
+- On a single card you can **copy** the text, **favourite** it, **rename** it, **edit and run again**, or **add it to a dataset**.
+- A result that kept its original image can be retried as a batch; one that kept only the output says **Only the output was kept**, and needs the source image chosen again before rerunning.
+
+The toolbar above the list:
+
+| Action | What it does |
+| --- | --- |
+| **Select all on this page** | Selects every result on the current page |
+| **Export selected** | Exports the selected results |
+| **Export selected sidecars as ZIP** | Packs the caption files beside the selected results |
+| **Hide selected results** | Hides them from the list |
+| **Add selected images (N)** | Adds them to a chosen dataset in bulk |
+| **Retry failed inputs** | Retries only the part that failed |
+
+## Refiltering tags
+
+A tag result can be filtered again with different formatting, without running inference again:
+
+1. Open **Refilter tags** and adjust the thresholds, exclusions, separator and so on.
+2. **Preview formatted tags** shows the effect; **Formatting only: the model's scores were not kept** means only text is available and no scores can be used.
+3. When it looks right, **Save as a new candidate**, or adopt it directly.
+
+## Runs
+
+The **Runs** tab lists each submission: state, model, number of images and duration. Filter by state, and open one to see its snapshot and log.
+
+- **Retry job**: creates a new record from the retained inputs.
+- A queued run's priority can be changed, and a running one cancelled.
+- Deleting a background record also deletes the originals that run kept.
+
+## The matching commands
+
+```bash
+omokage manage jobs                       # inspect and control jobs
+omokage manage jobs --server http://127.0.0.1:7870
+```

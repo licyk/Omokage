@@ -1,0 +1,84 @@
+---
+title: "快速开始"
+description: "从什么都没有到给第一张图片生成标签：安装、启动、看一眼设置、反推第一张图片，再换成描述模型。"
+icon: Rocket
+---
+
+本页走最短的路线。每一步的细节见[安装](/docs/installation)和[首次运行](/docs/first-run)。
+
+<Steps>
+<Step>
+
+### 安装 Omokage
+
+需要 Python 3.11 或更新版本。从 PyPI 安装，并带上分类后端所需的 ONNX Runtime：
+
+```bash
+pip install "omokage[tags]"
+omokage doctor                  # 检查设备与已安装的引擎
+```
+
+只用描述模型时还需要 `captions` 附加依赖（它带 torch），见[安装](/docs/installation)。
+
+</Step>
+<Step>
+
+### 启动工作台
+
+```bash
+omokage webui
+```
+
+服务器就绪后终端会打印访问地址，浏览器随后自动打开它。默认端口是 **7870**，默认只允许本机访问；端口被占用时会自动选择可用端口。按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止服务器。
+
+</Step>
+<Step>
+
+### 看一眼设置
+
+界面打开后直接进入 **图片反推** 页，试用之前不需要做任何设置。下载模型之前，值得看一眼两项设置：
+
+- **设置 › 下载**：模型从哪里下载（**Hugging Face**、**hf-mirror.com**、**ModelScope**；在中国大陆，后两者通常更快）。
+- **设置 › 计算**：本机的显卡和可用的注意力实现。
+
+要立即下载，见下面第 5 步或[首次运行](/docs/first-run)。
+
+</Step>
+<Step>
+
+### 反推第一张图片
+
+1. 把一张图片拖进 **图片反推** 页，或点选择按钮挑一张。
+2. 在 **模型** 中选择 **WD ViT v3**（默认模型）。
+3. 点页面底部的 **开始反推**。
+
+第一次运行会先下载模型（WD ViT v3 约 380 MB），进度显示在页面底部和右上角的 **任务** 中。完成后结果出现在下方的结果区，点缩略图可以全屏查看原图。
+
+</Step>
+<Step>
+
+### 换成描述模型
+
+1. 打开 **模型** 选择器，选一个描述模型，例如 **BLIP Large**。还没准备好的模型带有 **未下载**、**缺少依赖** 等标记，但仍可以选择。
+2. 页面底部的主按钮会换成模型还缺的那一步，这里是安装 `captions` 附加依赖的命令或 **下载 BLIP Large（大小）**。照提示执行，等进度条走完。
+3. 下载完成后主按钮回来了。可以在 **提示词** 中写一句指令，然后点 **开始反推**。
+
+下载是任务，可以离开页面，进度在右上角的 **任务** 中查看。第一次反推会先加载模型，之后会快很多。
+
+</Step>
+</Steps>
+
+## 命令行中的同样操作
+
+```bash
+omokage inspect image.png --model wd-vit-v3                                    # 标签
+omokage download blip-large                                                     # 下载模型
+omokage inspect image.png --model blip-large --prompt '' --jsonl                # 描述，逐事件输出
+```
+
+## 接下来
+
+- 反推页每个选项的含义：[图片反推](/docs/guide-inspect)。
+- 把结果写成图片旁的标注文件：[标注文件](/docs/guide-inspect#标注文件)。
+- 一次反推整个文件夹：[服务端文件夹](/docs/guide-inspect#服务端文件夹)。
+- 有显卡却没被用上，或下载很慢：[首次运行](/docs/first-run)和[常见问题](/docs/advanced-faq)。

@@ -1,0 +1,69 @@
+---
+title: "Models"
+description: "The model catalogue, downloads and verification, importing weights, engine settings, shared files, and models in memory."
+icon: Boxes
+---
+
+The **Models** page has three tabs: **Models**, **Engines** and **Shared files**. The model list and search sit at the top, and switching tabs keeps your place.
+
+## Models
+
+Search by **Name or ID**, or filter by **Installation state**. Each model in the list shows its size, how complete its files are (`present/total files`) and its state:
+
+| State | Meaning |
+| --- | --- |
+| **Installed** | All files present |
+| **Partially downloaded** | Only some files are there |
+| **Not downloaded** | No weights locally |
+| **Missing dependency** | An extra is needed; see [Installation](/docs/installation#extras) |
+| **Damaged files** | Verification failed; the files are listed |
+
+The actions available:
+
+- **Download**: fetches the missing weights. A download is a task; its progress shows on the page and in the **Tasks** panel at the top right in real time, and you can leave the page.
+- **Verify**: checks the local files against their pinned checksums and reports **N files verified**.
+- **Delete**: removes that model's local files (with a confirmation). This only deletes the weights on disk and affects no other model.
+- **Use**: opens the image inspection page with that model selected.
+
+A model loaded into memory shows its **device · precision · state**.
+
+## Importing weights
+
+**Import weights** opens a window for registering weights that already exist in a folder on the server:
+
+1. In the file browser a single click selects a folder and a double click opens it; you can also type a path. Once selected, its contents are read.
+2. When a model is recognised, choose its template under **Which model is this?**. A folder that matches several models needs you to pick the type, or register it under a name of your own.
+3. To register a custom model, give the folder or a supported archive, the template and a name (for example `studio-blip`). A model ID may contain letters, digits, underscores, hyphens and dots.
+
+A folder with nothing recognisable says **No recognisable model in this folder**.
+
+## Engines
+
+The **Engines** tab groups by engine, and its settings are sorted into a few groups rather than left in one pile:
+
+- **Default attention**: the attention implementation this engine uses by default; choosing **Engine default** follows the environment (`OMOKAGE_ATTENTION`).
+- **Licence**: a licence declared by the engine or a model variant, which must be accepted before use.
+- **Actions**: operations a plugin provides. Pick a model and fill in the JSON input to run one.
+
+The attention set here is the **default**; a single request can override it under **Attention** on the image inspection page.
+
+## Shared files
+
+Files several models under one engine share (tag mappings, tokenizers, …) are downloaded once and are then available to all of them. The page shows each file's cache state and the models that use it (**Used by: …**).
+
+## Models in memory
+
+**Models in memory** at the top right shows how many models are loaded. Opening it lists each model with its device, the memory its weights occupy and whether it is **busy** or **idle**; you can **unload** one model, or **Free memory** to unload every idle model at once.
+
+By default one model stays resident per device and is released after ten idle minutes.
+
+## The matching commands
+
+```bash
+omokage models                              # models, revisions, parameters and whether they are installed
+omokage download wd-vit-v3                  # download
+omokage verify wd-vit-v3                    # verify
+omokage runtime                             # resident models and downloads in a running server
+omokage unload wd-vit-v3                    # unload from memory
+omokage remove wd-vit-v3 --server http://127.0.0.1:7870   # delete the files on disk
+```

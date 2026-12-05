@@ -1,0 +1,65 @@
+---
+title: "命令行"
+description: "不打开浏览器也能完成全部操作：命令总览、命令参考、配置文件与环境变量。"
+icon: Terminal
+---
+
+Omokage 的每个界面操作都有对应的 `omokage` 命令。命令分为两类：**本地命令**直接在本机执行（推理、下载、诊断），**管理命令**通过 `omokage manage` 操作数据集、实验、任务和设置，可以指向本机或运行中的服务。
+
+```bash
+omokage --help              # 列出全部命令
+omokage inspect --help      # 某个命令的选项
+omokage manage --help       # 管理命令的子命令
+```
+
+## 命令总览
+
+| 命令 | 作用 |
+| --- | --- |
+| `omokage inspect` | 按输入顺序反推一张或多张图片、目录 |
+| `omokage webui` | 启动 API 和工作台 |
+| `omokage models` | 列出模型、修订、参数和本地是否已安装 |
+| `omokage download` | 下载一个固定修订的模型 |
+| `omokage verify` | 按固定校验和核对本地模型文件 |
+| `omokage remove` | 删除本地权重，或通过运行中的服务删除 |
+| `omokage readiness` | 检查模型的文件、运行时和引擎策略 |
+| `omokage doctor` | 诊断本机运行时与已安装的引擎 |
+| `omokage devices` | 列出可用设备和注意力实现 |
+| `omokage attention` | 设置某个引擎的默认注意力 |
+| `omokage runtime` | 查看运行中服务的常驻模型与下载 |
+| `omokage unload` | 从运行中服务的内存释放模型 |
+| `omokage agent` | 在另一台机器上运行远端推理节点 |
+| `omokage api` | 调用管理接口 |
+| `omokage manage` | 管理任务、数据集、训练与部署 |
+
+## 全局选项
+
+所有命令都接受：
+
+| 选项 | 作用 |
+| --- | --- |
+| `--data-dir PATH` | 使用指定的数据目录 |
+| `--debug` | 打印调试日志 |
+
+## 典型流程
+
+```bash
+# 先看环境
+omokage doctor
+omokage devices
+
+# 反推
+omokage inspect image.png --model wd-vit-v3
+omokage inspect ./images --model wd-vit-v3 --batch-size 4 --jsonl
+omokage inspect ./images --output-dir ./captions --policy fill_empty --review
+
+# 管理模型
+omokage download blip-large
+omokage verify blip-large
+omokage runtime
+```
+
+## 细节
+
+- 每个命令的全部选项：[命令参考](/docs/cli-commands)。
+- 配置文件、环境变量与数据目录：[配置](/docs/cli-config)。

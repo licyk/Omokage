@@ -1,24 +1,53 @@
 ---
-title: Install and inspect your first image
-description: Install Omokage locally and generate tags for one image.
-icon: Rocket
+title: "Omokage"
+description: "Tag and caption images on your own machine: one web workbench, one command line and one HTTP API."
+icon: House
 ---
 
-Use Python 3.11 or later. Install from PyPI with the tagging backend's ONNX Runtime:
+Omokage generates **tags** and **captions** for images: tags are comma-separated words (what an image-generation model is trained on), captions are one or more sentences of plain language. It puts several open-source interrogation models — the WD and CL classifiers, the BLIP / BLIP-2 / GIT captioners, and conversational vision models such as Qwen-VL, LLaVA and JoyCaption — into **one platform**: the same local server, the same web workbench and the same command line tool, `omokage`. You can tag a single image or a whole folder, write the results into a training dataset, review them and fine-tune a captioner, and train a new caption model on your own images.
 
-```sh
-python -m pip install 'omokage[tags]'
-omokage inspect image.png --model wd-vit-v3
-```
+Every model is implemented inside Omokage and runs in the server process; there is one Python environment, not one per model. Whichever model handles a request, its shape — the request, the parameters, the task and the result — is the same.
 
-The first run downloads a pinned model revision. Use `omokage models --json` for dependencies, cache status and parameters.
+<Cards>
+  <Card title="First use" href="/docs/quick-start" description="From nothing to tags for your first image, the fastest way." />
+  <Card title="Installation" href="/docs/installation" description="System requirements, and installing from PyPI, from source or with Docker." />
+  <Card title="First run" href="/docs/first-run" description="Where to start, checking devices, downloading models and choosing a backend." />
+  <Card title="FAQ" href="/docs/advanced-faq" description="Ports, downloads, memory, devices and other common questions." />
+</Cards>
 
-Models that write captions need the `captions` extra, which brings torch:
+## What it does
 
-```sh
-python -m pip install 'omokage[captions]'
-```
+| Feature | What it is | Guide |
+| --- | --- | --- |
+| Image inspection | Drop images in or pick a folder, choose a model, a device and parameters, and get tags or a caption; submit several tasks in a row, with progress at the bottom of the page and in the task panel at the top right. | [Image inspection](/docs/guide-inspect) |
+| Server folders | Browse and choose a folder on the server; its images are inspected in name order and each can be previewed. | [Server folders](/docs/guide-inspect#server-folders) |
+| Sidecar files | Write each result as a `.txt` of the same name beside the image, or keep the folder layout with `--output-dir`; existing captions can be skipped, overwritten, filled only when empty, or joined before or after. | [Sidecar files](/docs/guide-inspect#sidecar-files) |
+| Models | Downloading, verifying and importing from the catalogue; each model's availability, device, precision and options; and shared files. | [Models](/docs/guide-models) |
+| History | Every result: search, filter, favourite, download, run again with the same settings. | [History](/docs/guide-history) |
+| Datasets | Turn results into reviewed samples, then export them or add them to training. | [Datasets](/docs/guide-datasets) |
+| Training | Fine-tune a captioner on your own images and captions, and register it as a new model. | [Training](/docs/guide-train) |
+| Settings | Language, server, compute devices, download sources, storage, appearance. | [Settings](/docs/guide-settings) |
+| Remote workers | Run models on another machine (where `omokage agent` runs), while results and the interface stay on yours. | [Remote workers](/docs/advanced-remote) |
+| API | REST endpoints, NDJSON streaming events, WebSocket live events, and calling from Python. | [HTTP API](/docs/advanced-api) |
 
-To run from a source checkout, see [Workbench development](./webui-development.en.mdx).
+## Models
 
-Run `omokage webui` and open the address printed in the terminal. The default is local port 7870. If occupied, Omokage selects an available port.
+| Engine | Models | Output | Extra needed |
+| --- | --- | --- | --- |
+| WD taggers | 9 | Tags | `tags` |
+| CL tagger | 1 | Tags | `tags` |
+| Classic captioners (BLIP, BLIP-2, GIT) | 9 | Captions | `captions` |
+| Conversational vision models (Qwen-VL, LLaVA, JoyCaption, …) | 6 | Captions | `captions` |
+| sd-scripts compatible weights (SD tags and captions) | 11 | Tags or captions | `sd-tags` / `savedmodel` |
+
+36 models in all. Each model's repository, revision, licence and parameters are in the [model catalogue](/docs/models); how each engine reproduces its upstream is in the [engine reference](/docs/engines).
+
+## Documentation sections
+
+<Cards>
+  <Card title="Guides" href="/docs/guide" description="Page by page: image inspection, models, history, datasets, training and settings." />
+  <Card title="Command line" href="/docs/cli" description="Everything without a browser: command reference, configuration file and environment variables." />
+  <Card title="Advanced" href="/docs/advanced" description="Engine details, HTTP API, remote workers, performance, download sources, Docker, embedding and FAQ." />
+  <Card title="Engine reference" href="/docs/engines" description="How each engine reproduces its upstream: behaviour kept, deviations, memory and speed, parity results." />
+  <Card title="Development" href="/docs/development" description="For contributors: conventions, architecture and design, runtime, adding an engine, API, web UI, tests and releases." />
+</Cards>

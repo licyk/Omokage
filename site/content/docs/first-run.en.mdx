@@ -1,0 +1,61 @@
+---
+title: "First run"
+description: "Where to start, checking devices and backends, downloading the first model, choosing a download source, and common first-step problems."
+icon: Flag
+---
+
+After installing, the first run does three things: confirm the devices, download a model and load an engine. Every model is implemented inside Omokage, so there is no environment to set up per model.
+
+## Where to start
+
+```bash
+omokage doctor        # diagnose the local runtime and the installed engines
+omokage devices       # list the available devices and attention implementations
+omokage models        # list models, revisions, parameters and whether they are installed
+```
+
+`omokage doctor` reports the Python version, the installed packages (torch, onnxruntime, xformers, …), the available devices, and — when torch is missing — the command that installs the right build for this machine. `omokage devices` prints JSON listing the attention implementations each device supports (`auto`, `eager`, `sdpa`, `fast`, and `xformers` when it is installed).
+
+## Downloading the first model
+
+The default model is `wd-vit-v3` (WD ViT v3, about 380 MB). The first inspection downloads it automatically, or you can download it ahead of time:
+
+```bash
+omokage download wd-vit-v3
+omokage verify wd-vit-v3        # check the local files against their pinned checksums
+```
+
+What is downloaded is a **pinned revision**: a model ID always resolves to the same version, so results are reproducible. Download progress shows both in the **Tasks** panel at the top right of the workbench and at the bottom of the page.
+
+## Choosing a download source
+
+Under **Settings › Downloads** choose where models come from: **Hugging Face**, **hf-mirror.com**, **ModelScope**, or a custom endpoint. The service tries them in the order shown. In mainland China the last two are usually faster.
+
+## Checking whether a model is ready
+
+```bash
+omokage readiness wd-vit-v3                          # files, runtime and engine policy
+omokage readiness blip-large --backend torch         # with a named backend
+```
+
+`readiness` says what a model lacks: weight files, an extra, or an unusable backend. The workbench's model picker uses the same check to show **Not downloaded**, **Missing dependency** and similar marks.
+
+## Devices and backends
+
+| Situation | What to do |
+| --- | --- |
+| An NVIDIA GPU is present | `--device auto` (the default) uses it; `omokage devices` confirms it is seen |
+| Several GPUs | `--device cuda:1` picks the second visible GPU |
+| CPU only | `--device cpu`; every model runs, but captioners are slow |
+| Not enough memory | Add `--weight-budget-mb 180` for taggers to load in layers; `--no-oom-fallback` turns the automatic fallback off |
+| A different backend | `--backend onnx` or `--backend torch` (default `auto`) |
+
+By default one model stays resident per device and is released after ten idle minutes. `OMOKAGE_MAX_RESIDENT` and `OMOKAGE_IDLE_MINUTES` change that; for a running server, `omokage runtime` lists resident models and downloads, and `omokage unload MODEL` releases one.
+
+## Common first-step problems
+
+- **A GPU is present but unused**: `omokage doctor` prints the command that installs the right torch build; GPU ONNX Runtime needs `onnxruntime-gpu`.
+- **Downloads are slow or fail**: pick another download source, see above.
+- **A model reports a missing dependency**: match it against the extras table in [Installation](/docs/installation) and install it in the environment running the server.
+- **The port is taken**: `omokage webui` picks another one; use `--port 7870 --strict-port` when the port must be fixed.
+- **More**: see the [FAQ](/docs/advanced-faq).

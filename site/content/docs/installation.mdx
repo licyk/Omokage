@@ -1,0 +1,112 @@
+---
+title: "安装"
+description: "系统要求，各附加依赖的作用，用 PyPI、源码或 Docker 安装 Omokage，数据存放的位置，以及更新与卸载。"
+icon: Download
+---
+
+Omokage 是一个 Python 发行包：服务器、网页工作台、命令行和所有引擎都在同一个 Python 环境中运行，网页工作台已经打包在 wheel 里。安装基础包就能使用接口、命令行和工作台；**附加依赖**决定能用哪些模型。
+
+## 系统要求
+
+| 项目 | 要求 |
+| --- | --- |
+| 操作系统 | Linux、Windows、macOS |
+| Python | 3.11 或更新版本 |
+| 磁盘 | 另加模型的大小（最小的分类模型约 380 MB，最大的描述模型数 GB） |
+| 显卡 | 可选。NVIDIA 显卡用于加速；所有模型也能在 CPU 上运行，但较慢 |
+| 网络 | 安装时需要访问 PyPI；下载模型时需要访问 Hugging Face、hf-mirror 或 ModelScope（在 **设置 › 下载** 中选择） |
+
+不需要任何系统程序：图片解码、缩放和标签映射都随 Python wheel 提供。
+
+## 附加依赖
+
+按需要使用的模型选择；可以同时安装多个。
+
+| 附加依赖 | 带来的内容 | 用于 |
+| --- | --- | --- |
+| `tags` | ONNX Runtime | WD 与 CL 分类器（默认模型 `wd-vit-v3` 只需要它） |
+| `captions` | torch、torchvision、safetensors、tokenizers、jinja2 | BLIP、BLIP-2、GIT 以及所有对话式视觉模型 |
+| `onnx-blocks` | onnx、onnxruntime | ONNX 分图执行（显存受限时的分类推理） |
+| `native` | torch、onnx | WD 分类器的原生分层路径 |
+| `sd-tags` | onnxruntime、opencv-python-headless | sd-scripts 兼容的 ONNX 权重 |
+| `savedmodel` | tensorflow、opencv-python-headless | sd-scripts 兼容的 SavedModel 权重 |
+
+`captions` 带来 torch，而 torch 的构建（CUDA、ROCm、CPU）是你的选择：**先**从适合本机的索引安装 torch，**再**安装 Omokage，这样安装时不会替换它。
+
+## 安装方式
+
+<Tabs items={["PyPI", "源码", "Docker"]}>
+<Tab value="PyPI">
+
+Omokage 在 PyPI 上的包名是 `omokage`。请在你自己的虚拟环境中安装。只要分类模型时：
+
+```bash
+pip install "omokage[tags]"
+omokage doctor
+omokage webui                                   # http://127.0.0.1:7870
+```
+
+要用描述模型，先装适合本机的 torch，再装带 `captions` 的 Omokage：
+
+```bash
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA；其他构建见下
+pip install "omokage[tags,captions]"
+```
+
+torch 的索引按硬件选择：
+
+```bash
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA（按驱动支持的版本选 cu126、cu128、cu130 等）
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/rocm6.4  # AMD，Linux
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/xpu      # Intel 显卡
+pip install "torch>=2.6" torchvision --index-url https://download.pytorch.org/whl/cpu      # 只用 CPU
+```
+
+用 uv 也一样：在虚拟环境中执行 `uv pip install "omokage[tags]"`。
+
+</Tab>
+<Tab value="源码">
+
+需要 uv，以及构建网页工作台用的 [bun](https://bun.sh)。
+
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]"
+python scripts/dev.py web-install && python scripts/dev.py web    # 首次需要构建工作台
+.venv/bin/omokage webui
+```
+
+</Tab>
+<Tab value="Docker">
+
+仓库根目录的 `Dockerfile` 构建带工作台的镜像。数据目录是 `/data/state`，模型目录是 `/data/models`，都放在挂载的 `/data` 卷里；镜像默认只装 `tags`，用构建参数 `--build-arg EXTRAS=tags,captions` 加上别的附加依赖：
+
+```bash
+docker build -t omokage .
+docker run -p 7870:7870 -v omokage-data:/data omokage
+```
+
+</Tab>
+</Tabs>
+
+## 数据存放的位置
+
+默认的数据目录是 `~/.local/share/omokage`（Windows 上是用户目录下的 `.local\share\omokage`），其中保存设置、模型权重、反推记录、数据集和训练实验。用 `omokage --data-dir PATH` 或环境变量 `OMOKAGE_DATA_DIR` 换一个位置。
+
+| 内容 | 环境变量 | 默认位置 |
+| --- | --- | --- |
+| 数据目录 | `OMOKAGE_DATA_DIR` | `~/.local/share/omokage` |
+| 模型目录 | `OMOKAGE_MODEL_DIR` | 数据目录下的 `models` |
+| 设置文件 | `OMOKAGE_SETTINGS_FILE` | 数据目录下的 `settings.toml` |
+
+迁移数据目录后，在 **设置 › 存储** 填写旧路径与新路径，检查匹配结果再修复引用；命令行用 `omokage manage storage`。
+
+## 更新与卸载
+
+```bash
+pip install --upgrade "omokage[tags]"     # 更新
+pip uninstall omokage                      # 卸载（不删除数据目录）
+```
+
+卸载不会删除模型权重和数据。要清理某个模型的权重，用 `omokage remove MODEL`。

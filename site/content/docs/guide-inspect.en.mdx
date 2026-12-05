@@ -1,0 +1,100 @@
+---
+title: "Image inspection"
+description: "Images and folders, model and device, parameters and presets, tasks and the result area, and writing results as sidecar files."
+icon: Image
+---
+
+The **Image inspection** page hands images to a model and returns tags or a caption. Top to bottom the page holds the images, the settings and the results; the main button is fixed at the bottom, next to the tasks this page started.
+
+## Adding images
+
+Drag images onto the page, click to choose, or paste one directly. Each image in the list can be removed on its own, and **Clear** removes them all.
+
+Click a thumbnail to view the image full screen: the arrow keys or the filmstrip at the bottom switch images, the wheel, two fingers or a double click zoom around the pointer, dragging pans, and <kbd>Esc</kbd> closes.
+
+With **Keep the originals and results, to run again or add to a dataset** on, the server keeps the uploaded originals and the results, so the batch can be retried or its results added to a dataset later. With it off, only the results are kept and the originals stay on your device.
+
+## Server folders
+
+Switch to **Server folder** to inspect images on the server's machine rather than uploading them through the browser.
+
+1. Press **Browse server directories**; in the file browser a single click selects and a double click opens a folder, and **Back** returns to the parent.
+2. You can also drag a folder onto the page, or type a path the server can see (such as `/data/shots`) in **Folder path** and press **Add**.
+3. Several folders can be added. Chosen folders first appear as entries, and once the scan finishes they show how many images they hold.
+
+With **Read subfolders** on, every level is walked, not only the images directly inside the chosen folders.
+
+<Callout type="info">
+  For a folder dragged in from the browser, the browser gives only its name; make sure **Folder path** is where the server can find it.
+</Callout>
+
+## Choosing a model
+
+Search by name in **Model**. Each model shows its size and state: **Installed**, **Not downloaded**, **Missing dependency**, **On a remote host**, or unable to run on this machine. A model that is not ready can still be selected; the main button at the bottom then turns into the step it is missing.
+
+| Control | What it does |
+| --- | --- |
+| **Device** | `Auto`, CPU, or a particular GPU (`cuda:1` is the second visible GPU) |
+| **Backend** | `Auto`, `ONNX`, `PyTorch` |
+| **Precision** | `Auto`, `Float32`, `Float16`, `BFloat16` |
+| **Attention** | `Model default`, or an implementation (`eager`, `sdpa`, `fast`, `xformers`, …) depending on what the device has |
+| **Weight budget (MiB)** | A tagger loads in layers under a budget when memory is tight; empty means fully resident |
+| **Batch size** | How many images go to the model at once |
+| **Retry on the same device when memory runs out** | Lower the batch size and retry instead of failing |
+
+**Settings** also holds advanced options such as the timeout and the priority.
+
+## Parameters
+
+Taggers and captioners take different parameters.
+
+**Captioners**: **Prompt** (empty uses the model's own), **Output language**, **Seed**, **Prefix** and **Suffix**, and **Model parameters** such as the number of beams.
+
+**Taggers**: a group of **Tag output** controls shapes the final text —
+
+| Option | What it does |
+| --- | --- |
+| **Always include** | Written into the result whether or not the model produced it |
+| **Exclude** | Removed from the result |
+| **Replace underscores with spaces** | Writes `blue_hair` as `blue hair`, with exceptions for named tags |
+| **Escape brackets** | Escapes brackets in tags |
+| **Deduplicate** | Drops repeated tags |
+| **Include confidence** | Appends the score to each tag |
+| **Separator** | The characters between tags, a comma by default |
+
+**Keep raw scores (do not filter the model output)** also keeps the scores the model produced.
+
+## Parameter presets
+
+Type a name under **Parameter presets** and save it; next time, choose the name and press **Apply**. A general preset applies the shared inference settings to other models. Once a preset is the default for the current model, it is applied whenever that model is selected again.
+
+## Starting the inspection
+
+Press **Start inspection**. An inspection is a task, and several can be submitted in a row: each shows its progress at the bottom of the page and in the **Tasks** panel at the top right, and results already submitted are kept separately. After cancelling, results already finished are kept.
+
+Progress distinguishes a few stages: uploading, queueing or loading the model, the first output, and completion. A stage is only marked reached once the backend says so.
+
+## The result area
+
+The result area is always present, and when empty it says how to begin. Each image has its own entry, which can be collapsed on its own:
+
+- The tag text or caption, with **Copy** to take it in one click and **Export JSON** to download the whole result.
+- The state, progress and warnings; when memory ran out, it says which device, batch size and budget it fell back to.
+- Timings: loading, first output and total.
+
+The result area as a whole can be collapsed too.
+
+## Sidecar files
+
+With **Save caption files beside the images** on, each result is written as a `.txt` of the same name in the image's folder. Where a caption already exists, **Save mode** decides:
+
+| Save mode | Behaviour |
+| --- | --- |
+| **Do not write** | Only show the result |
+| **Keep existing captions** | Skip files that already exist |
+| **Overwrite existing captions** | Replace with the new result |
+| **Write only when missing** | Write only for images without a caption |
+| **New tags first** | Join before the existing caption |
+| **New tags last** | Join after the existing caption |
+
+On the command line these are `--write` (beside the image), `--output-dir` (keeping the folder layout) and `--policy` (the write policy); see the [Command line](/docs/cli-commands#inspect).

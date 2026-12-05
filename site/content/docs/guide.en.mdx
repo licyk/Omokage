@@ -1,0 +1,50 @@
+---
+title: "Interface overview"
+description: "The layout of the web workbench: navigation, the task panel, models in memory, the theme, and where each page's guide is."
+icon: Compass
+---
+
+This section explains the Omokage web workbench page by page. If it is not installed or running yet, start with the [Quick start](/docs/quick-start). Every action in the interface has a matching `omokage` command; see the [Command line](/docs/cli).
+
+## Navigation
+
+The navigation bar is on the left. In a narrow window (a phone) it moves to the bottom and shows only the first four pages plus **More**; **More** opens the rest:
+
+| Page | What it is for |
+| --- | --- |
+| **Image inspection** | Choose a model and parameters, and generate tags or a caption for images |
+| **Models** | Model downloads, imports, engine settings and shared files |
+| **History** | Every inspection result |
+| **Datasets** | Reviewed samples: organise, export, add to training |
+| **Training** | Datasets and experiments: fine-tune a captioner on your own images |
+| **Settings** (at the bottom) | Language, server, compute devices, download sources, storage, appearance |
+
+The interface reopens on the page you were last on. Each page keeps its state after you switch away (including the scroll position); dataset and experiment detail pages keep theirs separately.
+
+## Top bar
+
+Four buttons sit at the top right:
+
+- **Tasks**: while tasks run it shows a spinner and a count (**N running**). Opening it shows the task panel with the recent tasks; each task card shows its state and progress (a download also shows the amount downloaded, the speed and the time left), and offers **Cancel**, **Retry** and **Log**. A queued task says what it is waiting for, such as **Waiting for GPU**, **Waiting for another inspection** or **Waiting for another download**.
+- **Models in memory**: shows how many models are loaded (**N loaded**). Opening it lists each loaded model with its device, the memory its weights occupy and whether it is **busy** or **idle**; you can **unload** one model, or press **Free memory** to unload every idle model at once.
+- **Help**: opens this documentation in a new browser tab.
+- **Theme**: switches between light, dark and follow-system. More appearance options are under **Settings › Appearance**.
+
+When a task started on another page finishes or fails, a notice appears at the bottom of the screen; a failure notice carries a **View log** button.
+
+## Bottom of the page
+
+On pages such as **Image inspection** the main button is fixed at the bottom, next to the task cards and error messages this page started. An error message gives the **reason**, the **fix** and an expandable **detail** you can **copy** in one click.
+
+When a model is not ready, the main button at the bottom turns into the step it is missing: the command that installs an extra, or **Download** followed by the model's name and size, with progress while it runs.
+
+## Guides for each page
+
+<Cards>
+  <Card title="Image inspection" href="/docs/guide-inspect" description="Images and folders, model and device, parameters and presets, tasks, results and sidecar files." />
+  <Card title="Models" href="/docs/guide-models" description="The catalogue, downloads and verification, importing weights, engine settings and shared files." />
+  <Card title="History" href="/docs/guide-history" description="Every result: search, filter, favourite, run again, export and delete." />
+  <Card title="Datasets" href="/docs/guide-datasets" description="Turn results into reviewed samples, then export them or add them to training." />
+  <Card title="Training" href="/docs/guide-train" description="Building and preparing datasets; an experiment's stages, loss curves and export." />
+  <Card title="Settings" href="/docs/guide-settings" description="General, compute, training, downloads, storage, remote workers, appearance and about." />
+</Cards>
