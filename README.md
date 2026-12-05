@@ -135,7 +135,7 @@ which are installed.
 | `OMOKAGE_MODEL_DIR` | An existing model library, instead of the one in the data folder |
 | `OMOKAGE_LOCALE` | The interface language: `zh-CN` or `en` |
 | `OMOKAGE_ACCESS_TOKEN` | A token every request must carry |
-| `OMOKAGE_BROWSE_ROOTS` | Where the server's folder browser starts |
+| `OMOKAGE_ALLOWED_HOSTS` | Extra host names the server answers to |
 
 The interface follows the language the browser reports; Chinese locales get Simplified Chinese and the rest
 English, and a manual choice is remembered. API clients can ask for either with `Accept-Language`. The model's
@@ -143,13 +143,15 @@ own output language is a model setting, chosen separately.
 
 ## Documentation
 
-- [Install and interrogate your first image](https://omokage.netlify.app/docs/)
-- [CLI, workbench and dataset sidecars](https://omokage.netlify.app/docs/workbench)
-- [Jobs and history](https://omokage.netlify.app/docs/jobs-history)
-- [Reviewing images and training a captioner](https://omokage.netlify.app/docs/datasets-training)
-- [Models, backends and memory](https://omokage.netlify.app/docs/models)
-- [Engines](https://omokage.netlify.app/docs/engines)
-- [Deployment](https://omokage.netlify.app/docs/deployment)
+- [Quick start](https://omokage.netlify.app/docs/quick-start)
+- [Installation](https://omokage.netlify.app/docs/installation)
+- [Image inspection](https://omokage.netlify.app/docs/guide-inspect)
+- [Models](https://omokage.netlify.app/docs/guide-models)
+- [History](https://omokage.netlify.app/docs/guide-history)
+- [Datasets and training](https://omokage.netlify.app/docs/guide-datasets)
+- [Command line](https://omokage.netlify.app/docs/cli)
+- [Engine reference](https://omokage.netlify.app/docs/engines)
+- [Docker](https://omokage.netlify.app/docs/advanced-docker)
 
 ## Development
 

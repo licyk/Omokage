@@ -126,20 +126,22 @@ omokage inspect image.png --model wd-vit-v3 --jsonl               # 每行一个
 | `OMOKAGE_MODEL_DIR` | 使用已有的模型库，而不是数据目录里的那一份 |
 | `OMOKAGE_LOCALE` | 界面语言：`zh-CN` 或 `en` |
 | `OMOKAGE_ACCESS_TOKEN` | 每个请求都必须携带的令牌 |
-| `OMOKAGE_BROWSE_ROOTS` | 服务端文件夹浏览器的起始位置 |
+| `OMOKAGE_ALLOWED_HOSTS` | 服务端额外应答的主机名 |
 
 界面跟随浏览器报告的语言：中文地区用简体中文，其余用英文，手动选择会被记住。接口调用方可用 `Accept-Language`
 指定其一。模型自身的输出语言是模型设置，单独选择。
 
 ## 文档
 
-- [安装并反推第一张图片](https://omokage.netlify.app/docs/)
-- [命令行、工作台与数据集标注文件](https://omokage.netlify.app/docs/workbench)
-- [后台任务与历史记录](https://omokage.netlify.app/docs/jobs-history)
-- [审阅图片与训练描述模型](https://omokage.netlify.app/docs/datasets-training)
-- [模型、后端与显存](https://omokage.netlify.app/docs/models)
-- [引擎](https://omokage.netlify.app/docs/engines)
-- [部署](https://omokage.netlify.app/docs/deployment)
+- [快速开始](https://omokage.netlify.app/docs/quick-start)
+- [安装](https://omokage.netlify.app/docs/installation)
+- [图片反推](https://omokage.netlify.app/docs/guide-inspect)
+- [模型](https://omokage.netlify.app/docs/guide-models)
+- [历史](https://omokage.netlify.app/docs/guide-history)
+- [数据集与训练](https://omokage.netlify.app/docs/guide-datasets)
+- [命令行](https://omokage.netlify.app/docs/cli)
+- [引擎参考](https://omokage.netlify.app/docs/engines)
+- [Docker](https://omokage.netlify.app/docs/advanced-docker)
 
 ## 开发
 
