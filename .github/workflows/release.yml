@@ -1,0 +1,164 @@
+# The distribution, released when its version file says so:
+# - a push to main that changes omokage/version.py builds and publishes that version;
+# - a tag must match the version it names (v<version>), and also gets a GitHub release with the files.
+# The wheel and sdist are built with the workbench in them, tried in a clean environment at the oldest and
+# newest Python Omokage supports, and published with twine once every check passes.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # GitHub does not apply path filters to tag pushes: a matching tag always releases.
+    tags: ["v*"]
+    paths: ["omokage/version.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # uv installs into the interpreter setup-python provides (no virtual environment).
+  UV_SYSTEM_PYTHON: 1
+
+jobs:
+  plan:
+    name: What to release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      exists: ${{ steps.plan.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        # A tag must name the version in the file, so a release is never cut from a mismatched tree.
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c "import re, pathlib; print(re.search(r'VERSION = \"([^\"]+)\"', pathlib.Path('omokage/version.py').read_text()).group(1))")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "The tag $REF_NAME does not match omokage/version.py ($version)." >&2
+            exit 1
+          fi
+          # A version already on PyPI is not published twice; a tag for it still gets its release notes.
+          exists=false
+          if curl -fsSL "https://pypi.org/pypi/omokage/$version/json" > /dev/null 2>&1; then exists=true; fi
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          echo "Version $version (already on PyPI: $exists)"
+
+  checks:
+    name: Checks
+    needs: plan
+    # CI's own run of this push skips nothing here: the checks run once, for the release.
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build omokage-${{ needs.plan.outputs.version }}
+    needs: [plan, checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          # smoke_wheels.py builds its environment from the interpreter it runs under.
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - uses: oven-sh/setup-bun@v2
+      - run: uv pip install --upgrade twine
+
+      - name: Build
+        # build_wheels.py builds the workbench first, then the sdist and the wheel from it.
+        run: python scripts/build_wheels.py --out dist
+
+      - name: Check the metadata
+        run: python -m twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  smoke:
+    name: smoke · Python ${{ matrix.python }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: dist
+          path: dist/
+      - name: Install the wheel in a clean environment and try it
+        run: python scripts/smoke_wheels.py --dist dist
+
+  publish:
+    name: Publish to PyPI
+    needs: [plan, build, smoke]
+    if: needs.plan.outputs.exists != 'true'
+    runs-on: ubuntu-latest
+    # The environment can require an approval before a release.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/omokage/
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Install Twine
+        run: uv pip install --upgrade twine
+      - uses: actions/download-artifact@v6
+        with:
+          name: dist
+          path: dist/
+      - name: Publish
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}
+        run: python -m twine upload dist/* --skip-existing --non-interactive
+
+  github-release:
+    name: GitHub release
+    needs: [plan, build, publish]
+    if: always() && github.ref_type == 'tag' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v6
+        with:
+          name: dist
+          path: dist/
+      - name: Create the release with the built files
+        # Its notes start at the previous tag.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          previous=$(git tag --list "v[0-9]*" --sort=-v:refname | awk -v t="$tag" 'found { print; exit } $0 == t { found = 1 }')
+          args=(--title "$tag" --generate-notes)
+          if [ -n "$previous" ]; then args+=(--notes-start-tag "$previous"); fi
+          gh release create "$tag" dist/* "${args[@]}"

@@ -1,6 +1,7 @@
 """Build the workbench, then build the wheel from a clean source distribution."""
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -16,14 +17,26 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "omokage" / "webui"
 
 
+def bun_executable() -> str:
+    """bun on PATH, or where its installer puts it, which a fresh shell may not have on PATH."""
+    found = shutil.which("bun")
+    if found:
+        return found
+    home = Path.home() / ".bun" / "bin" / ("bun.exe" if os.name == "nt" else "bun")
+    if home.is_file():
+        return str(home)
+    raise SystemExit(tr("Install Bun (https://bun.sh) to build the workbench."))
+
+
 def main():
     parser = argparse.ArgumentParser(description=tr(__doc__ or ""))
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--skip-web", action="store_true", help=tr("Use the existing workbench build."))
     args = parser.parse_args()
     if not args.skip_web:
-        subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=WEB, check=True)
-        subprocess.run(["npm", "run", "build"], cwd=WEB, check=True)
+        exe = bun_executable()
+        subprocess.run([exe, "install", "--frozen-lockfile"], cwd=WEB, check=True)
+        subprocess.run([exe, "run", "build"], cwd=WEB, check=True)
     if not (WEB / "dist" / "index.html").is_file():
         parser.error(tr("Missing workbench build. Run the wheels task without --skip-web."))
     with TemporaryDirectory() as tmp:

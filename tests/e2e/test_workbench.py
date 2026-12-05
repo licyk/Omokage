@@ -1,9 +1,15 @@
 """The workbench in a real browser: the rebuilt component library against a live server."""
 
+import os
 import re
 import time
 
 import pytest
+
+
+def channel() -> str | None:
+    """The browser to drive: one the machine has, or the Chromium Playwright installs."""
+    return os.getenv("OMOKAGE_E2E_CHANNEL") or None
 
 
 def field(page, label: str):
@@ -30,7 +36,7 @@ def test_inspect_a_sample_and_restore_it(live_server, red_image):
     """A foreground run streams its result in; the language switch and the run in the address survive a reload."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="zh-TW")
         page.goto(live_server)
         expect(page.locator("html")).to_have_attribute("lang", "zh-CN")
@@ -55,7 +61,7 @@ def test_the_folder_browser_walks_back_up(live_server, tmp_path):
 
     nested = tmp_path / "outer" / "inner"
     nested.mkdir(parents=True)
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -92,7 +98,7 @@ def test_the_server_browser_chooses_several_folders(live_server, tmp_path, red_i
         folder.mkdir()
         (folder / "red.png").write_bytes(red_image.read_bytes())
         (folder / "red.txt").write_text("an old caption")
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -143,7 +149,7 @@ def test_entering_and_leaving_a_folder_slides_and_eases(live_server):
     """A folder slides in as it opens, back out as it is left, and the list eases to its new height."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -172,7 +178,7 @@ def test_the_list_shows_its_shape_while_the_server_lists_a_folder(live_server):
     """Until the folder arrives the list is a placeholder of rows, not an empty box that collapses."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -202,7 +208,7 @@ def test_a_chosen_folder_appears_before_it_is_read_and_follows_the_depth_switch(
     (folder / "nested").mkdir(parents=True)
     for name in ("a.png", "nested/b.png"):
         (folder / name).write_bytes(red_image.read_bytes())
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -235,7 +241,7 @@ def test_a_folder_of_images_can_be_chosen_though_it_has_no_subfolders(live_serve
     folder = tmp_path / "pictures"
     folder.mkdir()
     (folder / "red.png").write_bytes(red_image.read_bytes())
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -257,7 +263,7 @@ def test_dropping_a_folder_on_the_server_pane_reads_its_images(live_server, red_
     """A folder dropped on the server pane is opened by its contents: they join the image queue."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         page.locator("md-primary-tab").filter(has_text="Folder").click()
@@ -286,7 +292,7 @@ def test_dropping_a_folder_finds_the_images_inside_it(live_server, red_image):
     """A folder dropped on the image queue is opened: its images are listed, and each one previews."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         # A drop of a folder: the browser hands over a directory entry, whose reader answers the
@@ -321,7 +327,7 @@ def test_each_result_folds_on_its_own(live_server, red_image):
     """The results area folds as a whole, each result inside it folds on its own, and a result shows its image."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         # The results area is there before anything has run.
@@ -364,7 +370,7 @@ def test_language_and_appearance_persist(live_server):
     """Settings switches the interface language and the theme; both survive a reload (client state on the server)."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="zh-CN")
         page.goto(live_server + "/#settings")
         choose(page, "语言", "English")
@@ -398,7 +404,7 @@ def test_background_job_to_dataset_and_export(live_server, red_image):
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
-    with httpx.Client(base_url=live_server + "/api/v1/") as api, sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with httpx.Client(base_url=live_server + "/api/v1/") as api, sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         project = api.post("projects", json={"name": "Colours"}).json()["id"]
         dataset = api.post(f"projects/{project}/datasets", json={"name": "Selected"}).json()["id"]
         page = browser.new_page(locale="en")
@@ -438,7 +444,7 @@ def test_a_folder_run_writes_the_caption_beside_each_image(tmp_path, monkeypatch
     install_tagger("wd-vit-v3")
     from omokage.embed import OmokageServer
 
-    with OmokageServer(tmp_path / "state") as server, sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with OmokageServer(tmp_path / "state") as server, sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(server.url + "/#inspect")
         page.get_by_text("A folder on the server", exact=True).click()
@@ -467,7 +473,7 @@ def test_protected_mobile_settings_and_import(tmp_path, install_tagger):
     from omokage.embed import OmokageServer
 
     with OmokageServer(tmp_path / "state", prefix="tools/images", token="session-test") as server, sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="msedge")
+        browser = playwright.chromium.launch(channel=channel())
         page = browser.new_page(locale="en", viewport={"width": 390, "height": 844})
         page.goto(server.url + "/#settings")
         page.get_by_role("textbox", name="Access token").fill("session-test")
@@ -497,7 +503,7 @@ def test_review_candidates_and_refilter(live_server, red_image):
         dataset = api.post(f"projects/{project}/datasets", json={"name": "Images"}).json()["id"]
         api.post(f"datasets/{dataset}/samples", files={"image": ("red.png", red_image.read_bytes())}).raise_for_status()
         api.put("presets/review", json={"model": "wd-vit-v3", "device": "cpu", "raw": True}).raise_for_status()
-        browser = playwright.chromium.launch(channel="msedge")
+        browser = playwright.chromium.launch(channel=channel())
         page = browser.new_page(locale="en")
         page.goto(f"{live_server}/#train/datasets/{dataset}")
         sample = page.get_by_label("red.png").first
@@ -516,7 +522,7 @@ def test_the_task_panel_follows_a_run_to_its_end(live_server, red_image):
     """A run the panel saw start must not still read Running after its `run.finished`."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         choose(page, "Device", "cpu")
@@ -538,7 +544,7 @@ def test_a_run_keeps_its_images_and_clears_its_progress(live_server, red_image):
     """Submitting leaves the queue as it is; the footer shows the task while it runs, and is empty once it ends."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
         choose(page, "Device", "cpu")
@@ -563,7 +569,7 @@ def test_runtime_follows_a_cpu_run(live_server, red_image):
     """A CPU run's model is in the runtime sheet by the time it is opened, without a token or a reload."""
     from playwright.sync_api import expect, sync_playwright
 
-    with sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         sockets: list[str] = []
         page.on("websocket", lambda ws: sockets.append(ws.url))
@@ -592,7 +598,7 @@ def test_task_notice_opens_the_task(live_server, red_image):
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
-    with httpx.Client(base_url=live_server + "/api/v1/") as api, sync_playwright() as playwright, playwright.chromium.launch(channel="msedge") as browser:
+    with httpx.Client(base_url=live_server + "/api/v1/") as api, sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#models")
         expect(page.get_by_text("WD ViT v3").first).to_be_visible(timeout=15000)
