@@ -1892,7 +1892,10 @@ export interface components {
         };
         /** Body_upload_api_v1_datasets__dataset_id__samples_post */
         Body_upload_api_v1_datasets__dataset_id__samples_post: {
-            /** Image */
+            /**
+             * Image
+             * Format: binary
+             */
             image: string;
         };
         /** CandidateRequest */

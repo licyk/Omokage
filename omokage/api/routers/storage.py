@@ -29,10 +29,12 @@ def _windows_drives() -> list[str]:
     ``Path("A:\\\\").exists()`` waits on a drive that is not there; the bitmask comes back at once.
     """
     import ctypes
+    import sys
 
-    # `windll` exists only on Windows: the platform this module is type-checked on has no such attribute,
-    # and the call never runs there either.
-    mask = ctypes.windll.kernel32.GetLogicalDrives()  # ty: ignore[missing-attribute]
+    # `windll` exists on Windows only, so the platform check narrows it for the type checker as well.
+    if sys.platform != "win32":
+        return []
+    mask = ctypes.windll.kernel32.GetLogicalDrives()
     return [f"{letter}:\\" for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ") if mask & (1 << index)]
 
 
