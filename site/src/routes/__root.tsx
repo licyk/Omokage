@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 
+import favicon from "@/assets/favicon.svg?url&no-inline";
 import { SiteProvider } from "@/components/site-provider";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { messages } from "@/lib/messages";
@@ -18,7 +19,14 @@ export const Route = createRootRoute({
         content: messages[DEFAULT_LOCALE].homeDescription,
       },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        href: favicon,
+      },
+    ],
     scripts: [
       {
         src: "https://licyk-umami.netlify.app/script.js",
