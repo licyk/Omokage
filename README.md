@@ -1,92 +1,169 @@
+<div align="center">
+
 # Omokage
 
-Omokage generates image tags and captions locally. The CLI and Vue workbench use the same model catalog, inference service and result stream.
+<p align="center">
+  <a href="https://github.com/licyk/Omokage/stargazers">
+    <img src="https://img.shields.io/github/stars/licyk/Omokage?style=flat&logo=github&logoColor=silver&color=bluegreen&labelColor=grey" alt="Stars">
+  </a>
+  <a href="https://github.com/licyk/Omokage/issues">
+    <img src="https://img.shields.io/github/issues/licyk/Omokage?style=flat&logo=github&logoColor=silver&color=bluegreen&labelColor=grey" alt="Issues">
+  </a>
+  <a href="https://github.com/licyk/Omokage/commits/main">
+    <img src="https://flat.badgen.net/github/last-commit/licyk/Omokage/main?icon=github&color=green&label=last%20main%20commit" alt="Last main commit">
+  </a>
+  <a href="https://github.com/licyk/Omokage/actions/workflows/ci.yml">
+    <img src="https://github.com/licyk/Omokage/actions/workflows/ci.yml/badge.svg" alt="CI">
+  </a>
+  <a href="https://github.com/licyk/Omokage/actions/workflows/release.yml">
+    <img src="https://github.com/licyk/Omokage/actions/workflows/release.yml/badge.svg" alt="Release">
+  </a>
+  <a href="https://pypi.org/project/omokage/">
+    <img src="https://img.shields.io/pypi/v/omokage?style=flat&logo=pypi&logoColor=silver&color=bluegreen&labelColor=grey" alt="PyPI version">
+  </a>
+  <a href="https://pypi.org/project/omokage/">
+    <img src="https://img.shields.io/pypi/pyversions/omokage?style=flat&logo=python&logoColor=silver&color=bluegreen&labelColor=grey" alt="Python versions">
+  </a>
+  <a href="https://github.com/licyk/Omokage/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/licence-AGPL--3.0--only-bluegreen?style=flat&labelColor=grey" alt="Licence: AGPL-3.0-only">
+  </a>
+</p>
 
-```sh
-python scripts/dev.py web-install
-python scripts/dev.py web
-python -m pip install -e '.[tags,captions]'
-omokage models
-omokage inspect image.png --model wd-vit-v3
-omokage inspect image.png --model blip-large --prompt '' --params '{"numBeams":1}' --jsonl
-omokage webui
+**English** · [简体中文](https://github.com/licyk/Omokage/blob/main/README.zh-CN.md)
+
+</div>
+
+Tag and caption images on your own machine: WD taggers, BLIP, GIT, BLIP-2, visual chat models and the
+sd-scripts checkpoints, behind one web UI, one command line and one HTTP API. Interrogate one image or a
+whole folder, review what came back, write it beside the image as a caption file, and train a captioner on
+what you approved.
+
+Every model runs through the same catalog, inference service and result stream, so a request and its
+results look the same whichever engine answers them. Weights are downloaded on demand and kept in one
+library; GPU memory is managed for all of them together, and a model that does not fit loads in parts.
+
+- **Website:** <https://omokage.netlify.app>
+- **Documentation:** <https://omokage.netlify.app/docs/> (English and Chinese; its sources are in `site/`, and
+  `python scripts/dev.py site-dev` serves them locally)
+
+## Features
+
+- **Interrogate** with any installed model: tags with per-category thresholds, or a caption from a prompt.
+  One image, a selection, a pasted image or a folder on the server.
+- **Work through a folder**: depth first or its own images only, with the caption written beside each image —
+  overwritten, kept, filled where missing, or with the new tags before or after what is there.
+- **Follow a run as it happens**: progress and each result arrive while the model works, and several runs
+  queue behind one another. History keeps every run, its parameters and its outputs.
+- **Review before you train**: a dataset of samples with captions, reviewed one by one, with candidate
+  captions generated for the ones still unlabelled and adopted after a look.
+- **Train a captioner** on what you reviewed, with the same options the run uses, then register the result
+  as a model the workbench can use.
+- **Manage models and engines**: download, import from a folder of weights, verify, remove; choose the device,
+  dtype, attention and weight placement per engine.
+- **Store and serve**: runs, presets, datasets and models live in a persistent data folder, and the API and
+  the workbench can be exposed with a prefix, an access token and TLS.
+
+## Install
+
+You need Python 3.11 or newer. The workbench is served by the API, so one install is enough.
+
+**From PyPI:**
+
+```bash
+pip install omokage                 # the API, the CLI and the workbench
+pip install "omokage[tags]"         # plus ONNX Runtime, for the WD taggers
+pip install "omokage[captions]"     # plus torch, for BLIP, GIT, BLIP-2 and visual chat models
+omokage webui                       # http://127.0.0.1:7870
 ```
 
-Use `--debug` at any command level to write Omokage diagnostics to stderr. For example, `omokage models --debug --json` keeps stdout available for JSON. Pass `--data-dir PATH` at any level to override `OMOKAGE_DATA_DIR` for the invocation, including local management commands such as `omokage manage --local jobs list --data-dir ./dev-state`.
+**From a source checkout:**
 
-Use `--output-dir` to export dataset sidecars. Add `--review` to approve individual writes. The browser workbench can stream an inspection, queue a batch, review its images in a dataset and train a captioner from the reviewed annotations. The default bind address is local.
+```bash
+git clone https://github.com/licyk/Omokage.git && cd Omokage
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -e ".[tags,captions]"
+python scripts/dev.py web-install && python scripts/dev.py web   # build the UI once (needs bun)
+.venv/bin/omokage webui
+```
 
-Use `omokage inspect --plan --model wd-vit-v3` to preview execution, `omokage readiness wd-vit-v3` to check availability and `omokage verify wd-vit-v3` to verify the downloaded weights. The workbench can retain an uploaded image for another model, generate candidates for selected dataset images and adopt a candidate after review. [Workflow details and measurements](docs/18-image-workflows.md) · [Incremental review and training validation](docs/19-incremental-review.md)
+**With Docker** (models and data go to the `/data` volume):
 
-The workbench and documentation follow the primary system language reported by the browser. Chinese locales use Simplified Chinese, and other or unavailable locales use English. Each interface remembers a manual selection and can switch back to the system default. The CLI and developer commands follow the system locale. Set `OMOKAGE_LOCALE=zh-CN` or `OMOKAGE_LOCALE=en` to override it. API clients can select a response language with `Accept-Language`. The model's output language is controlled separately by `--language` or the workbench's output language setting.
+```bash
+docker build -t omokage .
+docker run -p 7870:7870 -v omokage-data:/data omokage
+```
 
-The catalog includes the 25 lora-scripts workbench checkpoints and 11 sd-scripts profiles covering WD ONNX, TensorFlow SavedModel, optimized CL, original BLIP weights and GIT TextCaps. Select extras according to the backend: `tags`, `onnx-blocks`, `native`, `captions`, `sd-tags` or `savedmodel`. Torch-based inference and GPU ONNX Runtime need builds compatible with the target device. Set `OMOKAGE_MODEL_DIR` to use an existing model library and `OMOKAGE_DATA_DIR` to select the directory for run history and prepared ONNX graphs.
+## Quick start
 
-For models from sd-webui-wd14-tagger, see the [model ID mapping and inference comparison](docs/17-webui-tagger-models.md).
+The workbench opens on **Interrogate**. A model downloads when it is first used, so the button turns into
+its download; Settings › Model chooses another. The same from the command line:
 
-The workbench model library supports downloads, memory unloading and removal of installed weights. See the [runtime and model management guide](docs/08-runtime-and-model-management.md) for device selection, attention settings, memory recovery and CLI commands.
+```bash
+omokage models                                                    # what the catalog holds, and what is installed
+omokage inspect image.png --model wd-vit-v3                       # tags
+omokage inspect image.png --model blip-large --prompt ''          # a caption
+omokage inspect photos/ --model wd-vit-v3 --save overwrite        # a folder, each caption beside its image
+omokage inspect image.png --model wd-vit-v3 --jsonl               # one JSON event per line, as it goes
+```
 
-Detached jobs, remote inference, dataset review, training and the management CLI are documented in the [backend implementation and verification guide](docs/09-backend-parity.md).
-Service hosting, remote agents, training experiments, memory policies and their verification are covered in the [backend completion guide](docs/10-backend-completion.md).
+`omokage inspect --plan --model wd-vit-v3` previews what would run; `omokage readiness wd-vit-v3` says
+whether the weights are there; `omokage verify wd-vit-v3` checks them against the catalog. `--debug` at any
+level writes diagnostics to stderr, and `--data-dir PATH` overrides the data folder for one invocation.
 
-The [frontend implementation and verification guide](docs/11-frontend-completion.md) records the workbench and documentation changes. Task guides cover [batch results](site/content/docs/jobs-history.en.mdx), [dataset review and training](site/content/docs/datasets-training.en.mdx) and [model and device management](site/content/docs/management.en.mdx).
-The [workbench completion plan and acceptance results](docs/12-workbench-parity.md) cover model readiness, editable history, live jobs, training controls and remote TLS.
+## Extras
 
-The [CPU and CUDA inference benchmarks](docs/07-inference-performance.md) cover cold and warm latency, time to first text, and output comparisons for all model profiles.
+Models arrive in several formats, and each needs its own optional dependency. Install the one your models
+use, or several:
 
-The [implementation plan](docs/implementation-plan.md) records the source revisions. The [parity report](docs/06-implementation-results.md) lists the tested checkpoints, hardware measurements and the original BLIP CPU sampling difference. The application shell, visual components and documentation site adapt Mizuoto (GPL-3.0-only). The workbench interrogation behavior derives from lora-scripts (AGPLv3), with additional profiles based on sd-scripts (Apache-2.0). Weights retain their respective licenses.
+| Extra | For |
+| --- | --- |
+| `tags` | ONNX taggers (WD ViT, SwinV2, ConvNeXt and MOAT) |
+| `onnx-blocks` | ONNX weights read and run in parts, for a GPU smaller than the model |
+| `captions` | torch models: BLIP, GIT, BLIP-2, SmolVLM2, Qwen-VL, LLaVA, JoyCaption |
+| `native` | the same torch models loaded through the native runtime |
+| `sd-tags` | the sd-scripts ONNX tagger profiles |
+| `savedmodel` | the sd-scripts TensorFlow SavedModel profiles |
+
+All of them are listed with their sizes in the workbench's model tab, and `omokage models --json` reports
+which are installed.
+
+## Configuration
+
+| Variable | What it sets |
+| --- | --- |
+| `OMOKAGE_DATA_DIR` | Runs, presets, datasets, model settings and trained models |
+| `OMOKAGE_MODEL_DIR` | An existing model library, instead of the one in the data folder |
+| `OMOKAGE_LOCALE` | The interface language: `zh-CN` or `en` |
+| `OMOKAGE_ACCESS_TOKEN` | A token every request must carry |
+| `OMOKAGE_BROWSE_ROOTS` | Where the server's folder browser starts |
+
+The interface follows the language the browser reports; Chinese locales get Simplified Chinese and the rest
+English, and a manual choice is remembered. API clients can ask for either with `Accept-Language`. The model's
+own output language is a model setting, chosen separately.
+
+## Documentation
+
+- [Install and interrogate your first image](https://omokage.netlify.app/docs/)
+- [CLI, workbench and dataset sidecars](https://omokage.netlify.app/docs/workbench)
+- [Jobs and history](https://omokage.netlify.app/docs/jobs-history)
+- [Reviewing images and training a captioner](https://omokage.netlify.app/docs/datasets-training)
+- [Models, backends and memory](https://omokage.netlify.app/docs/models)
+- [Engines](https://omokage.netlify.app/docs/engines)
+- [Deployment](https://omokage.netlify.app/docs/deployment)
 
 ## Development
 
-Use Python 3.11 or newer, uv, Bun and Node.js with npm. From an active virtual environment:
-
-```sh
-uv pip install -e . --group dev
-python scripts/dev.py web-install
-python scripts/dev.py site-install
-python scripts/dev.py dev
+```bash
+python scripts/dev.py dev          # the API and the workbench, reloading as they change
+python scripts/dev.py check        # lint, types, the Python and web suites, and the API types
+python scripts/dev.py test-e2e     # the built workbench in a real browser
 ```
 
-Open **http://127.0.0.1:5173** for the workbench. Vite proxies API requests to port **7870**. Both servers reload on source changes and stop together on Ctrl+C. To use separate run history and ports, run `python scripts/dev.py dev --data-dir ./dev-state --api-port 8780 --web-port 5174`. For CLI debugging, run `python scripts/dev.py debug inspect image.png --device cpu` and use the standard pdb commands.
+## Licence
 
-Run `python scripts/dev.py <task>`. Run it without arguments to list every task.
-
-| Task | Purpose |
-| --- | --- |
-| `dev`, `api-dev`, `web-dev` | Start the API and workbench together, or either one independently. For standalone Vite, set `OMOKAGE_BACKEND` to use a different API address. |
-| `site-dev` | Serve the bilingual documentation at http://127.0.0.1:3000. |
-| `check` | Run Ruff lint and formatting checks, ty, Python unit tests, workbench and site tests and TypeScript checks, and API type freshness. |
-| `lint`, `format`, `typecheck-py` | Inspect Python code or apply Ruff's safe fixes and formatting. |
-| `test-py`, `test-web`, `test-site` | Run one project's tests. Python accepts pytest arguments, e.g. `test-py -q tests/test_runtime.py`. |
-| `openapi`, `typegen`, `typegen-check` | Print the OpenAPI JSON, regenerate the workbench types, or compare them with the current API. |
-| `web`, `site` | Build the workbench into `omokage/webui/dist/` or the documentation into `site/.output/public/`. Set `VITE_BASE_PATH` for a site hosted under a prefix. |
-| `wheels`, `smoke` | `wheels` builds the workbench, packages its compiled assets in the sdist, then builds the wheel from that sdist. Use `wheels --skip-web` to reuse `omokage/webui/dist/`. `smoke` installs the wheel in a fresh environment and exercises the CLI, CPU inference, HTTP API and workbench. Both tasks default to `dist/`. Use `wheels --out DIR` and `smoke --dist DIR` for another directory. |
-| `model-manifests` | Export file sizes and SHA-256 at the catalogue's pinned revisions to `dist/model-manifests/`. For offline hashing of installed files use `model-manifests wd-vit-v3 --local --out DIR`. |
-
-### Browser and engine tests
-
-The browser suite runs a CPU ONNX tagger, restores a foreground result after reload, and follows a background result through favourites, dataset review and ZIP export. It also opens a token-protected deployment under a URL prefix at mobile width. Install its dependencies and build the workbench first:
-
-```sh
-uv pip install -e '.[onnx-blocks]' playwright
-python -m playwright install chromium
-python scripts/dev.py web
-python scripts/dev.py test-e2e
-```
-
-Run `python scripts/dev.py test-py -q tests/tiny` for offline CPU inference tests. Pytest builds miniature checkpoints in its temporary directory for all eight built-in engine IDs. Taggers classify solid-color images, native WD ViT scores are compared with ONNX Runtime, and streamed captions are compared token by token with recorded reference output. The caption tests use the same native PyTorch runtime as the CLI and workbench. The native ViT test also runs under a 1 MiB weight budget. Optional runtime dependencies determine which cases run: use `-rs` to list skips. TensorFlow SavedModel cases can run separately with `-k savedmodel` in an environment with the SavedModel extra. These tests are included in the default Python suite.
-
-Install `omokage[captions]` for BLIP, GIT, BLIP-2 and visual chat models. Omokage reads published weights and tokenizer files directly, runs the vision encoder in PyTorch, and streams tokens using a request-local KV cache. The [native caption migration report](docs/16-native-captions.md) lists the checkpoints and verification settings.
-
-Use `test-engines` for real model weights. By default it runs all installed models with available dependencies. Pass model IDs or a family to select specific models. Set `OMOKAGE_MODEL_DIR` to reuse a model library. The suite runs an image through the streaming service, verifies the saved result and checks that caption deltas reconstruct the model text. Select a test image, device, backend or GPU weight budget with `OMOKAGE_TEST_IMAGE`, `OMOKAGE_TEST_DEVICE`, `OMOKAGE_TEST_BACKEND` and `OMOKAGE_TEST_WEIGHT_BUDGET_MB`.
-
-```sh
-OMOKAGE_TEST_DEVICE=cpu python scripts/dev.py test-engines wd-vit-v3 blip-large -- -q
-OMOKAGE_TEST_IMAGE=photo.png OMOKAGE_TEST_DEVICE=cuda:0 python scripts/dev.py test-engines blip-large
-```
-
-For remote model residency, supervised training stages, measured GPU memory profiles, WebSocket clients and container deployment, see the [backend lifecycle guide](docs/13-backend-lifecycle.md).
-
-For device budgets, reproducible training, dataset preparation, storage repair, TOML deployment settings and the local or remote management CLI, see the [backend operations guide](docs/14-backend-operations.md).
-
-The [backend directory guide](docs/15-backend-layout.md) maps inference services, engine implementations, runtime policies, HTTP routes and CLI commands to their Python packages.
+Omokage is licensed under the GNU Affero General Public License v3.0 only
+([LICENSE](https://github.com/licyk/Omokage/blob/main/LICENSE)). The
+interrogation behaviour derives from lora-scripts (AGPLv3), with additional profiles based on sd-scripts
+(Apache-2.0); the application shell, its components and the documentation site adapt Mizuoto (GPL-3.0-only).
+Model weights keep their own licences, listed in the workbench and in
+[licenses/](https://github.com/licyk/Omokage/tree/main/licenses).
