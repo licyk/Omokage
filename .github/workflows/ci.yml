@@ -49,7 +49,8 @@ jobs:
           enable-cache: false
       - name: Environment
         id: environment
-        # The suite builds tiny ONNX models for the tagger engines, so the extras they need are installed.
+        # The suite builds tiny ONNX models for the tagger engines, so the extra that provides onnx is
+        # installed. torch stays out on purpose: it is an optional extra, and the tests that need it say so.
         run: uv pip install -e ".[onnx-blocks]" pytest pytest-cov ruff ty httpx tomli-w Pillow numpy
       # Lint, types and tests each run once the environment is there, so one failing does not hide the others.
       - name: Lint
@@ -102,7 +103,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Environment
         run: |
-          uv pip install -e ".[onnx-blocks]" pytest playwright Pillow numpy
+          # python-socketio[client] is what the suite's socket clients need (it brings aiohttp). torch is
+          # not installed: it is an optional extra, and the training tests skip without it.
+          uv pip install -e ".[onnx-blocks]" "python-socketio[client]>=5.11,<6" pytest playwright Pillow numpy
           python -m playwright install --with-deps chromium
       - name: Build the web UI
         run: |

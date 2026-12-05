@@ -159,6 +159,8 @@ def test_archive_registration_dataset_and_execution_timeout(tmp_path, install_ta
         assert rows["total"] == 1 and rows["rows"][0]["caption"] == "red sample"
         sample = rows["rows"][0]["id"]
         client.put("samples/" + sample, json={"caption": "reviewed caption"}).raise_for_status()
+        # A training plan reads the device its model runs on, which needs the extra that provides torch.
+        pytest.importorskip("torch", reason="training needs the captions extra")
         experiment = client.post("experiments", json={"name": "prepare", "options": {"dataset": dataset}}).json()["id"]
         api = "experiments/" + experiment
         client.post(api + "/run?through=prepare").raise_for_status()
