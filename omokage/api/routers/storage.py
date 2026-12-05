@@ -30,7 +30,9 @@ def _windows_drives() -> list[str]:
     """
     import ctypes
 
-    mask = ctypes.windll.kernel32.GetLogicalDrives()
+    # `windll` exists only on Windows: the platform this module is type-checked on has no such attribute,
+    # and the call never runs there either.
+    mask = ctypes.windll.kernel32.GetLogicalDrives()  # ty: ignore[missing-attribute]
     return [f"{letter}:\\" for index, letter in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ") if mask & (1 << index)]
 
 

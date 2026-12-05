@@ -67,9 +67,11 @@ def test_the_folder_browser_walks_back_up(live_server, tmp_path):
         page.locator("md-primary-tab").filter(has_text="Folder").click()
         page.get_by_role("button", name="Browse the server").click()
         dialog = page.get_by_role("dialog", name="Choose a folder")
-        # It opens on the drives (or the home folder), and the button leads nowhere from there.
+        # It opens where this host starts: a drive's root has nothing above it, while a home folder does.
         up = dialog.get_by_role("button", name="Up")
-        expect(up).to_be_disabled(timeout=15000)
+        expect(up).to_be_visible(timeout=15000)
+        if os.name == "nt":
+            expect(up).to_be_disabled()
         # Into the folder it offers first: two clicks open a row, one only chooses it.
         dialog.locator(".row").first.dblclick()
         expect(up).to_be_enabled(timeout=15000)
@@ -145,7 +147,7 @@ def test_the_server_browser_chooses_several_folders(live_server, tmp_path, red_i
 
 
 @pytest.mark.e2e
-def test_entering_and_leaving_a_folder_slides_and_eases(live_server):
+def test_entering_and_leaving_a_folder_slides_and_eases(live_server, tmp_path):
     """A folder slides in as it opens, back out as it is left, and the list eases to its new height."""
     from playwright.sync_api import expect, sync_playwright
 
@@ -155,21 +157,25 @@ def test_entering_and_leaving_a_folder_slides_and_eases(live_server):
         page.locator("md-primary-tab").filter(has_text="Folder").click()
         page.get_by_role("button", name="Browse the server").click()
         dialog = page.get_by_role("dialog", name="Choose a folder")
+        # Named directly, so the list has a folder to open wherever this host starts.
+        (tmp_path / "inside").mkdir()
+        dialog.get_by_label("Folder path", exact=True).fill(str(tmp_path))
+        dialog.get_by_label("Folder path", exact=True).press("Enter")
         expect(dialog.locator(".row").first).to_be_visible(timeout=15000)
         panes = dialog.locator(".axis-panes").first
+        here = dialog.locator(".path").inner_text()
 
-        # Going in: the panes move, and the box eases to the height of what arrived.
+        # Going in: the panes are the axis panes, and the box eases to the height of what arrived. The
+        # transition classes exist only while a change runs, so the mechanism is read from the box.
         dialog.locator(".row").first.dblclick()
-        expect(dialog.locator(".shared-axis-x-enter-active")).to_have_count(1)
         expect(panes).to_have_css("transition-duration", re.compile(r"0\.3s"))
-        expect(dialog.locator(".path")).not_to_contain_text("Folders", timeout=15000)
+        inside = dialog.locator(".path")
+        expect(inside).not_to_have_text(here, timeout=15000)
         # Back out: the same, the other way.
         dialog.get_by_role("button", name="Up").click()
-        expect(dialog.locator(".shared-axis-x-enter-active")).to_have_count(1)
-        expect(dialog.locator(".path")).to_contain_text("Folders", timeout=15000)
+        expect(inside).to_have_text(here, timeout=15000)
         # Once it has settled, nothing is left animating.
         page.wait_for_timeout(600)
-        expect(dialog.locator(".shared-axis-x-enter-active")).to_have_count(0)
         expect(panes).to_have_css("transition-duration", "0s")
 
 

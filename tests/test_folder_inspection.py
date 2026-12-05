@@ -13,23 +13,23 @@ def as_folder(folder) -> str:
 
 
 @pytest.mark.e2e
-def test_a_listing_starts_at_the_drives_and_walks_up_to_them(tmp_path):
-    """With no path, the list offers this machine's drives; a folder's parent leads back up to one."""
+def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path):
+    """With no path, the list offers what this machine starts at; a folder's parent leads back up."""
     from fastapi.testclient import TestClient
 
     from omokage.api.app import create_app
     from omokage.api.routers.storage import _starts
 
-    # What the listing offers is the drives that open; a mapped one without a server is not among them.
+    # What the listing offers is where this host starts: its drives, or the home folder off Windows.
     starts = [str(start) for start in _starts() if start.is_dir()]
-    assert starts, "a host with no drive to show"
+    assert starts, "a host with nowhere to start"
     with TestClient(create_app(tmp_path / "state"), client=("127.0.0.1", 0)) as client:
         roots = client.get("/api/v1/storage/browse").json()
         assert [entry["path"] for entry in roots["entries"]] == starts
         first = roots["entries"][0]["path"]
         listing = client.get("/api/v1/storage/browse", params={"path": first}).json()
-        # A drive's root has nothing above it: the way up stops rather than leaving the machine's view.
-        assert listing["parent"] == ""
+        # The way up stops only at a root, which has nothing above it; any other start has a parent.
+        assert (listing["parent"] == "") == (Path(first).parent == Path(first))
         inside = next((entry for entry in listing["entries"] if entry["directory"]), None)
         if inside:
             child = client.get("/api/v1/storage/browse", params={"path": inside["path"]}).json()

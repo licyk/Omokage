@@ -70,18 +70,18 @@ def get_app() -> typer.Typer:
     return app
 
 
-def _tolerate_console_encoding() -> None:
-    """Let a message the console cannot encode print as it can, instead of ending the command.
+def _speak_utf8() -> None:
+    """Write UTF-8 whatever the console is set to, so a translated message always reaches the reader.
 
-    A Windows console is often cp1252 even when the interface is Chinese, so a translated help or an
-    error naming a file would stop the command with a UnicodeEncodeError rather than print.
+    A Windows console is often cp1252 even when the interface is Chinese: printing there would end the
+    command with a UnicodeEncodeError, and replacing the characters would print the wrong thing.
     """
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is not None:
-            reconfigure(errors="replace")
+            reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> None:
-    _tolerate_console_encoding()
+    _speak_utf8()
     get_app()()
