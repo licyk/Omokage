@@ -1,1 +1,23 @@
-{"pages":["index","workbench","jobs-history","datasets-training","models","management","streaming","engines","deployment","embedding","plugins","webui-development","comparisons"]}
+{
+  "title": "Omokage documentation",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "workbench",
+    "---Guides---",
+    "jobs-history",
+    "datasets-training",
+    "management",
+    "---Engines and models---",
+    "models",
+    "engines",
+    "---Advanced---",
+    "streaming",
+    "deployment",
+    "embedding",
+    "---Development---",
+    "webui-development",
+    "plugins",
+    "comparisons"
+  ]
+}

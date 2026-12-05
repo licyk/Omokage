@@ -162,13 +162,14 @@ def test_entering_and_leaving_a_folder_slides_and_eases(live_server, tmp_path):
         (tmp_path / "inside").mkdir()
         dialog.get_by_label("Folder path", exact=True).fill(str(tmp_path))
         dialog.get_by_label("Folder path", exact=True).press("Enter")
-        expect(dialog.locator(".row").first).to_be_visible(timeout=15000)
+        row = dialog.locator(".row").filter(has_text="inside")
+        expect(row).to_be_visible(timeout=15000)
         panes = dialog.locator(".axis-panes").first
         here = dialog.locator(".path").inner_text()
 
         # Going in: the panes are the axis panes, and the box eases to the height of what arrived. The
         # transition classes exist only while a change runs, so the mechanism is read from the box.
-        dialog.locator(".row").first.dblclick()
+        row.dblclick()
         expect(panes).to_have_css("transition-duration", re.compile(r"0\.3s"))
         inside = dialog.locator(".path")
         expect(inside).not_to_have_text(here, timeout=15000)
