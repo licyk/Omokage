@@ -41,14 +41,13 @@ def main():
         parser.error(tr("Missing workbench build. Run the wheels task without --skip-web."))
     with TemporaryDirectory() as tmp:
         tree = Path(tmp)
-        for name in ("pyproject.toml", "README.md", "LICENSE"):
+        for name in ("pyproject.toml", "README.md", "LICENSE", "NOTICE"):
             shutil.copy2(ROOT / name, tree / name)
-        for name in ("omokage", "licenses"):
-            shutil.copytree(
-                ROOT / name,
-                tree / name,
-                ignore=shutil.ignore_patterns("node_modules", "__pycache__", "*.pyc", "*.egg-info"),
-            )
+        shutil.copytree(
+            ROOT / "omokage",
+            tree / "omokage",
+            ignore=shutil.ignore_patterns("node_modules", "__pycache__", "*.pyc", "*.egg-info"),
+        )
         subprocess.run(["uv", "build", "--python", sys.executable, "--out-dir", str(args.out.resolve())], cwd=tree, check=True)
 
 

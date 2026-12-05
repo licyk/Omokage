@@ -167,5 +167,8 @@ Omokage is licensed under the GNU Affero General Public License v3.0 only
 ([LICENSE](https://github.com/licyk/Omokage/blob/main/LICENSE)). The
 interrogation behaviour derives from lora-scripts (AGPLv3), with additional profiles based on sd-scripts
 (Apache-2.0); the application shell, its components and the documentation site adapt Mizuoto (GPL-3.0-only).
+The third-party components and their terms are listed in
+[NOTICE](https://github.com/licyk/Omokage/blob/main/NOTICE).
 Model weights keep their own licences, listed in the workbench and in
-[licenses/](https://github.com/licyk/Omokage/tree/main/licenses).
+`omokage models --json`.
+[NOTICE](https://github.com/licyk/Omokage/blob/main/NOTICE).

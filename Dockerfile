@@ -9,8 +9,7 @@ RUN npm run build
 
 FROM python:3.11-slim AS build
 WORKDIR /src
-COPY pyproject.toml README.md LICENSE ./
-COPY licenses/ licenses/
+COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY omokage/ omokage/
 COPY --from=workbench /webui/dist/ omokage/webui/dist/
 RUN python -m pip wheel --no-deps --wheel-dir /wheels .

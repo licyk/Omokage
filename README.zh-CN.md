@@ -156,4 +156,6 @@ python scripts/dev.py test-e2e     # 在真实浏览器里跑构建好的工作�
 Omokage 采用 GNU Affero 通用公共许可证第 3 版（仅此版本，见
 [LICENSE](https://github.com/licyk/Omokage/blob/main/LICENSE)）。反推行为源自 lora-scripts
 （AGPLv3），另有基于 sd-scripts（Apache-2.0）的配置；应用外壳、组件与文档站改编自 Mizuoto（GPL-3.0-only）。
-模型权重各自保留其许可，详见工作台与 [licenses/](https://github.com/licyk/Omokage/tree/main/licenses)。
+第三方组件及其条款见
+[NOTICE](https://github.com/licyk/Omokage/blob/main/NOTICE)。
+模型权重各自保留其许可，详见工作台与 `omokage models --json`。

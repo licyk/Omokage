@@ -9,8 +9,20 @@ description = "Local image interrogation with tags and streaming captions"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "AGPL-3.0-only"
-license-files = ["LICENSE", "licenses/*.txt"]
+license-files = ["LICENSE", "NOTICE"]
 dependencies = ["tomli-w", "fastapi", "uvicorn", "typer>=0.19", "pydantic>=2", "python-multipart", "Pillow", "huggingface-hub>=1.0", "filelock", "numpy", "packaging", "httpx", "python-socketio>=5.11,<6", "websockets>=12"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
 [project.optional-dependencies]
 tags = ["onnxruntime"]

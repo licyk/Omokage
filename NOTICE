@@ -1,0 +1,42 @@
+Omokage
+Copyright (C) 2026 licyk
+
+This product is licensed under the GNU Affero General Public License v3.0 only;
+see LICENSE for the full text.
+
+--------------------------------------------------------------------------------
+Third-party components
+--------------------------------------------------------------------------------
+
+This product includes code derived from the following projects. Their terms
+apply to that code; the full texts are published at the URLs below.
+
+1. Mizuoto — GNU General Public License v3.0 only
+   https://github.com/licyk/Mizuoto
+   https://www.gnu.org/licenses/gpl-3.0.txt
+
+   The application shell, its components, the runtime's memory placement and
+   the documentation site are adapted from Mizuoto.
+
+2. sd-scripts — Apache License 2.0
+   https://github.com/kohya-ss/sd-scripts
+   https://www.apache.org/licenses/LICENSE-2.0
+
+   The tagging semantics of the sd-scripts WD14 and optimized CL commands are
+   reproduced in omokage/engines/taggers/sd.py.
+
+3. lora-scripts — GNU Affero General Public License v3.0 only
+   https://github.com/Akegarasu/lora-scripts
+   https://www.gnu.org/licenses/agpl-3.0.txt
+
+   The interrogation behaviour and the model catalogue derive from
+   lora-scripts.
+
+--------------------------------------------------------------------------------
+Model weights
+--------------------------------------------------------------------------------
+
+Model weights are not part of this product and keep their own licences. The
+licence of each model is listed in the workbench's model page and in the model
+catalogue (omokage models --json); read a model's card before using its
+weights.

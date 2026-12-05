@@ -2,8 +2,7 @@
 !pyproject.toml
 !README.md
 !LICENSE
-!licenses/
-!licenses/**
+!NOTICE
 !omokage/
 !omokage/**
 **/__pycache__
