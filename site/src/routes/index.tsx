@@ -1,101 +1,60 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Images, Layers, SlidersHorizontal } from "lucide-react";
+import { useRef } from "react";
 
+import FeaturesSection from "@/components/home/features-section";
+import HeroSection from "@/components/home/hero-section";
+import HighlightsSection from "@/components/home/highlights-section";
+import InstallSection from "@/components/home/install-section";
+import WorkflowSection from "@/components/home/workflow-section";
+import SectionRail from "@/components/page/section-rail";
 import { useDocumentMetadata } from "@/lib/document-metadata";
+import { HOME_SECTION_IDS, homeSections } from "@/lib/home-sections";
+import type { Locale } from "@/lib/i18n";
 import { baseOptions } from "@/lib/layout.shared";
-import { messages } from "@/lib/messages";
+import { useActiveSection, useScrollReveal } from "@/lib/page-motion";
 import { useSiteLocale } from "@/lib/site-copy";
 
-export const Route = createFileRoute("/")({ component: Home });
+const METADATA: Record<Locale, { description: string; title: string }> = {
+  "zh-CN": {
+    title: "Omokage — 本地图片反推的统一平台",
+    description:
+      "WD 与 CL 分类器、BLIP / BLIP-2 / GIT 描述模型，以及 Qwen-VL、LLaVA、JoyCaption 等对话式视觉模型，由同一个网页工作台、命令行和 HTTP API 驱动：给图片生成标签与描述，写成训练数据集，并微调描述模型。",
+  },
+  en: {
+    title: "Omokage — one platform for local image interrogation",
+    description:
+      "The WD and CL taggers, the BLIP / BLIP-2 / GIT captioners and conversational vision models such as Qwen-VL, LLaVA and JoyCaption behind one web workbench, one command line and one HTTP API: tag and caption images, write them into a training dataset and fine-tune a captioner.",
+  },
+};
 
-const guides = [
-  { slug: "jobs-history", icon: Images },
-  { slug: "datasets-training", icon: Layers },
-  { slug: "management", icon: SlidersHorizontal },
-];
-
-const sections = ["overview","install","workflow"] as const;
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: METADATA["zh-CN"].title },
+      { name: "description", content: METADATA["zh-CN"].description },
+    ],
+  }),
+  component: Home,
+});
 
 function Home() {
-  const [active,setActive] = useState("overview");
-  useEffect(() => {
-    const elements = sections.map(id => document.getElementById(id)!);
-    const observer = new IntersectionObserver(() => {
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-        setActive("workflow");
-        return;
-      }
-      const visible = elements.filter(el => el.getBoundingClientRect().top <= window.innerHeight * 0.45);
-      setActive(visible.at(-1)?.id || "overview");
-    }, { rootMargin: "-44% 0px -54% 0px" });
-    elements.forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
   const locale = useSiteLocale();
-  const copy = messages[locale];
-  useDocumentMetadata({ description: copy.homeDescription, title: "Omokage" });
+  const homeRef = useRef<HTMLElement>(null);
+  const sections = homeSections(locale);
+  const activeSectionId = useActiveSection(HOME_SECTION_IDS);
+
+  useDocumentMetadata(METADATA[locale]);
+  useScrollReveal(homeRef);
 
   return (
-    <HomeLayout {...baseOptions(locale)}>
-      <main className="product-home">
-        <nav className="home-sections" aria-label={copy.sectionNav}>
-          {sections.map((id,i) => <a key={id} href={"#"+id} aria-current={active===id?"location":undefined} onClick={()=>setActive(id)}>{copy.sections[i]}</a>)}
-        </nav>
-        <section id="overview" className="home-intro">
-          <div>
-            <h1>Omokage</h1>
-            <p>{copy.homeDescription}</p>
-            <Link className="home-link" to="/docs/$" params={{ _splat: "" }}>
-              {copy.openDocs} <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          <figure>
-            <Link to="/docs/$" params={{ _splat: "workbench" }}>
-              <img
-                src={import.meta.env.BASE_URL + "workbench-" + locale + ".jpg"}
-                alt={copy.preview}
-                width="1380"
-                height="920"
-              />
-            </Link>
-            <figcaption>
-              {copy.preview} · {copy.photo}{" "}
-              <a href="https://www.flickr.com/photos/danielbuechele/6061409035/">
-                Daniel Büchele
-              </a>{" "}
-              (
-              <a href="https://creativecommons.org/licenses/by/2.0/">
-                CC BY 2.0
-              </a>
-              )
-            </figcaption>
-          </figure>
-        </section>
-        <section id="install" className="home-install">
-          <div>
-            <h2>{copy.quickStart}</h2>
-            <p>{copy.fromCheckout}</p>
-          </div>
-          <pre>
-            <code>
-              {
-                "(cd omokage/webui && bun install --frozen-lockfile && bun run build)\npython -m pip install -e '.[tags]'\nomokage webui"
-              }
-            </code>
-          </pre>
-        </section>
-        <section id="workflow" className="guide-links">
-          {guides.map(({ slug, icon: Icon }, index) => (
-            <Link key={slug} to="/docs/$" params={{ _splat: slug }}>
-              <Icon size={23} aria-hidden />
-              <h2>{copy.guides[index][0]}</h2>
-              <p>{copy.guides[index][1]}</p>
-            </Link>
-          ))}
-        </section>
-      </main>
+    <HomeLayout {...baseOptions(locale)} className="home-page paged" ref={homeRef}>
+      <SectionRail activeId={activeSectionId} sections={sections} />
+      <HeroSection />
+      <FeaturesSection />
+      <WorkflowSection />
+      <HighlightsSection />
+      <InstallSection />
     </HomeLayout>
   );
 }

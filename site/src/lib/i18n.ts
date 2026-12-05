@@ -3,12 +3,13 @@ import { defineI18n } from "fumadocs-core/i18n";
 export const LOCALES = ["zh-CN", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_LOCALE: Locale = "zh-CN";
 export const LOCALE_STORAGE_KEY = "omokage.site.locale";
 
 export const i18n = defineI18n({
-  // Unsuffixed MDX files are the Chinese source documents.
-  defaultLanguage: "zh-CN",
+  // Unsuffixed MDX files are the Chinese source documents, and the server
+  // renders in this language, so a Chinese reader sees no switch on load.
+  defaultLanguage: DEFAULT_LOCALE,
   fallbackLanguage: null,
   hideLocale: "default-locale",
   languages: [...LOCALES],
@@ -24,7 +25,7 @@ export function isLocale(value: unknown): value is Locale {
 
 export function localeFromLanguages(languages: readonly string[]): Locale {
   const primaryLanguage = languages[0]?.toLowerCase();
-  return /^zh(?:-|$)/.test(primaryLanguage ?? "") ? "zh-CN" : "en";
+  return primaryLanguage?.startsWith("zh") ? "zh-CN" : "en";
 }
 
 export function preferredLocale(

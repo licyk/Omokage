@@ -1,0 +1,13 @@
+/*
+ * Shared full-page section primitives.
+ *
+ * The homepage is built from these: viewport-sized snap sections, the
+ * right-hand section rail, and the two motion channels. Page-specific styling
+ * lives in `../home`.
+ */
+
+@import "./tokens.css";
+@import "./section.css";
+@import "./motion.css";
+@import "./rail.css";
+@import "./glow.css";

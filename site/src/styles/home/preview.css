@@ -1,0 +1,28 @@
+/*
+ * The workbench screenshot in the hero.
+ *
+ * The frame carries the surface and the shadow; the image inside is cropped to
+ * the top so a tall screenshot does not stretch the hero column.
+ */
+
+.home-preview {
+  display: block;
+  min-width: 0;
+}
+
+.home-preview-frame {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--page-preview-border);
+  border-radius: 1.1rem;
+  background: var(--page-preview-surface);
+  box-shadow:
+    0 30px 80px color-mix(in srgb, var(--page-accent) 12%, transparent),
+    0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.home-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
