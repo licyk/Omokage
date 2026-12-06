@@ -140,6 +140,12 @@
 @keyframes vt-fade-in { from { opacity: 0; transform: scale(0.92); } }
 /* Reduced motion: a short crossfade without the scale, for the system setting and the in-app choice. */
 @keyframes vt-fade-in-flat { from { opacity: 0; } }
+/* The page the workbench is loaded on: a page load is not a navigation, so no view transition covers
+   it and Vue's own transition is not in this path. It fades in itself, with the same curve. */
+.first-paint { animation: 210ms var(--md-sys-motion-easing-emphasized-decelerate) 90ms both vt-fade-in; }
+/* Reduced motion keeps the short fade the destinations get, ahead of the rule that stops animations. */
+@media (prefers-reduced-motion: reduce) { .first-paint { animation: 100ms linear both vt-fade-in-flat !important; } }
+:root[data-motion='reduced'] .first-paint { animation: 100ms linear both vt-fade-in-flat !important; }
 /* The container transform (``morphStyle``): a card and the page it opens are one surface whose box
    moves between their rectangles, both ways, while its contents fade through, unscaled and pinned
    to the top left. In time with the page's fade through. Never under reduced motion (no pair). */

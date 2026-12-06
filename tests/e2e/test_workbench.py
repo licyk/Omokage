@@ -149,6 +149,35 @@ def test_the_server_browser_chooses_several_folders(live_server, tmp_path, red_i
 
 
 @pytest.mark.e2e
+def test_the_first_page_fades_in_on_a_load_but_not_again(live_server):
+    """Loading the workbench is not a navigation: the page it opens on fades in itself, once."""
+    from playwright.sync_api import sync_playwright
+
+    # Read the fade as it runs: the page names the animation it plays while it is on the element.
+    fade = """() => {
+      const page = document.querySelector('.content > *');
+      return page && page.matches('.first-paint')
+        ? page.getAnimations().map((a) => ({ name: a.animationName, delay: a.effect.getTiming().delay, duration: a.effect.getTiming().duration }))
+        : [];
+    }"""
+    with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
+        page = browser.new_page(locale="en")
+        page.goto(live_server + "/#inspect")
+        # The page animates from the moment it is on screen, then the class comes off.
+        page.wait_for_selector(".content > .first-paint", timeout=20000)
+        running = page.evaluate(fade)
+        assert running and running[0]["name"] in {"vt-fade-in", "vt-fade-in-flat"}
+        assert running[0]["delay"] in (90, 0)
+        page.wait_for_selector(".content > .first-paint", state="detached", timeout=5000)
+        # Leaving that page and coming back is a navigation: the browser's view transition covers it.
+        page.get_by_role("link", name="Models").first.click()
+        page.wait_for_timeout(400)
+        page.get_by_role("link", name="Inspect").first.click()
+        page.wait_for_timeout(300)
+        assert page.evaluate(fade) == []
+
+
+@pytest.mark.e2e
 def test_entering_and_leaving_a_folder_slides_and_eases(live_server, tmp_path):
     """A folder slides in as it opens, back out as it is left, and the list eases to its new height."""
     from playwright.sync_api import expect, sync_playwright

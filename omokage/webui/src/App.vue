@@ -44,6 +44,9 @@ const viewKey = (path: string, name: unknown) => (path.startsWith('/train/') ? p
 // shared, so each page's offset in it is kept here and put back before the page is seen again.
 const shell = ref<InstanceType<typeof AppShell> | null>(null);
 const offsets = new Map<string, number>();
+const firstPaint = ref(false);
+/** The fade in is done: the class comes off, so nothing plays it again. */
+const endFirstPaint = () => (firstPaint.value = false);
 router.beforeEach((to, from) => {
   if (from.name && viewKey(to.fullPath, to.name) !== viewKey(from.fullPath, from.name)) offsets.set(viewKey(from.fullPath, from.name), shell.value?.content?.scrollTop ?? 0);
   return true;
@@ -66,6 +69,10 @@ const LISTS: Record<string, string> = { dataset: 'train', experiment: 'train' };
 const viewTransitions = installViewTransitions(router, {
   morph: (to, from) => (LISTS[String(to.name)] === from.name ? morphKey(to) : LISTS[String(from.name)] === to.name ? morphKey(from) : null),
 });
+// A refresh is a page load, not a navigation, so no view transition covers it: the page it opens on
+// fades in itself instead (``.first-paint`` in motion.css). Without the API that page is entered
+// through Vue's own <Transition>, which plays the same fade.
+firstPaint.value = viewTransitions.value;
 
 const themeOptions = () => ({ mode: prefs.prefs.theme, sourceColor: prefs.prefs.sourceColor, contrast: prefs.prefs.contrast });
 watch(() => [prefs.prefs.theme, prefs.prefs.sourceColor, prefs.prefs.contrast], () => applyTheme(themeOptions()), { immediate: true });
@@ -144,7 +151,7 @@ const themeIcon = computed(() => ({ light: icons.Sun, dark: icons.Moon, system: 
     <RouterView v-slot="{ Component, route: r }">
       <!-- With view transitions the browser animates the change; the view must render at once. -->
       <KeepAlive v-if="viewTransitions" :max="12">
-        <component :is="Component" :key="viewKey(r.fullPath, r.name)" />
+        <component :is="Component" :key="viewKey(r.fullPath, r.name)" :class="{ 'first-paint': firstPaint }" @animationend="endFirstPaint" />
       </KeepAlive>
       <Transition v-else :name="TRANSITIONS.fadeThrough" mode="out-in" @enter="restoreOffset">
         <KeepAlive :max="12">

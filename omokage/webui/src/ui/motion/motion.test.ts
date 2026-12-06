@@ -124,4 +124,12 @@ describe('motion', () => {
     const css = readFileSync(join(SRC, 'ui/motion/motion.css'), 'utf8');
     expect(css).toContain(":root[data-motion='reduced']::view-transition-new(app-content)");
   });
+
+  it('fades in the page the workbench is loaded on, with the same curve as a destination', () => {
+    // A page load is not a navigation: no view transition covers it, so this page plays the fade itself.
+    const css = readFileSync(join(SRC, 'ui/motion/motion.css'), 'utf8');
+    expect(css).toMatch(/\.first-paint \{ animation: 210ms var\(--md-sys-motion-easing-emphasized-decelerate\) 90ms both vt-fade-in; \}/);
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) { .first-paint { animation: 100ms linear both vt-fade-in-flat !important; } }");
+    expect(css).toContain(":root[data-motion='reduced'] .first-paint { animation: 100ms linear both vt-fade-in-flat !important; }");
+  });
 });
