@@ -5,6 +5,8 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 from starlette.applications import Starlette
+from starlette.responses import PlainTextResponse
+from starlette.routing import Route
 
 from omokage import host as hosting
 from omokage.api.app import create_app, normalize_prefix
@@ -52,6 +54,24 @@ def test_a_host_mount_supplies_the_prefix_instead(tmp_path, install_tagger, red_
         # What matters here is that the run completed below the host's mount, with its image named.
         assert run["status"] == "completed" and run["items"][0]["type"] == "item.result", run
         assert run["items"][0]["name"] == "red.png", run
+
+
+def test_the_mount_frames_itself_without_touching_the_host(tmp_path):
+    """A host that is already serving has built its middleware; the mount must carry the CSP rule.
+
+    Forge Neo reaches ``on_app_started`` after the first request, and Starlette then refuses
+    ``add_middleware`` outright, so the rule that lets a tab embed Omokage travels with the mount.
+    """
+    inner = create_app(tmp_path / "state")
+    host = Starlette(routes=[Route("/", lambda request: PlainTextResponse("host"))])
+    with TestClient(host) as client:
+        assert client.get("/").text == "host"
+        with pytest.raises(RuntimeError):
+            host.add_middleware(lambda next_app: next_app)
+        hosting.mount(host.router, "/sd-tagger", inner, before=True)
+        assert client.get("/sd-tagger/api/v1/version").status_code == 200
+        assert client.get("/sd-tagger/api/v1/version").headers["content-security-policy"] == "frame-ancestors 'self'"
+        assert client.get("/").text == "host"
 
 
 def test_the_host_lifespan_is_omokages(tmp_path, install_tagger, red_image):

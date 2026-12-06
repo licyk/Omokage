@@ -20,7 +20,34 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from starlette.applications import Starlette
 from starlette.routing import Mount, Router
-from starlette.types import Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+
+class Framed:
+    """Let the host's page embed Omokage even when a reverse proxy forbids framing.
+
+    Browsers ignore ``X-Frame-Options`` when a response carries a CSP ``frame-ancestors`` directive,
+    and a separate CSP only adds restrictions, so any policy the proxy or Omokage sends still applies.
+    It wraps the mount rather than the host: by the time a plugin mounts, the host's own middleware
+    stack is built, and adding to it raises "Cannot add middleware after an application has started".
+    """
+
+    header = (b"content-security-policy", b"frame-ancestors 'self'")
+
+    def __init__(self, app: ASGIApp, *, embeddable: bool = True) -> None:
+        self.app, self.embeddable = app, embeddable
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or not self.embeddable:
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_header(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", []), self.header]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_header)
 
 
 class Hosted:
@@ -34,9 +61,13 @@ class Hosted:
         await self.app(scope, receive, send)
 
 
-def mount(router: Router, path: str, app: FastAPI, *, before: bool = False) -> Mount:
-    """Mount ``app`` at ``path``; ``before`` puts it ahead of the host's own routes."""
-    mounted = Mount(path.rstrip("/"), app=Hosted(app), name="omokage")
+def mount(router: Router, path: str, app: FastAPI, *, before: bool = False, embeddable: bool = True) -> Mount:
+    """Mount ``app`` at ``path``; ``before`` puts it ahead of the host's own routes.
+
+    ``embeddable`` adds the CSP rule that lets the host's page frame it, for a host that shows Omokage
+    in an iframe; a deployment reached at its own address leaves it off.
+    """
+    mounted = Mount(path.rstrip("/"), app=Framed(Hosted(app), embeddable=embeddable), name="omokage")
     if before:
         router.routes.insert(0, mounted)
     else:
