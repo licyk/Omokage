@@ -49,7 +49,15 @@ def test_a_rejected_value_is_a_validation_error():
 @pytest.mark.parametrize("arguments", [["--help"], ["inspect", "--help"], ["manage", "jobs", "--help"]])
 def test_the_command_line_answers_whoever_installs_it(arguments):
     """The entry point is what typer meets first: it must build on v1 and v2 alike."""
-    finished = subprocess.run([sys.executable, "-m", "omokage", *arguments], capture_output=True, text=True, timeout=120)
+    # The console script writes UTF-8 whatever the platform's default encoding is, as WebUI's console is.
+    finished = subprocess.run(
+        [sys.executable, "-m", "omokage", *arguments],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
     assert finished.returncode == 0, finished.stderr
     assert "omokage" in finished.stdout.lower()
 
