@@ -2,6 +2,10 @@
 
 import sys
 
+from omokage.cli import compat
+
+compat.install()
+
 import typer
 
 from omokage.cli.client import connection_options
