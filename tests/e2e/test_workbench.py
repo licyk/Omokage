@@ -3,6 +3,7 @@
 import os
 import re
 import time
+from threading import Thread
 
 import pytest
 
@@ -473,7 +474,7 @@ def test_a_folder_run_writes_the_caption_beside_each_image(tmp_path, monkeypatch
 
 
 @pytest.mark.e2e
-def test_protected_mobile_settings_and_import(tmp_path, install_tagger):
+def test_protected_mobile_settings_and_import(tmp_path, install_tagger, red_image):
     """A token-protected server on a phone: the dialog asks for the token, a setting is saved, a folder is browsed."""
     import httpx
     from playwright.sync_api import expect, sync_playwright
@@ -496,6 +497,12 @@ def test_protected_mobile_settings_and_import(tmp_path, install_tagger):
                     break
                 page.wait_for_timeout(100)
             assert client.get("settings").json()["inference_jobs"] == 3
+        # The socket is served at the prefix too: a job's events arrive without the page polling for them.
+        page.goto(server.url + "/#inspect")
+        choose(page, "Device", "cpu")
+        page.locator("input[type=file]").set_input_files(red_image)
+        page.get_by_role("button", name="Start interrogation").click()
+        expect(page.locator(".result").filter(has_text="red.png")).to_contain_text("red", timeout=60000)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()
 
@@ -618,3 +625,58 @@ def test_task_notice_opens_the_task(live_server, red_image):
         expect(sheet.get_by_text("Completed").first).to_be_visible(timeout=30000)
         sheet.get_by_role("button", name="Log").first.click()
         expect(sheet.get_by_text("run.finished")).to_be_visible(timeout=15000)
+
+
+@pytest.mark.e2e
+def test_the_workbench_runs_below_a_host_mount(tmp_path, install_tagger, red_image):
+    """Where a WebUI plugin serves it: a host's ``Mount``, no token in the page, a socket behind it."""
+    from contextlib import asynccontextmanager
+
+    import httpx
+    import uvicorn
+    from playwright.sync_api import expect, sync_playwright
+    from starlette.applications import Starlette
+    from starlette.routing import Mount
+
+    from omokage.api.app import create_app
+    from omokage.core.net.ports import bind_first_free_port
+
+    inner = create_app(tmp_path / "state")
+
+    @asynccontextmanager
+    async def join(_app):
+        # The application's own state reaches the host's, as a plugin's host shares it.
+        async with inner.router.lifespan_context(inner) as state:
+            # Omokage yields no state of its own: what it shares with its host is ``inner.state``.
+            host.state.__dict__.update(inner.state._state)
+            yield state
+
+    host = Starlette(routes=[Mount("/sd-tagger", app=inner)], lifespan=join)
+    socket = bind_first_free_port("127.0.0.1", 0)
+    server = uvicorn.Server(uvicorn.Config(host, log_level="warning"))
+    thread = Thread(target=server.run, kwargs={"sockets": [socket]}, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 20
+        while not server.started:
+            assert thread.is_alive() and time.monotonic() < deadline, "the host did not start"
+            time.sleep(0.05)
+        base = f"http://127.0.0.1:{socket.getsockname()[1]}"
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel=channel())
+            page = browser.new_page(locale="en")
+            page.goto(base + "/sd-tagger/#inspect")
+            choose(page, "Device", "cpu")
+            page.locator("input[type=file]").set_input_files(red_image)
+            expect(page.get_by_text("red.png").first).to_be_visible()
+            page.get_by_role("button", name="Start interrogation").click()
+            # The result arrives over the socket the workbench opened below the host's path.
+            expect(page.locator(".result").filter(has_text="red.png")).to_contain_text("red", timeout=60000)
+            browser.close()
+        with httpx.Client(base_url=base) as client:
+            assert client.get("/sd-tagger/api/v1/version").status_code == 200
+            assert client.get("/api/v1/version").status_code == 404
+    finally:
+        server.should_exit = True
+        thread.join(timeout=15)
+        socket.close()

@@ -28,11 +28,18 @@ from omokage.api.routers.system import router as system_router
 from omokage.api.routers.tasks import router as tasks_router
 from omokage.api.routers.training import router as training_router
 from omokage.api.sockets import Notifications
+from omokage.api.sockets_mount import SocketRouter
 from omokage.core.datasets.service import Datasets
 from omokage.core.jobs.service import Jobs
 from omokage.core.models.catalog import refresh_catalog
 from omokage.core.training.experiments import Experiments
 from omokage.core.training.service import Training
+
+
+def normalize_prefix(prefix: str | None) -> str:
+    """``/hub/`` and ``hub`` both become ``/hub``; nothing becomes ``""``."""
+    cleaned = (prefix or "").strip().strip("/")
+    return f"/{cleaned}" if cleaned else ""
 
 
 def create_app(
@@ -45,6 +52,15 @@ def create_app(
     settings_path: Path | None = None,
     overrides: dict | None = None,
 ) -> FastAPI:
+    """Build the application.
+
+    ``prefix`` moves everything this package serves — the API, the socket and the workbench — under one
+    path, and every route, mount and middleware is built with it. A host that mounts the application
+    leaves it at its own root instead: the mount supplies the path, and the workbench derives its base
+    URL from the address its own script was loaded from.
+    """
+    prefix = normalize_prefix(prefix)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         manager = app.state.service.manager
@@ -92,7 +108,13 @@ def create_app(
             manager.unload()
             manager.downloads.pool.shutdown(wait=True)
 
-    app = FastAPI(title="Omokage", lifespan=lifespan)
+    app = FastAPI(
+        title="Omokage",
+        lifespan=lifespan,
+        docs_url=f"{prefix}/docs" if prefix else "/docs",
+        redoc_url=f"{prefix}/redoc" if prefix else "/redoc",
+        openapi_url=f"{prefix}/openapi.json" if prefix else "/openapi.json",
+    )
     from omokage.api.routers.models import router as models_router
     from omokage.api.routers.runs import router
     from omokage.api.schema import document
@@ -114,34 +136,31 @@ def create_app(
     app.state.training = Training(app.state.datasets, app.state.service.manager, app.state.jobs.events)
     app.state.experiments = Experiments(app.state.training)
     app.state.host_status = {}
-    app.include_router(agent_router)
-    app.include_router(ops_router)
+    app.include_router(agent_router, prefix=prefix)
+    app.include_router(ops_router, prefix=prefix)
     if not agent_only:
-        app.include_router(tasks_router)
-        app.include_router(experiments_router)
-        app.include_router(hosts_router)
-        app.include_router(datasets_router)
-        app.include_router(library_router)
-        app.include_router(jobs_router)
-        app.include_router(outputs_router)
-        app.include_router(presets_router)
-        app.include_router(queue_router)
-        app.include_router(training_router)
-        app.include_router(storage_router)
-    app.include_router(system_router)
-    app.include_router(router)
-    app.include_router(models_router)
-    app.get("/api/v1/models")(refresh_catalog)
-    app.mount("/socket.io", notifications.app, name="socket")
+        app.include_router(tasks_router, prefix=prefix)
+        app.include_router(experiments_router, prefix=prefix)
+        app.include_router(hosts_router, prefix=prefix)
+        app.include_router(datasets_router, prefix=prefix)
+        app.include_router(library_router, prefix=prefix)
+        app.include_router(jobs_router, prefix=prefix)
+        app.include_router(outputs_router, prefix=prefix)
+        app.include_router(presets_router, prefix=prefix)
+        app.include_router(queue_router, prefix=prefix)
+        app.include_router(training_router, prefix=prefix)
+        app.include_router(storage_router, prefix=prefix)
+    app.include_router(system_router, prefix=prefix)
+    app.include_router(router, prefix=prefix)
+    app.include_router(models_router, prefix=prefix)
+    app.add_api_route(f"{prefix}/api/v1/models", refresh_catalog)
     dist = Path(__file__).resolve().parents[1] / "webui" / "dist"
+    # FastAPI reads its routes back through its included routers, so the socket route joins them there,
+    # ahead of the workbench's catch-all mount below: the same realm a standalone server answers.
+    app.router.routes = [*app.router.routes, SocketRouter(notifications.app, f"{prefix}/socket.io")]
     if dist.is_dir() and not agent_only:
-        app.mount("/", SPAStaticFiles(directory=dist, html=True), name="workbench")
-    document(app)
-    if prefix.strip("/"):
-        outer = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-        outer.state = app.state
-        outer.mount("/" + prefix.strip("/"), app)
-        return outer
+        app.mount(f"{prefix}/" if prefix else "/", SPAStaticFiles(directory=dist, html=True), name="workbench")
+    document(app, prefix)
     return app
 
 

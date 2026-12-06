@@ -33,12 +33,12 @@ def test_prefixed_streams_share_events(tmp_path, install_tagger, red_image):
             if data["type"] == "run.finished":
                 finished.set()
 
-        endpoint = base.partition("/tools/")[0]
+        # One application at one prefix: the socket is served there too, not at the server's root.
         with pytest.raises(SocketConnectionError):
-            client.connect(endpoint, socketio_path="tools/images/socket.io", auth={"token": "bad"}, transports=["websocket"])
+            client.connect(base, socketio_path="tools/images/socket.io", auth={"token": "bad"}, transports=["websocket"])
         client = socketio.Client()
         client.on("event", event)
-        client.connect(endpoint, socketio_path="tools/images/socket.io", auth={"token": "secret"}, transports=["websocket"])
+        client.connect(base, socketio_path="tools/images/socket.io", auth={"token": "secret"}, transports=["websocket"])
         try:
             with connect(url) as ws:
                 ws.send(json.dumps(body | {"token": "secret"}))

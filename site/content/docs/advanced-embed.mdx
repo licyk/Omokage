@@ -55,3 +55,29 @@ server.stop()
 ## 在 WebView 中使用
 
 在 WebView 里加载界面时，安装含前端资源的 wheel，并在用户操作期间保持上下文打开。嵌入式客户端可以像 CLI 一样发送 multipart 请求，再通过 NDJSON 读取增量事件，见 [HTTP 接口](/docs/advanced-api)。
+
+## 挂在其他 Web 应用里
+
+已经在提供 HTTP 的宿主——比如 WebUI、ComfyUI，或它自己的 FastAPI——可以让 Omokage 挂在一个路径下，
+而不必再占用端口。`omokage.host` 就是为此写的：不带 `prefix` 的 `create_app()`、把它的 `Mount`
+加到宿主的路由上，并让 Omokage 的生命周期与宿主的合并。接口、socket 和工作台都在这个挂载点之下
+应答，工作台则根据自己脚本的加载地址推导基础 URL。
+
+```python
+import functools
+from pathlib import Path
+
+from starlette.applications import Starlette
+
+from omokage import host as omokage
+from omokage.api.app import create_app
+
+inner = create_app(Path("state"))
+app = Starlette(lifespan=functools.partial(omokage.lifespan, app=inner))
+omokage.mount(app.router, "/tagger", inner, before=True)
+```
+
+`before=True` 把挂载点放在宿主自己的路由之前，宿主自带兜底路由时这一点很重要。生命周期负责启停
+Omokage 的配置监视、socket 桥接和调度器；跳过它只会提供接口，事件永远不会到达。
+
+另一种方式是 `prefix`：它把每条路由、socket 和工作台的挂载都建在该前缀下，适合自占端口、自占根路径的服务器。

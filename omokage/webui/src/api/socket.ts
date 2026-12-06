@@ -90,6 +90,8 @@ export function connectSocket(qc: QueryClient): Socket<Listeners> {
   const invalidate = createInvalidator(qc);
   // A download's bytes move several times a second; its model row needs one refresh, not one per chunk.
   const invalidateSlowly = createInvalidator(qc, 1000);
+  // socket.io's own path, below where the page is served: the server answers the realm it was
+  // mounted at, whether that is a host's mount or the server's own root.
   socket = io(new URL(BASE_URL).origin, {
     path: `${BASE_PATH}/socket.io`,
     auth: (cb) => cb({ token: useAuthStore().token }),

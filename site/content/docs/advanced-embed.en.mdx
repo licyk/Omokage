@@ -55,3 +55,32 @@ When listening on a loopback address, the service allows `127.0.0.1`, `localhost
 ## In a WebView
 
 To load the interface in a WebView, install the wheel that carries the frontend assets, and keep the context open while the user works. An embedded client sends multipart requests as the CLI does and reads incremental events over NDJSON; see the [HTTP API](/docs/advanced-api).
+
+## Inside another web application
+
+A host that already serves HTTP — a WebUI, a ComfyUI, a FastAPI of its own — mounts Omokage at a
+path instead of giving it a port. `omokage.host` writes that: `create_app()` with no `prefix`, its
+`Mount` put on the host's router, and Omokage's lifespan joined to the host's. The API, the socket
+and the workbench all answer below the mount, and the workbench derives its own base URL from the
+address its script was loaded from.
+
+```python
+import functools
+from pathlib import Path
+
+from starlette.applications import Starlette
+
+from omokage import host as omokage
+from omokage.api.app import create_app
+
+inner = create_app(Path("state"))
+app = Starlette(lifespan=functools.partial(omokage.lifespan, app=inner))
+omokage.mount(app.router, "/tagger", inner, before=True)
+```
+
+`before=True` puts the mount ahead of the host's own routes, which matters when the host has a
+catch-all of its own. The lifespan is what starts and stops Omokage's configuration watcher, its
+socket bridge and its scheduler; a host that skips it serves the API but never the events.
+
+`prefix` is the other way to serve below a path: it builds every route, the socket and the
+workbench's mount with that prefix, for a server that owns its port and its root.

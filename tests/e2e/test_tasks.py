@@ -74,7 +74,6 @@ def test_socket_named_channels_and_cookie_token(tmp_path, install_tagger, red_im
     install_tagger("wd-vit-v3")
     with OmokageServer(tmp_path / "state", prefix="tools/images", token="secret") as server:
         base = server.url
-        endpoint = base.partition("/tools/")[0]
         client = socketio.Client()
         ran = Event()
         removed = Event()
@@ -92,7 +91,7 @@ def test_socket_named_channels_and_cookie_token(tmp_path, install_tagger, red_im
 
         for name in seen:
             client.on(name, record(name))
-        client.connect(endpoint, socketio_path="tools/images/socket.io", auth={"token": "secret"}, transports=["websocket"])
+        client.connect(base, socketio_path="tools/images/socket.io", auth={"token": "secret"}, transports=["websocket"])
         try:
             # The page's cookie and the query parameter carry the token too, as Mizuoto's do.
             page = httpx.Client(base_url=base + "/api/v1/", cookies={"omokage_token": "secret"})

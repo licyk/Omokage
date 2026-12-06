@@ -193,8 +193,10 @@ class JobLogEvent(TypedDict, total=False):
     counts: dict[str, int]
 
 
-def document(app: FastAPI) -> None:
+def document(app: FastAPI, prefix: str = "") -> None:
+    """Describe the routes that move between builds: the catalog, a run's stream, and their events."""
     original = app.openapi
+    api = f"{prefix}/api/v1"
 
     def generate() -> dict[str, Any]:
         if app.openapi_schema:
@@ -223,17 +225,17 @@ def document(app: FastAPI) -> None:
             "additionalProperties": True,
         }
         catalog, event, snapshot = generated["prefixItems"]
-        if "/api/v1/events" in schema["paths"]:
-            schema["paths"]["/api/v1/events"]["get"]["responses"]["200"]["content"] = {
+        if f"{api}/events" in schema["paths"]:
+            schema["paths"][f"{api}/events"]["get"]["responses"]["200"]["content"] = {
                 "text/event-stream": {"schema": {"type": "string", "x-item-schema": {"$ref": "#/components/schemas/ServiceEvent"}}}
             }
         for path, methods in schema["paths"].items():
-            if path != "/api/v1/models" and not path.startswith("/api/v1/runs"):
+            if path != f"{api}/models" and not path.startswith(f"{api}/runs"):
                 continue
             for operation in methods.values():
                 responses = operation["responses"]["200"]["content"]
                 responses["application/json"]["schema"] = catalog if path.endswith("/models") else snapshot
-                if path == "/api/v1/runs":
+                if path == f"{api}/runs":
                     responses["application/x-ndjson"] = {
                         "schema": {
                             "type": "string",
@@ -277,8 +279,8 @@ def document(app: FastAPI) -> None:
                             }
                         },
                     }
-        if "/api/v1/jobs" in schema["paths"]:
-            schema["paths"]["/api/v1/jobs"]["post"]["requestBody"] = schema["paths"]["/api/v1/runs"]["post"]["requestBody"]
+        if f"{api}/jobs" in schema["paths"]:
+            schema["paths"][f"{api}/jobs"]["post"]["requestBody"] = schema["paths"][f"{api}/runs"]["post"]["requestBody"]
         return schema
 
     app.openapi = generate

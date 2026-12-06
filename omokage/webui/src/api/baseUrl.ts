@@ -21,4 +21,5 @@ export function deriveBaseUrl(scriptUrl: string, pageOrigin: string): string {
 }
 
 export const BASE_URL = deriveBaseUrl(import.meta.url, typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
+/** The base URL's path, which is where the deployment is mounted; ``''`` at a server's root. */
 export const BASE_PATH = new URL(BASE_URL).pathname.replace(/\/$/, '');
