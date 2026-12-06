@@ -3,12 +3,12 @@
 from typing import Any, Literal, NotRequired, Required
 
 from fastapi import FastAPI
-from pydantic import TypeAdapter
 from typing_extensions import TypeAliasType, TypedDict
 
 from omokage.api.routers.runs import BlobRef
 from omokage.core.events import Event as ServiceEventBase
 from omokage.core.inference.request import Options
+from omokage.core.record import schema_of
 
 
 class Parameter(TypedDict):
@@ -202,7 +202,7 @@ def document(app: FastAPI, prefix: str = "") -> None:
         if app.openapi_schema:
             return app.openapi_schema
         schema = original()
-        generated = TypeAdapter(tuple[list[ModelInfo], RunEvent, Snapshot]).json_schema(ref_template="#/components/schemas/{model}")
+        generated = schema_of(tuple[list[ModelInfo], RunEvent, Snapshot])
         schemas = schema.setdefault("components", {}).setdefault("schemas", {})
         schemas.update(generated["$defs"])
         schemas["BlobRef"] = BlobRef.model_json_schema()

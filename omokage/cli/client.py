@@ -36,10 +36,11 @@ def connect(ctx: typer.Context) -> tuple[httpx.Client | TestClient, bool]:
         from filelock import FileLock
 
         from omokage.api.app import create_app
+        from omokage.api.hosting import CallerAddress
 
         root.mkdir(parents=True, exist_ok=True)
         ctx.with_resource(FileLock(root / ".manage.lock"))
-        client = ctx.with_resource(TestClient(create_app(root), client=("127.0.0.1", 0), base_url="http://localhost", headers=headers))
+        client = ctx.with_resource(TestClient(CallerAddress(create_app(root), ("127.0.0.1", 0)), base_url="http://localhost", headers=headers))
     else:
         client = ctx.with_resource(httpx.Client(base_url=(address or server_url()).rstrip("/") + "/", headers=headers, timeout=None))
     return client, wait or embedded

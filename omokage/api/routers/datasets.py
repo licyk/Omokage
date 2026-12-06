@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
 from starlette.background import BackgroundTask
 
 from omokage.api.access import local
@@ -12,15 +12,16 @@ from omokage.api.routers.queue import ManagementTask, manage
 from omokage.core.datasets.service import Datasets
 from omokage.core.i18n import tr
 from omokage.core.inference.request import Options
+from omokage.core.record import Record
 
 router = APIRouter(prefix="/api/v1")
 
 
-class Named(BaseModel):
+class Named(Record):
     name: str = Field(min_length=1)
 
 
-class Annotation(BaseModel):
+class Annotation(Record):
     caption: str
     reviewed: bool = True
 
@@ -284,7 +285,7 @@ def prepare_dataset(dataset_id: str, body: Options, request: Request) -> dict:
     return manage(ManagementTask(kind="dataset_prepare", dataset=dataset_id, options=body), request)
 
 
-class CandidateRequest(BaseModel):
+class CandidateRequest(Record):
     samples: list[str] = Field(min_length=1)
     options: Options
     incremental: bool = False

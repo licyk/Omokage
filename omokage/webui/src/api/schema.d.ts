@@ -2369,14 +2369,14 @@ export interface components {
         /** RemoteHost */
         RemoteHost: {
             /** Ca File */
-            ca_file?: string | null;
+            ca_file: string | null;
             /**
              * Url
              * Format: uri
              */
             url: string;
             /** Token Env */
-            token_env?: string | null;
+            token_env: string | null;
         };
         /** ResidentInfo */
         ResidentInfo: {
@@ -2435,13 +2435,13 @@ export interface components {
         /** Settings */
         Settings: {
             /** Ssl Certfile */
-            ssl_certfile?: string | null;
+            ssl_certfile: string | null;
             /** Ssl Keyfile */
-            ssl_keyfile?: string | null;
+            ssl_keyfile: string | null;
             /** Storage Roots */
-            storage_roots?: string[];
+            storage_roots: string[];
             /** Devices */
-            devices?: string[];
+            devices: string[];
             /**
              * Vram Limit Mb
              * @default 0
@@ -2453,16 +2453,16 @@ export interface components {
              */
             simulate_vram_mb: number;
             /** Fast */
-            fast?: ("tf32" | "fp16_accumulation" | "cudnn_benchmark" | "sdpa_reduced_precision")[];
-            training?: components["schemas"]["TrainingDefaults"];
+            fast: ("tf32" | "fp16_accumulation" | "cudnn_benchmark" | "sdpa_reduced_precision")[];
+            training: components["schemas"]["TrainingDefaults"];
             /** Allowed Origins */
-            allowed_origins?: string[];
+            allowed_origins: string[];
             /** Defaults */
-            defaults?: {
+            defaults: {
                 [key: string]: unknown;
             };
             /** Resource Limits */
-            resource_limits?: {
+            resource_limits: {
                 [key: string]: number;
             };
             /**
@@ -2540,7 +2540,7 @@ export interface components {
              */
             cpu_threads: "off" | "cores";
             /** Cuda Allocator */
-            cuda_allocator?: ("native" | "cudaMallocAsync") | null;
+            cuda_allocator: ("native" | "cudaMallocAsync") | null;
             /**
              * Reserve Mib
              * @default 0
@@ -2557,15 +2557,15 @@ export interface components {
              */
             prefetch: boolean;
             /** Download Sources */
-            download_sources?: string[];
+            download_sources: string[];
             /** Engines */
-            engines?: {
+            engines: {
                 [key: string]: {
                     [key: string]: unknown;
                 };
             };
             /** Hosts */
-            hosts?: {
+            hosts: {
                 [key: string]: components["schemas"]["RemoteHost"];
             };
         };

@@ -4,29 +4,29 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, BinaryIO, Literal
 
-from pydantic import BaseModel, Field, PrivateAttr, TypeAdapter
+from pydantic import Field, PrivateAttr
 
 from omokage.core.errors import DomainError
 from omokage.core.i18n import tr
 from omokage.core.models.catalog import Model, manifest
+from omokage.core.record import Record, limited, parse_value
 
 if TYPE_CHECKING:
     import torch
 
-Device = Annotated[str, Field(pattern=r"^(auto|cpu|mps|(?:cuda|xpu)(:[0-9]+)?)$")]
+Device = Annotated[str, limited(pattern=r"^(auto|cpu|mps|(?:cuda|xpu)(:[0-9]+)?)$")]
 Attention = Literal["auto", "eager", "sdpa", "flash_attention_2", "fast", "sageattention", "xformers"]
-_attention_adapter = TypeAdapter(Attention)
 Dtype = Literal["auto", "float32", "float16", "bfloat16"]
 Backend = Literal["auto", "onnx", "torch"]
 
 
-class AttentionSite(BaseModel):
+class AttentionSite(Record):
     backend: Literal["sdpa", "fast", "xformers", "sageattention"] = "sdpa"
     approximate: bool = False
     backward: bool = False
 
 
-class Postprocess(BaseModel):
+class Postprocess(Record):
     additionalTags: list[str] = Field(default_factory=list)
     excludeTags: list[str] = Field(default_factory=list)
     replaceUnderscore: bool = True
@@ -42,7 +42,7 @@ class Postprocess(BaseModel):
 DEFAULT_PROMPT = "Describe this image accurately for image-generation training."
 
 
-class Options(BaseModel):
+class Options(Record):
     model: str = "wd-vit-v3"
     device: Device = "auto"
     dtype: Dtype = "auto"
@@ -111,7 +111,7 @@ class Options(BaseModel):
         if self.attention is None:
             default = (model_attention or os.getenv("OMOKAGE_ATTENTION", "auto")) if model.mode == "caption" or self.native_tagger(model) else "auto"
 
-            self.attention = _attention_adapter.validate_python(default) if default != "auto" else "auto"
+            self.attention = parse_value(Attention, default) if default != "auto" else "auto"
             if self.attention not in model.attention_modes():
                 self.attention = "auto"
         elif self.attention not in model.attention_modes():

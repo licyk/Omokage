@@ -13,9 +13,8 @@ def as_folder(folder) -> str:
 
 
 @pytest.mark.e2e
-def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path):
+def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path, browsers):
     """With no path, the list offers what this machine starts at; a folder's parent leads back up."""
-    from fastapi.testclient import TestClient
 
     from omokage.api.app import create_app
     from omokage.api.routers.storage import _starts
@@ -23,7 +22,7 @@ def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path):
     # What the listing offers is where this host starts: its drives, or the home folder off Windows.
     starts = [str(start) for start in _starts() if start.is_dir()]
     assert starts, "a host with nowhere to start"
-    with TestClient(create_app(tmp_path / "state"), client=("127.0.0.1", 0)) as client:
+    with browsers(create_app(tmp_path / "state")) as client:
         roots = client.get("/api/v1/storage/browse").json()
         assert [entry["path"] for entry in roots["entries"]] == starts
         first = roots["entries"][0]["path"]
@@ -37,7 +36,7 @@ def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path):
 
 
 @pytest.mark.e2e
-def test_any_folder_is_listed_and_shown(tmp_path, monkeypatch, install_tagger):
+def test_any_folder_is_listed_and_shown(tmp_path, monkeypatch, install_tagger, browsers):
     """A folder is opened wherever it is, from wherever asked: no root confines the path, no host the caller."""
     elsewhere = tmp_path / "elsewhere" / "shots"
     elsewhere.mkdir(parents=True)
@@ -47,11 +46,10 @@ def test_any_folder_is_listed_and_shown(tmp_path, monkeypatch, install_tagger):
     (tmp_path / "root").mkdir()
     install_tagger("wd-vit-v3")
     # A caller on another machine: the host is not the one that holds the files.
-    from fastapi.testclient import TestClient
 
     from omokage.api.app import create_app
 
-    with TestClient(create_app(tmp_path / "state"), client=("192.0.2.10", 51000)) as client:
+    with browsers(create_app(tmp_path / "state"), client=("192.0.2.10", 51000)) as client:
         listing = client.get("/api/v1/storage/browse", params={"path": str(elsewhere)})
         assert listing.is_success, listing.text
         assert listing.json()["path"] == str(elsewhere.resolve())

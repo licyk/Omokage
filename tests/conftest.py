@@ -6,8 +6,23 @@ import uvicorn
 from PIL import Image
 
 from omokage.api.app import create_app
+from omokage.api.hosting import CallerAddress
 from omokage.core.models.catalog import manifest
 from omokage.core.net.ports import bind_first_free_port
+
+
+@pytest.fixture
+def browsers():
+    """Build a test client that reports ``client`` as the caller, on every Starlette version.
+
+    ``local()`` reads the peer address, and only newer Starlette versions accept one of their own.
+    """
+    from fastapi.testclient import TestClient
+
+    def make(app, *, base_url: str = "http://testserver", client: tuple[str, int] = ("127.0.0.1", 0), **kwargs):
+        return TestClient(CallerAddress(app, client), base_url=base_url, **kwargs)
+
+    return make
 
 
 @pytest.fixture

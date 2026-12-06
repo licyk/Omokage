@@ -18,9 +18,9 @@ def test_a_prefix_is_one_path(given, expected):
 
 
 @pytest.mark.parametrize("prefix", ["", "/tools/images"])
-def test_the_document_its_assets_and_the_api_share_one_prefix(tmp_path, prefix):
+def test_the_document_its_assets_and_the_api_share_one_prefix(tmp_path, prefix, browsers):
     """The workbench is served where it asks for everything, whatever prefix the deployment chose."""
-    with TestClient(create_app(tmp_path / "state", prefix=prefix), base_url="http://omokage.test", client=("127.0.0.1", 0)) as client:
+    with browsers(create_app(tmp_path / "state", prefix=prefix), base_url="http://omokage.test") as client:
         page = client.get(prefix + "/")
         if not page.headers.get("content-type", "").startswith("text/html"):
             pytest.skip("the workbench is built with the wheel, not in a source checkout")
@@ -32,16 +32,16 @@ def test_the_document_its_assets_and_the_api_share_one_prefix(tmp_path, prefix):
         assert f"{prefix}/api/v1/runs" in client.get(prefix + "/openapi.json").json()["paths"]
     if prefix:
         # One application at one prefix: nothing answers at the server's root.
-        with TestClient(create_app(tmp_path / "other", prefix=prefix), base_url="http://omokage.test", client=("127.0.0.1", 0)) as client:
+        with browsers(create_app(tmp_path / "other", prefix=prefix), base_url="http://omokage.test") as client:
             assert client.get("/api/v1/meta").status_code == 404
 
 
-def test_a_host_mount_supplies_the_prefix_instead(tmp_path, install_tagger, red_image):
+def test_a_host_mount_supplies_the_prefix_instead(tmp_path, install_tagger, red_image, browsers):
     """Mounted at its root, as the WebUI plugins do, Omokage answers below the host's path."""
     inner = create_app(tmp_path / "state")
     host = Starlette()
     hosting.mount(host.router, "/sd-tagger", inner, before=True)
-    with TestClient(host, base_url="http://webui.test", client=("127.0.0.1", 0)) as client:
+    with browsers(host, base_url="http://webui.test") as client:
         # A socket.io client opens Engine.IO over polling, then upgrades; the answer names the session.
         handshake = client.get("/sd-tagger/socket.io/", params={"EIO": "4", "transport": "polling"})
         assert handshake.status_code == 200 and handshake.text.startswith('0{"sid":')

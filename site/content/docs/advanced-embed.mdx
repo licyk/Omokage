@@ -81,3 +81,12 @@ omokage.mount(app.router, "/tagger", inner, before=True)
 Omokage 的配置监视、socket 桥接和调度器；跳过它只会提供接口，事件永远不会到达。
 
 另一种方式是 `prefix`：它把每条路由、socket 和工作台的挂载都建在该前缀下，适合自占端口、自占根路径的服务器。
+
+## 宿主的依赖版本
+
+Omokage 不钉 Pydantic 的版本。模型按 v2 的写法定义一次，由 `omokage/core/record.py` 在 v1 上补齐同名接口，
+所以同一份安装既能跑在新宿主里，也能跑在仍锁定 `pydantic==1.10` + `fastapi==0.94` 的 Stable Diffusion WebUI 里。
+`huggingface-hub` 同样不设下限：只用到 `hf_hub_download`、`try_to_load_from_cache` 和 `HF_HUB_CACHE`。
+
+例外是 `typer`：0.29 起会无条件导入 Pydantic v2 的校验器，因此 Omokage 要求 `typer<0.29`。
+它只影响命令行，不影响嵌在 v1 宿主里的接口与工作台。

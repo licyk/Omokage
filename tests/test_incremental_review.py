@@ -50,12 +50,12 @@ def test_incremental_review_and_refilter(tmp_path, install_tagger, red_image):
         assert api.get(root + "/samples", params={"reviewed": True}).json()[0]["caption"] == "manual"
 
 
-def test_retry_partial_job_and_remote_cache(tmp_path, install_tagger, red_image):
+def test_retry_partial_job_and_remote_cache(tmp_path, install_tagger, red_image, browsers):
     from omokage.embed import OmokageServer
 
     install_tagger("wd-vit-v3")
     app = create_app(tmp_path / "host")
-    with TestClient(app, base_url="http://testserver/api/v1/", client=("127.0.0.1", 12345)) as api, OmokageServer(tmp_path / "agent") as agent:
+    with browsers(app, base_url="http://testserver/api/v1/", client=("127.0.0.1", 12345)) as api, OmokageServer(tmp_path / "agent") as agent:
         api.patch("engines/wd-tagger", json={"remote": agent.url}).raise_for_status()
         run = api.post(
             "runs", data={"retain": "true", "options": '{"device":"cpu"}'}, files=[("images", ("good.png", red_image.read_bytes())), ("images", ("bad.png", b"invalid"))]

@@ -16,6 +16,7 @@ import tomli_w
 from omokage.core.events import SettingsChanged, SettingsError
 from omokage.core.i18n import tr
 from omokage.core.notifications import Events
+from omokage.core.record import field_names
 from omokage.core.settings.models import EnginePolicy, Settings
 
 
@@ -33,7 +34,7 @@ def environment_settings() -> dict:
         if not name.startswith("OMOKAGE_"):
             continue
         parts = name.removeprefix("OMOKAGE_").lower().split("__")
-        if parts[0] not in Settings.model_fields:
+        if parts[0] not in field_names(Settings):
             continue
         node = values
         for part in parts[:-1]:

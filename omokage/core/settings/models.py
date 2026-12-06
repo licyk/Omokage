@@ -1,13 +1,14 @@
 """Configuration schema for inference, training and deployment."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import Field, HttpUrl
 
 from omokage.core.inference.request import Attention, Device
+from omokage.core.record import PositiveInt, Record
 
 
-class TrainingDefaults(BaseModel):
+class TrainingDefaults(Record):
     device: Device = "auto"
     precision: Literal["float32", "bfloat16", "float16"] = "float32"
     seed: int = Field(default=1234, ge=0, le=2**63 - 1)
@@ -19,13 +20,13 @@ class TrainingDefaults(BaseModel):
     checkpoint_interval: int = Field(default=10, ge=1)
 
 
-class RemoteHost(BaseModel):
+class RemoteHost(Record):
     ca_file: str | None = None
     url: HttpUrl
     token_env: str | None = None
 
 
-class EnginePolicy(BaseModel):
+class EnginePolicy(Record):
     pinned_models: list[str] = Field(default_factory=list)
     idle_minutes: float | None = Field(default=None, ge=0)
     enabled: bool = True
@@ -38,7 +39,7 @@ class EnginePolicy(BaseModel):
     defaults: dict = Field(default_factory=dict)
 
 
-class Settings(BaseModel):
+class Settings(Record):
     ssl_certfile: str | None = None
     ssl_keyfile: str | None = None
     storage_roots: list[str] = Field(default_factory=list)
@@ -49,7 +50,7 @@ class Settings(BaseModel):
     training: TrainingDefaults = Field(default_factory=TrainingDefaults)
     allowed_origins: list[str] = Field(default_factory=list)
     defaults: dict = Field(default_factory=dict)
-    resource_limits: dict[str, Annotated[int, Field(ge=1)]] = Field(default_factory=dict)
+    resource_limits: dict[str, PositiveInt] = Field(default_factory=dict)
     inference_jobs: int = Field(default=2, ge=1, le=64)
     device_jobs: int = Field(default=1, ge=1, le=16)
     micro_batch: int = Field(default=1, ge=1, le=64)

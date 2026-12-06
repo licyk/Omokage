@@ -4,7 +4,6 @@ from contextlib import closing
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
 
 from omokage.api.parameters import PageSize
 from omokage.api.routers.jobs import retry
@@ -12,6 +11,7 @@ from omokage.api.routers.operations import Operation
 from omokage.core.i18n import tr
 from omokage.core.inference.request import Options
 from omokage.core.jobs.service import Jobs
+from omokage.core.record import Record
 
 router = APIRouter(prefix="/api/v1")
 
@@ -98,7 +98,7 @@ def queued_job(key: str, request: Request) -> dict:
     return dict(row) | {k: json.loads(row[k]) if row[k] else None for k in ("request", "result", "resources")}
 
 
-class ManagementTask(BaseModel):
+class ManagementTask(Record):
     kind: Literal["asset_download", "model_import", "engine_op", "download_batch", "dataset_prepare"]
     models: list[str] = []
     assets: list[str] = []

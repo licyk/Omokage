@@ -3,7 +3,7 @@ from time import monotonic
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from omokage.api.routers.models import profile
 from omokage.core.events import OperationProgress
@@ -11,13 +11,14 @@ from omokage.core.i18n import tr
 from omokage.core.inference.request import Options
 from omokage.core.jobs.scheduler import task_id, task_stop
 from omokage.core.models.plugins import descriptor, enabled
+from omokage.core.record import Record
 from omokage.runtime.engine import OperationContext
 from omokage.runtime.remote import remote_headers, remote_verify
 
 router = APIRouter(prefix="/api/v1")
 
 
-class Operation(BaseModel):
+class Operation(Record):
     payload: dict = Field(default_factory=dict)
     options: Options = Field(default_factory=Options)
 

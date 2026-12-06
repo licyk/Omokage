@@ -7,17 +7,16 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
-from pydantic import BaseModel
-
 from omokage.core.i18n import tr
 from omokage.core.models.catalog import Model, manifest
 from omokage.core.models.library import checksums
 from omokage.core.models.plugins import descriptor
 from omokage.core.models.user_models import register
+from omokage.core.record import Record
 from omokage.core.training.service import Training, TrainOptions, measured_profiles, memory_profile, method_refusal, methods
 
 
-class Experiment(BaseModel):
+class Experiment(Record):
     name: str
     options: TrainOptions
 

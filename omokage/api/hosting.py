@@ -30,6 +30,24 @@ def error(status: int, message: str, detail: object = None, code: str = "") -> J
     return JSONResponse(problem(status, message, detail, code), status_code=status)
 
 
+class CallerAddress:
+    """Report every request as coming from ``address``, whatever the transport says.
+
+    ``local()`` reads the peer address to decide whether a caller may touch this machine's files, and
+    a test client reports whatever its transport declares: only newer Starlette versions accept an
+    address of their own, so an in-process caller says it here instead.
+    """
+
+    def __init__(self, app: ASGIApp, address: tuple[str, int]) -> None:
+        self.app = app
+        self.address = address
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] in ("http", "websocket"):
+            scope = {**scope, "client": self.address}
+        await self.app(scope, receive, send)
+
+
 def install_errors(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error(request: Request, exc: DomainError) -> JSONResponse:

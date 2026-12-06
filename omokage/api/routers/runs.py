@@ -8,7 +8,6 @@ from typing import Any, BinaryIO, cast
 import anyio
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, TypeAdapter
 from starlette.datastructures import FormData, UploadFile
 from starlette.websockets import WebSocketState
 
@@ -19,30 +18,30 @@ from omokage.core.inference.request import Options
 from omokage.core.inference.service import Input, InspectService, Run
 from omokage.core.inference.sidecar import Policy, Sidecar
 from omokage.core.jobs.service import Jobs
+from omokage.core.record import Record, parse_json
 
 router = APIRouter(prefix="/api/v1/runs")
 
 
-class BlobRef(BaseModel):
+class BlobRef(Record):
     name: str
     sha256: str
 
 
-class SampleRef(BaseModel):
+class SampleRef(Record):
     sample: str
 
 
-class OutputRef(BaseModel):
+class OutputRef(Record):
     run: str
     item: int
 
 
-class FolderRef(BaseModel):
+class FolderRef(Record):
     folder: str
 
 
-source_ref = TypeAdapter(SampleRef | OutputRef | FolderRef)
-blob_refs = TypeAdapter(list[BlobRef])
+SourceRef = SampleRef | OutputRef | FolderRef
 
 
 @router.post("/plan")
@@ -169,7 +168,7 @@ def parse_form(request: Request, form: FormData) -> tuple[Options, list[Input]]:
         if field == "images" and isinstance(value, UploadFile):
             inputs.append(Input(value.filename or "image", value.file))
         elif field == "source":
-            ref = source_ref.validate_json(str(value))
+            ref = parse_json(SourceRef, str(value))
             try:
                 if isinstance(ref, FolderRef):
                     inputs.extend(folder_inputs(ref.folder, save, deep))
@@ -183,7 +182,7 @@ def parse_form(request: Request, form: FormData) -> tuple[Options, list[Input]]:
     if refs := form.get("blobs"):
         from omokage.api.routers.agent import blob
 
-        references = blob_refs.validate_json(str(refs))
+        references = parse_json(list[BlobRef], str(refs))
         for row in references:
             path = blob(request, row.sha256)
             if not path.is_file():
@@ -208,7 +207,7 @@ def produce(service: InspectService, run: Run, send: anyio.abc.ObjectSendStream[
             anyio.from_thread.run(send.aclose)
 
 
-class StreamRequest(BaseModel):
+class StreamRequest(Record):
     options: Options = Options()
     files: list[str]
     token: str = ""

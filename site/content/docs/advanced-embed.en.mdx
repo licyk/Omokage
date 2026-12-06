@@ -84,3 +84,14 @@ socket bridge and its scheduler; a host that skips it serves the API but never t
 
 `prefix` is the other way to serve below a path: it builds every route, the socket and the
 workbench's mount with that prefix, for a server that owns its port and its root.
+
+## The host's dependency versions
+
+Omokage pins no Pydantic version. Its models are written once in v2 terms, and `omokage/core/record.py`
+supplies the same names on v1, so one install runs in a new host and in Stable Diffusion WebUI, which
+still pins `pydantic==1.10` with `fastapi==0.94`. `huggingface-hub` has no lower bound either: only
+`hf_hub_download`, `try_to_load_from_cache` and `HF_HUB_CACHE` are used.
+
+`typer` is the one exception: from 0.29 it imports Pydantic v2's validators unconditionally, so Omokage
+requires `typer<0.29`. That affects the console script only, never the API or the workbench embedded in
+a v1 host.

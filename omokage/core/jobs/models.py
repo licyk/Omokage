@@ -2,19 +2,15 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
+
+from omokage.core.record import Record
 
 JobKind = Literal["inspect", "train", "download", "asset_download", "model_import", "engine_op", "download_batch", "dataset_prepare"]
 JobState = Literal["queued", "waiting", "running", "completed", "failed", "cancelled", "partial", "interrupted"]
 
 ACTIVE_STATES: frozenset[str] = frozenset({"queued", "waiting", "running"})
 FINISHED_STATES: frozenset[str] = frozenset({"completed", "failed", "cancelled", "partial", "interrupted"})
-
-
-class Record(BaseModel):
-    """Defaulted fields are always present in output, so the generated TypeScript types match what the server sends."""
-
-    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class ErrorInfo(Record):

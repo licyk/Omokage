@@ -8,13 +8,11 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
-from pydantic import BaseModel, ConfigDict
+from omokage.core.record import Record
 
 
-class Event(BaseModel):
+class Event(Record):
     """A record with the server's wire shape: defaulted fields are always present in output."""
-
-    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
     __event_name__: ClassVar[str] = ""
 

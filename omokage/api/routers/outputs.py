@@ -5,11 +5,12 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from omokage.api.parameters import PageSize
 from omokage.core.events import OutputsChanged
 from omokage.core.i18n import tr
+from omokage.core.record import Record
 
 router = APIRouter(prefix="/api/v1")
 
@@ -131,7 +132,7 @@ def zip_outputs(ids: list[tuple[str, int]], request: Request) -> FileResponse:
         raise
 
 
-class Refilter(BaseModel):
+class Refilter(Record):
     params: dict = Field(default_factory=dict)
     postprocess: dict = Field(default_factory=dict)
     save: bool = False
