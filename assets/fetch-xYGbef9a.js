@@ -1,0 +1,1 @@
+import{t as e}from"./fetch-DJYgdhps.js";export{e as fetchClient};
