@@ -64,8 +64,9 @@ def test_a_bound_inside_a_mapping_is_enforced():
 
 
 def test_a_choice_is_enforced():
+    # The value a caller can send is unconstrained at the type level: it arrives as data.
     with pytest.raises(ValidationError):
-        Outer(kind="three")
+        Outer.model_validate({"kind": "three"})
 
 
 def test_a_union_and_a_list_of_records_are_parsed_where_no_model_is():
