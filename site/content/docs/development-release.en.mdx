@@ -31,7 +31,7 @@ python scripts/dev.py smoke --dist dist          # try it in a clean environment
 1. **What to release** — reads the version file and checks whether PyPI already has that version.
 2. **Checks** — calls `ci.yml` to run every check.
 3. **Build** — builds the sdist and the wheel, and checks the metadata with `twine check --strict`.
-4. **smoke** — installs the wheel in clean Python 3.11 and 3.13 environments and tests it.
+4. **smoke** — installs the wheel in clean Python 3.11, 3.13 and 3.14 environments and tests it.
 5. **Publish** — publishes to PyPI with the `TWINE_PASSWORD` secret; a version that already exists is skipped.
 
 The `Release` workflow can also be triggered by hand from the Actions page.
@@ -48,7 +48,7 @@ The `Release` workflow can also be triggered by hand from the Actions page.
 
 | Job | Contents |
 | --- | --- |
-| `host` | Three platforms × Python 3.11/3.12/3.13, each linted, type-checked and unit-tested |
+| `host` | Three platforms × Python 3.11/3.12/3.13/3.14, each linted, type-checked and unit-tested |
 | `web` | Frontend tests, type check, API type freshness |
 | `browser` | Builds the workbench and runs the browser tests in headless Chromium |
 | `site` | The documentation site's types, tests and build |
