@@ -459,7 +459,9 @@ def test_background_job_to_dataset_and_export(live_server, red_image):
         choose(page, "Dataset", "Selected")
         page.get_by_role("button", name="Favourite", exact=True).first.click()
         page.get_by_role("button", name="Favourites only").click()
-        page.get_by_label("Select red.png").first.check()
+        selection = page.get_by_label("Select red.png").first
+        selection.click()
+        expect(selection).to_have_js_property("checked", True)
         with page.expect_download() as result:
             page.get_by_role("button", name="Export selection").click()
         assert json.loads(result.value.path().read_text())[0]["text"] == "red"
@@ -552,7 +554,8 @@ def test_review_candidates_and_refilter(live_server, red_image):
         page.goto(f"{live_server}/#train/datasets/{dataset}")
         sample = page.get_by_label("red.png").first
         expect(sample).to_be_visible(timeout=20000)
-        sample.check()
+        sample.click()
+        expect(sample).to_have_js_property("checked", True)
         choose(page, "Candidate preset", "review")
         page.get_by_role("button", name="Preview candidate selection").click()
         expect(page.get_by_text("1 missing · 0 stale · 0 current")).to_be_visible(timeout=15000)
