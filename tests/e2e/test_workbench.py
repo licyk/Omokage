@@ -619,12 +619,13 @@ def test_runtime_follows_a_cpu_run(live_server, red_image):
 
     with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
-        sockets: list[str] = []
-        page.on("websocket", lambda ws: sockets.append(ws.url))
-        page.goto(live_server + "/#inspect")
-        # No token is configured, so the socket still connects: the events, not a poll, keep the page current.
+        # The header can render before the asynchronous socket opens. Subscribe before navigation
+        # and wait for the real Socket.IO transport within the existing startup budget.
+        with page.expect_websocket(predicate=lambda ws: "socket.io" in ws.url, timeout=15000) as opened:
+            page.goto(live_server + "/#inspect")
+        assert "socket.io" in opened.value.url
+        # No token is configured, so the events, not a poll, keep the page current.
         expect(page.get_by_role("button", name="Models in memory")).to_be_visible(timeout=15000)
-        assert sockets and "socket.io" in sockets[0]
         # The settings are open on arrival: only the device has to be chosen.
         expect(page.get_by_label("Device", exact=True).first).to_be_visible(timeout=15000)
         choose(page, "Device", "cpu")
