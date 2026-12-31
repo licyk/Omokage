@@ -333,6 +333,7 @@ def test_dropping_a_folder_finds_the_images_inside_it(live_server, red_image):
     with sync_playwright() as playwright, playwright.chromium.launch(channel=channel()) as browser:
         page = browser.new_page(locale="en")
         page.goto(live_server + "/#inspect")
+        expect(page.locator(".drop")).to_be_visible(timeout=15000)
         # A drop of a folder: the browser hands over a directory entry, whose reader answers the
         # folder's files in pages and an empty page last. A real ``DataTransferItem`` cannot be made
         # to return a folder, so the event carries a stand-in for the whole transfer.
