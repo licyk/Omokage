@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router';
-import { bootstrapAccessToken } from '@/stores/auth';
+import { bootstrapAccessToken, hasEmbeddedAccessToken } from '@/stores/auth';
+import { trackedScope, type TrackedScope } from '@/components/trackedFolders';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -35,8 +36,34 @@ const routes: RouteRecordRaw[] = [
 ];
 
 // Hash history: the UI works at any deployment sub-path with no server-side rewrites.
-bootstrapAccessToken();
+const newEmbeddedEntry = bootstrapAccessToken();
 export const router = createRouter({ history: createWebHashHistory(), routes });
+
+// A child document keeps its explicit image context even if another screen is reloaded.
+// Do not carry the scope across new embedded entries or persist it in global preferences.
+const scopeKey = 'omokage:embedded-scope';
+let scope: TrackedScope;
+try {
+  if (newEmbeddedEntry) sessionStorage.removeItem(scopeKey);
+  const stored = sessionStorage.getItem(scopeKey);
+  if (hasEmbeddedAccessToken() && stored !== null) {
+    const parsed: unknown = JSON.parse(stored);
+    if (parsed === null || typeof parsed === 'string') scope = parsed;
+  }
+} catch {
+  // Private mode still keeps the scope in memory.
+}
+router.beforeEach((to) => {
+  if (to.name !== 'inspect' || !hasEmbeddedAccessToken()) return true;
+  const selected = trackedScope(to.query);
+  if (selected !== undefined) {
+    scope = selected;
+    try { sessionStorage.setItem(scopeKey, JSON.stringify(scope)); } catch { /* memory only */ }
+  } else if (scope !== undefined) {
+    return { path: to.path, query: { ...to.query, ...(scope === null ? { tracked: '1' } : { group: scope }) }, hash: to.hash, replace: true };
+  }
+  return true;
+});
 
 // The address each destination was last at, so the navigation goes back to the dataset or experiment
 // it left rather than to its list. Memory only.

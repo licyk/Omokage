@@ -9,9 +9,9 @@ let bootstrapped: string | null = null;
 export function bootstrapAccessToken() {
   const hash = window.location.hash;
   const question = hash.indexOf('?');
-  if (question < 0) return;
+  if (question < 0) return false;
   const params = new URLSearchParams(hash.slice(question + 1));
-  if (!params.has('access_token')) return;
+  if (!params.has('access_token')) return false;
   bootstrapped = params.get('access_token') || null;
   try {
     if (bootstrapped) sessionStorage.setItem(EMBEDDED_KEY, bootstrapped);
@@ -22,6 +22,16 @@ export function bootstrapAccessToken() {
   params.delete('access_token');
   const query = params.toString();
   history.replaceState(history.state, '', window.location.pathname + window.location.search + hash.slice(0, question) + (query ? '?' + query : ''));
+  return true;
+}
+
+export function hasEmbeddedAccessToken(): boolean {
+  if (bootstrapped) return true;
+  try {
+    return !!sessionStorage.getItem(EMBEDDED_KEY);
+  } catch {
+    return false;
+  }
 }
 export const TOKEN_COOKIE = 'omokage_token';
 
