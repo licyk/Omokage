@@ -2,11 +2,33 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
 const KEY = 'omokage:token';
+const EMBEDDED_KEY = 'omokage:embedded-token';
+let bootstrapped: string | null = null;
+
+/** Consume the embedding application's token before Vue Router reads the fragment. */
+export function bootstrapAccessToken() {
+  const hash = window.location.hash;
+  const question = hash.indexOf('?');
+  if (question < 0) return;
+  const params = new URLSearchParams(hash.slice(question + 1));
+  if (!params.has('access_token')) return;
+  bootstrapped = params.get('access_token') || null;
+  try {
+    if (bootstrapped) sessionStorage.setItem(EMBEDDED_KEY, bootstrapped);
+    else sessionStorage.removeItem(EMBEDDED_KEY);
+  } catch {
+    // The current page still has the token in memory.
+  }
+  params.delete('access_token');
+  const query = params.toString();
+  history.replaceState(history.state, '', window.location.pathname + window.location.search + hash.slice(0, question) + (query ? '?' + query : ''));
+}
 export const TOKEN_COOKIE = 'omokage_token';
 
 function readToken(): string | null {
+  if (bootstrapped) return bootstrapped;
   try {
-    return localStorage.getItem(KEY);
+    return sessionStorage.getItem(EMBEDDED_KEY) ?? localStorage.getItem(KEY);
   } catch {
     return null;
   }
@@ -25,7 +47,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   function setToken(value: string | null) {
     token.value = value;
+    bootstrapped = null;
     try {
+      sessionStorage.removeItem(EMBEDDED_KEY);
       if (value) localStorage.setItem(KEY, value);
       else localStorage.removeItem(KEY);
     } catch {

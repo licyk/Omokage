@@ -257,6 +257,8 @@ export default {
       lastErrors: 'Engines whose last request failed',
     },
     inspect: {
+      trackedFolders: 'Tracked folders',
+      noTrackedFolders: 'No tracked folders are currently available.',
       preview: 'View {name}',
       files: 'Images',
       folder: 'A folder on the server',

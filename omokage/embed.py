@@ -1,6 +1,7 @@
 """Run Omokage in an existing Python process with an OS-assigned port."""
 
 import time
+from collections.abc import Iterable
 from pathlib import Path
 from threading import Thread
 from typing import Self
@@ -8,9 +9,12 @@ from typing import Self
 import uvicorn
 
 from omokage.api.app import create_app
+from omokage.core.datasets.tracked import TrackedFolderGroup, TrackedFolders
 from omokage.core.i18n import tr
 from omokage.core.net.discovery import advertise
 from omokage.core.net.ports import bind_first_free_port, is_loopback
+
+__all__ = ["OmokageServer", "TrackedFolderGroup"]
 
 
 class OmokageServer:
@@ -36,11 +40,20 @@ class OmokageServer:
         self.hosts = {host, "127.0.0.1", "localhost", "::1"} if is_loopback(host) else set()
         self.thread: Thread | None = None
         self.url = ""
+        self.tracked_folders = TrackedFolders()
 
     def start(self, timeout: float = 15) -> Self:
         if self.thread and self.thread.is_alive():
             return self
-        self.app = create_app(self.data_dir, token=self.token, prefix=self.prefix, hosts=self.hosts, settings_path=self.settings_path, overrides=self.overrides)
+        self.app = create_app(
+            self.data_dir,
+            token=self.token,
+            prefix=self.prefix,
+            hosts=self.hosts,
+            settings_path=self.settings_path,
+            overrides=self.overrides,
+            tracked_folders=self.tracked_folders,
+        )
         settings = self.app.state.service.config.value
         self.server = uvicorn.Server(uvicorn.Config(self.app, log_level="warning", ssl_certfile=settings.ssl_certfile, ssl_keyfile=settings.ssl_keyfile))
         scheme = "https" if settings.ssl_certfile else "http"
@@ -60,6 +73,10 @@ class OmokageServer:
     def _serve(self) -> None:
         with advertise(self.data_dir, self.url):
             self.server.run(sockets=[self.socket])
+
+    def replace_tracked_folders(self, groups: Iterable[TrackedFolderGroup]) -> None:
+        """Publish the complete current set, before or during a server's lifetime."""
+        self.tracked_folders.replace(groups)
 
     def allow_host(self, host: str) -> None:
         self.hosts.add(host)

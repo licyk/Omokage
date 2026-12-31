@@ -30,6 +30,7 @@ from omokage.api.routers.training import router as training_router
 from omokage.api.sockets import Notifications
 from omokage.api.sockets_mount import SocketRouter
 from omokage.core.datasets.service import Datasets
+from omokage.core.datasets.tracked import TrackedFolders
 from omokage.core.jobs.service import Jobs
 from omokage.core.models.catalog import refresh_catalog
 from omokage.core.training.experiments import Experiments
@@ -51,6 +52,7 @@ def create_app(
     agent_only: bool = False,
     settings_path: Path | None = None,
     overrides: dict | None = None,
+    tracked_folders: TrackedFolders | None = None,
 ) -> FastAPI:
     """Build the application.
 
@@ -133,6 +135,7 @@ def create_app(
     app.add_middleware(ApiLanguage)
     app.state.jobs = Jobs(app.state.service)
     app.state.datasets = Datasets(app.state.service.path)
+    app.state.tracked_folders = tracked_folders if tracked_folders is not None else TrackedFolders()
     app.state.training = Training(app.state.datasets, app.state.service.manager, app.state.jobs.events)
     app.state.experiments = Experiments(app.state.training)
     app.state.host_status = {}

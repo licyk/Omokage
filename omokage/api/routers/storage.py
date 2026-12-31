@@ -5,8 +5,17 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from omokage.core.i18n import tr
+from omokage.core.record import Record
 
 router = APIRouter(prefix="/api/v1")
+
+
+def _available_folder(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        # A registered network drive or tracked directory may no longer be reachable.
+        return False
 
 
 def _starts() -> list[Path]:
@@ -19,7 +28,7 @@ def _starts() -> list[Path]:
     home = Path.home()
     if os.name == "nt":
         drives = [Path(mount) for mount in _windows_drives()]
-        return drives or [home]
+        return [drive for drive in drives if _available_folder(drive)] or [home]
     return [home]
 
 
@@ -62,11 +71,30 @@ def check_storage(request: Request, old: str = "", new: str = "", fix: bool = Fa
     return reconcile(request.app.state.datasets, roots, Path(old) if old else None, Path(new) if new else None, fix=fix, prune=prune)
 
 
+class TrackedFolderGroupView(Record):
+    id: str
+    label: str
+    paths: list[str]
+
+
+@router.get("/storage/tracked")
+def tracked(request: Request, group: str | None = None) -> list[TrackedFolderGroupView]:
+    """The current tracked folders, optionally for exactly one opaque group ID.
+
+    A directory that has not been made yet is omitted until it exists; an
+    unknown group returns no groups, not the global list.
+    """
+    return [
+        TrackedFolderGroupView(id=item.id, label=item.label, paths=[str(path) for path in item.paths if _available_folder(path)])
+        for item in request.app.state.tracked_folders.snapshot(group)
+    ]
+
+
 @router.get("/storage/browse")
 def browse(path: str = "", files: bool = False) -> dict:
     if not path:
         starts = _starts()
-        return {"path": "", "parent": "", "entries": [{"path": str(start), "name": str(start), "directory": True} for start in starts if start.is_dir()]}
+        return {"path": "", "parent": "", "entries": [{"path": str(start), "name": str(start), "directory": True} for start in starts if _available_folder(start)]}
     directory = _folder(path)
     try:
         entries = []

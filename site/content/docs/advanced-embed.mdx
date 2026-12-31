@@ -90,3 +90,31 @@ Omokage 不钉 Pydantic 的版本。模型按 v2 的写法定义一次，由 `om
 
 例外是 `typer`：0.29 起会无条件导入 Pydantic v2 的校验器，因此 Omokage 要求 `typer<0.29`。
 它只影响命令行，不影响嵌在 v1 宿主里的接口与工作台。
+
+## 追踪图像目录
+
+嵌入方可以通过具有稳定不透明 ID 的目录组，向 Omokage 提供图像目录，目录识别和同步策略由嵌入方负责。
+
+```python
+from pathlib import Path
+from omokage.embed import OmokageServer, TrackedFolderGroup
+
+with OmokageServer(Path("state"), token="a-random-session-token") as server:
+    server.replace_tracked_folders([
+        TrackedFolderGroup("camera-a", "Camera A", (Path("/data/camera-a"),)),
+        TrackedFolderGroup("camera-b", "Camera B", (Path("/data/camera-b"),)),
+    ])
+    # 全局：server.url + "/#/inspect?tracked=1"
+    # 单组：server.url + "/#/inspect?group=camera-a"
+    server.replace_tracked_folders([
+        TrackedFolderGroup("camera-b", "Camera B", (Path("/data/camera-b"),)),
+    ])
+```
+
+追踪目录必须是绝对路径；尚不存在的目录等到出现时才会显示。替换整个快照只移除追踪记录，不删除图片、标注文件或数据集。
+工作台打开时通过 `GET /api/v1/storage/tracked` 实时刷新；单组已移除时显示空视图，而不是回退到全局视图。
+直接挂载的应用可将 `omokage.core.datasets.tracked.TrackedFolders` 实例传入
+`create_app(tracked_folders=registry)`，通过其 `replace` 更新。
+
+原生 WebView 可以在 fragment 路由中追加 `&access_token=<URL 编码的会话令牌>`，工作台在路由初始化前读取并清除 URL 参数，
+令牌只保留在浏览器当前会话，不写入持久 localStorage。不要把令牌放在井号前的 HTTP 查询参数内。目录组仅用于视图过滤，不是访问权限边界。

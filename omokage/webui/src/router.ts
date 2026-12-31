@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router';
+import { bootstrapAccessToken } from '@/stores/auth';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -34,6 +35,7 @@ const routes: RouteRecordRaw[] = [
 ];
 
 // Hash history: the UI works at any deployment sub-path with no server-side rewrites.
+bootstrapAccessToken();
 export const router = createRouter({ history: createWebHashHistory(), routes });
 
 // The address each destination was last at, so the navigation goes back to the dataset or experiment

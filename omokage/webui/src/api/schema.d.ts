@@ -1486,6 +1486,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/storage/tracked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tracked
+         * @description The current tracked folders, optionally for exactly one opaque group ID.
+         *
+         *     A directory that has not been made yet is omitted until it exists; an
+         *     unknown group returns no groups, not the global list.
+         */
+        get: operations["tracked_api_v1_storage_tracked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/storage/browse": {
         parameters: {
             query?: never;
@@ -2568,6 +2591,15 @@ export interface components {
             hosts: {
                 [key: string]: components["schemas"]["RemoteHost"];
             };
+        };
+        /** TrackedFolderGroupView */
+        TrackedFolderGroupView: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Paths */
+            paths: string[];
         };
         /** TrainOptions */
         TrainOptions: {
@@ -6876,6 +6908,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tracked_api_v1_storage_tracked_get: {
+        parameters: {
+            query?: {
+                group?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedFolderGroupView"][];
                 };
             };
             /** @description Validation Error */

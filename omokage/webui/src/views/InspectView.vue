@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useModels, usePlan } from '@/api/queries/models';
 import { fetchOutputRequest, fetchRun, submitJob } from '@/api/queries/outputs';
 import { onRunEvents } from '@/api/socket';
-import { checked, fetchApi, saveBlob, urls } from '@/api/client';
+import { api, checked, fetchApi, saveBlob, unwrap, urls } from '@/api/client';
 import type { Job, Options, RunEvent } from '@/api/types';
 import ErrorNotice from '@/components/ErrorNotice.vue';
 import { dropHasEntries, imagesInDrop } from '@/components/droppedFiles';
@@ -13,6 +14,7 @@ import InspectOptions from '@/components/InspectOptions.vue';
 import JobsTray from '@/components/JobsTray.vue';
 import TagList from '@/components/TagList.vue';
 import FolderBrowser from '@/components/FolderBrowser.vue';
+import { trackedPaths, trackedScope, type TrackedGroup, type TrackedScope } from '@/components/trackedFolders';
 import { useI18n } from '@/i18n';
 import { copyText, errorView } from '@/components/errors';
 import { shownState, useJobsStore } from '@/stores/jobs';
@@ -28,6 +30,19 @@ import { AppButton, AppIcon, AxisPanes, Badge, DropZone, EmptyState, ExpansionPa
  */
 const { t, tOr } = useI18n();
 const route = useRoute();
+const scope = ref<TrackedScope>(trackedScope(route.query));
+watch(() => route.fullPath, () => {
+  if (route.name === 'inspect') scope.value = trackedScope(route.query);
+});
+const tracking = computed(() => scope.value !== undefined);
+const tracked = useQuery({
+  queryKey: computed(() => ['storage', 'tracked', scope.value]),
+  queryFn: () => unwrap<TrackedGroup[]>(api.GET('/api/v1/storage/tracked', { params: { query: { group: scope.value ?? undefined } } })),
+  enabled: computed(() => tracking.value && route.name === 'inspect'),
+  refetchInterval: 2000,
+});
+const trackedNames = computed(() => (tracked.data.value ?? []).map((group) => group.label));
+
 const prefs = usePreferencesStore();
 const snackbar = useSnackbar();
 const jobs = useJobsStore();
@@ -109,7 +124,7 @@ const folderOptionsOpen = ref(false);
 const resultsOpen = ref(true);
 
 /** Where a run's results come from: the images chosen here, or a folder on the server. */
-const mode = ref<'files' | 'folder'>('files');
+const mode = ref<'files' | 'folder'>(tracking.value ? 'folder' : 'files');
 /**
  * The folders on the server a run interrogates. A folder appears as soon as it is chosen, with
  * ``images`` still null: the server is reading it, and the row says so until the list arrives.
@@ -127,9 +142,9 @@ const folderError = ref('');
 const folderDropped = ref('');
 const sep = window.navigator.userAgent.includes('Windows') ? '\\' : '/';
 /** What to do with a caption that already sits beside an image of a folder. */
-const save = ref<'none' | 'skip' | 'overwrite' | 'fill_empty' | 'prepend' | 'append'>('overwrite');
+const save = ref<'none' | 'skip' | 'overwrite' | 'fill_empty' | 'prepend' | 'append'>(tracking.value ? 'none' : 'overwrite');
 /** Whether a chosen folder is walked all the way down, or only its own images are taken. */
-const deepScan = ref(false);
+const deepScan = ref(tracking.value);
 const MODES = ['files', 'folder'] as const;
 const modes = computed(() => [
   { value: 'files' as const, label: t('inspect.files') },
@@ -188,6 +203,7 @@ async function loadFolders(paths: string[]) {
         if (!(await scanFolder(path))) empty.push(path);
       } catch (e) {
         empty.push(path);
+        folders.value = folders.value.map((entry) => entry.path === path ? { ...entry, images: [] } : entry);
         folderError.value = errorView(e, t, (_k, f) => f).message;
       }
     }),
@@ -213,6 +229,7 @@ async function rescan() {
         if (!(await scanFolder(path))) empty.push(path);
       } catch {
         empty.push(path);
+        folders.value = folders.value.map((entry) => entry.path === path ? { ...entry, images: [] } : entry);
       }
     }),
   );
@@ -226,6 +243,7 @@ watch(deepScan, () => folders.value.length && rescan());
  * here and added to the queue as images of this computer, which is what a dropped folder can be.
  */
 async function dropFolder(event: DragEvent) {
+  if (tracking.value) return;
   if (!dropHasEntries(event.dataTransfer)) return;
   event.preventDefault();
   const found = await imagesInDrop(event.dataTransfer);
@@ -318,7 +336,7 @@ async function start() {
   error.value = null;
   const folderRun = mode.value === 'folder';
   if (!folderRun && !images.value.length) return;
-  if (folderRun && !folders.value.length) return;
+  if (folderRun && !folderImages.value.length) return;
   // A folder still being read has nothing to run yet.
   if (folderRun && scanning.value) return;
   const body = {
@@ -366,6 +384,7 @@ function exportJson(session: Session) {
   saveBlob(new Blob([JSON.stringify(Object.values(session.items), null, 2)], { type: 'application/json' }), 'omokage-results.json');
 }
 function paste(event: ClipboardEvent) {
+  if (tracking.value) return;
   const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
   if (files.length) {
     event.preventDefault();
@@ -411,8 +430,6 @@ const pageJobs = computed<Job[]>(() =>
     }),
 );
 
-/** Open a folder image on its own, outside the page's own viewer: it is not one of the queue. */
-const openFolderImage = (path: string) => window.open(urls.folderImage(path), '_blank');
 /** Copy what the model said about one image: the text, tags included when they are the result. */
 async function copyResult(row: Row) {
   const text = row.text ?? row.tags?.map((tag) => tag.text).join(', ') ?? row.message ?? '';
@@ -445,13 +462,40 @@ function thumbnailOf(session: Session, item: number): string {
 
 /** The images the viewer can show: uploaded files, a folder's images, or the input a run kept. */
 const viewable = computed(() =>
-  images.value.flatMap((image, position) => {
+  mode.value === 'folder'
+    ? folderImages.value.map((image, position) => ({ name: image.name, url: urls.folderImage(image.path), position }))
+    : images.value.flatMap((image, position) => {
     const url = image.url ?? (image.source && 'run' in image.source ? urls.retainedInput(image.source.run, image.source.item) : '');
     return url ? [{ name: image.path ?? image.name, url, position }] : [];
   }),
 );
 const viewerItems = computed<ViewerItem[]>(() => viewable.value.map(({ name, url }) => ({ name, url })));
 const viewerIndex = ref<number | null>(null);
+function openFolderImage(path: string) {
+  const index = folderImages.value.findIndex((image) => image.path === path);
+  if (index >= 0) viewerIndex.value = index;
+}
+
+watch(scope, (value, previous) => {
+  if (value === previous) return;
+  viewerIndex.value = null;
+  folders.value = [];
+  sessions.value = [];
+  clear();
+  folderError.value = '';
+  mode.value = value === undefined ? 'files' : 'folder';
+  deepScan.value = value !== undefined;
+  save.value = value === undefined ? 'overwrite' : 'none';
+});
+
+watch([scope, () => tracked.data.value], ([value, groups]) => {
+  if (value === undefined || !groups) return;
+  const paths = trackedPaths(groups, value);
+  if (folders.value.some((entry) => !paths.includes(entry.path))) viewerIndex.value = null;
+  folders.value = folders.value.filter((entry) => paths.includes(entry.path));
+  void loadFolders(paths);
+}, { immediate: true });
+
 function previewAt(position: number) {
   const i = viewable.value.findIndex((item) => item.position === position);
   if (i >= 0) viewerIndex.value = i;
@@ -459,6 +503,7 @@ function previewAt(position: number) {
 
 onMounted(async () => {
   window.addEventListener('paste', paste);
+  if (tracking.value) return;
   const query = route.query as Record<string, string>;
   try {
     if (query.sample) {
@@ -507,7 +552,13 @@ watch(
 <template>
   <div class="inspect sections">
     <Surface :level="0" shape="large" class="section">
-      <Tabs v-model="mode" :tabs="modes" />
+      <Tabs v-if="!tracking" v-model="mode" :tabs="modes" />
+      <div v-else class="bar">
+        <h2 class="type-title-medium grow">{{ trackedNames.join(' · ') || t('inspect.trackedFolders') }}</h2>
+        <AppButton variant="text" :disabled="scanning" @click="rescan">{{ t('common.refresh') }}</AppButton>
+      </div>
+      <ErrorNotice v-if="tracking && tracked.error.value" :error="tracked.error.value" />
+      <p v-if="tracking && tracked.isSuccess.value && !folders.length" class="type-body-small muted">{{ t('inspect.noTrackedFolders') }}</p>
       <AxisPanes :value="mode" :order="MODES">
       <div v-if="mode === 'files'" key="files" class="pane">
         <DropZone :label="t('inspect.drop')" :hint="t('inspect.dropHint')" accept="image/*" images @files="add" @dropped="addDropped" />
@@ -529,7 +580,7 @@ watch(
         </div>
       </div>
       <div v-else key="folder" class="pane" @dragenter.prevent @dragover.prevent @drop.prevent="dropFolder">
-        <div class="bar">
+        <div v-if="!tracking" class="bar">
           <TextField v-model="folderInput" :label="t('inspect.folderPath')" :placeholder="t('inspect.folderPathHint')" class="grow" @enter="folderInput && loadFolder(folderInput)" />
           <div class="actions">
             <AppButton variant="text" :icon="icons.Plus" :disabled="!folderInput" @click="loadFolder(folderInput)">{{ t('inspect.addFolder') }}</AppButton>
@@ -543,7 +594,7 @@ watch(
             <Switch v-model="deepScan" :label="t('inspect.deepScan')" inline />
             <span class="type-body-small muted">{{ t('inspect.deepScanHint') }}</span>
           </div>
-          <p class="type-body-small muted">{{ t('inspect.folderDropHint') }}</p>
+          <p v-if="!tracking" class="type-body-small muted">{{ t('inspect.folderDropHint') }}</p>
           <p v-if="folderDropped" class="type-body-small muted">{{ t('inspect.folderDropped', { name: folderDropped }) }}</p>
         </ExpansionPanel>
         <!-- What went wrong, in one place, whether or not the options are open. -->
@@ -555,7 +606,7 @@ watch(
             <span class="type-body-medium name" :title="entry.path">{{ entry.path }}</span>
             <Skeleton v-if="!entry.images" width="72px" height="16px" shape="full" />
             <span v-else class="type-body-small muted">{{ t('inspect.folderFound', { n: entry.images.length }) }}</span>
-            <IconButton :icon="icons.X" :label="t('inspect.removeFolder', { path: entry.path })" @click="removeFolder(entry.path)" />
+            <IconButton v-if="!tracking" :icon="icons.X" :label="t('inspect.removeFolder', { path: entry.path })" @click="removeFolder(entry.path)" />
           </li>
         </TransitionGroup>
         <p v-if="folderImages.length" class="type-body-small muted">{{ t('inspect.foldersFound', { n: folderImages.length, folders: folders.length }) }}</p>
@@ -622,13 +673,13 @@ watch(
       <div class="footer">
         <Switch v-model="retain" :label="t('inspect.retain')" inline class="retain" />
         <div class="actions">
-          <AppButton :icon="icons.Play" :disabled="mode === 'files' ? !images.length || !options.model : !folders.length || !options.model" @click="start">{{ t('inspect.start') }}</AppButton>
+          <AppButton :icon="icons.Play" :disabled="mode === 'files' ? !images.length || !options.model : !folderImages.length || scanning || !options.model" @click="start">{{ t('inspect.start') }}</AppButton>
         </div>
       </div>
     </PageFooter>
 
     <ImageViewer v-model:index="viewerIndex" :items="viewerItems" />
-    <FolderBrowser v-model:open="folderOpen" @select="loadFolders" />
+    <FolderBrowser v-if="!tracking" v-model:open="folderOpen" @select="loadFolders" />
   </div>
 </template>
 

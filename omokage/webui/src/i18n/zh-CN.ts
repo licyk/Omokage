@@ -257,6 +257,8 @@ export default {
       lastErrors: '上次请求失败的引擎',
     },
     inspect: {
+      trackedFolders: '追踪目录',
+      noTrackedFolders: '目前没有可用的追踪目录。',
       preview: '查看 {name}',
       files: '图片',
       folder: '服务端文件夹',
