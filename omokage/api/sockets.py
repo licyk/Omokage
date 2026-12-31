@@ -12,7 +12,7 @@ from omokage.core.notifications import Events
 
 
 class Notifications:
-    def __init__(self, events: Events, secret: bytes, prefix: str = "") -> None:
+    def __init__(self, events: Events, secret: bytes, prefix: str = "", *, header_only: bool = False) -> None:
         self.events = events
         self.server = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins=[])
         self.app = socketio.ASGIApp(self.server, socketio_path=None)
@@ -22,7 +22,7 @@ class Notifications:
             supplied = auth.get("token", "") if isinstance(auth, dict) else ""
             headers = Headers(scope=environ["asgi.scope"])
             # The socket handshake carries the token in the auth payload (the client) or the cookie (the page's).
-            if not supplied:
+            if not supplied and not header_only:
                 supplied = headers.get("cookie", "").partition("omokage_token=")[2].partition(";")[0].strip()
             if not isinstance(supplied, str) or not authorized(headers, secret, supplied):
                 return False

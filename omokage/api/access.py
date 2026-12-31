@@ -36,11 +36,13 @@ def _headers(scope: Scope) -> dict[str, str]:
 class AccessToken:
     """When a token is configured, every request must carry it; the UI shell and its assets load without, so the page can ask for one."""
 
-    def __init__(self, app: ASGIApp, token: str, prefix: str = "") -> None:
+    def __init__(self, app: ASGIApp, token: str, prefix: str = "", *, collections: bool = False) -> None:
         self.app = app
         self.secret = token.encode()
-        self.sio = "/socket.io"
+        self.collections = collections
         base = "/" + prefix.strip("/") if prefix.strip("/") else ""
+        self.sio = f"{base}/socket.io"
+        self.collection_path = f"{base}/api/v1/collection/"
         # The shell itself (and its assets) load without a token; the API they call needs one.
         self.public = {f"{base}/", f"{base}/index.html"}
         self.public_assets = f"{base}/assets/"
@@ -56,7 +58,12 @@ class AccessToken:
                 # The socket authenticates in its own connect handler (the auth payload or the cookie).
                 await self.app(scope, receive, send)
                 return
-            if not authorized(headers, self.secret, request_token(headers, scope.get("query_string", b"")) or ""):
+            if self.collections and path.startswith(self.collection_path):
+                # Scoped routes authenticate their own one-use ticket or session, never the global credential.
+                await self.app(scope, receive, send)
+                return
+            credential = "" if self.collections else (request_token(headers, scope.get("query_string", b"")) or "")
+            if not authorized(headers, self.secret, credential):
                 response = error(401, tr("Unauthorized"))
                 # A page navigation must reach the shell and its token dialog, not the browser's own prompt.
                 wants_html = "text/html" in headers.get("accept", "")

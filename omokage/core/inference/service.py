@@ -4,9 +4,10 @@ import hashlib
 import json
 import sqlite3
 import threading
-from collections.abc import Generator, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import closing
 from dataclasses import dataclass, replace
+from io import BytesIO
 from pathlib import Path
 from time import monotonic
 from typing import Any, BinaryIO
@@ -34,6 +35,8 @@ class Input:
     sidecar: Sidecar | None = None
     sample_id: str | None = None
     sha256: str | None = None
+    scoped_read: Callable[[], bytes] | None = None
+    scoped_sidecar: Callable[[], Sidecar] | None = None
 
 
 def load_image(source: Path | BinaryIO, model: Model) -> Image.Image:
@@ -291,43 +294,58 @@ class InspectService:
             if run.stop.is_set():
                 return
             images, identifiers = [], []
-            for i, item in enumerate(run.inputs[start:offset], start):
-                yield run.event("item.started", item_id=i, name=item.name)
-                target = item.sidecar
-                if target and target.skipped:
-                    yield run.event(
-                        "item.result",
-                        item_id=i,
-                        name=item.name,
-                        model=run.model.id,
-                        revision=run.model.revision,
-                        text=(target.previous or b"").decode("utf-8"),
-                        sidecar=str(target.path),
-                        write_status="skipped",
-                        tags=[],
-                    )
+            guarded = []
+            try:
+                for i, item in enumerate(run.inputs[start:offset], start):
+                    if run.stop.is_set():
+                        return
+                    yield run.event("item.started", item_id=i, name=item.name)
+                    try:
+                        if item.scoped_read:
+                            stream: BinaryIO = BytesIO(item.scoped_read())
+                            guarded.append((item, item.source, stream))
+                            item.source = stream
+                            if item.scoped_sidecar:
+                                item.sidecar = item.scoped_sidecar()
+                        target = item.sidecar
+                        if target and target.skipped:
+                            yield run.event(
+                                "item.result",
+                                item_id=i,
+                                name=item.name,
+                                model=run.model.id,
+                                revision=run.model.revision,
+                                text=(target.previous or b"").decode("utf-8"),
+                                sidecar=str(target.path),
+                                write_status="skipped",
+                                tags=[],
+                            )
+                            continue
+                        if run.effective._remote:
+                            identifiers.append(i)
+                            continue
+                        if not isinstance(item.source, Path):
+                            item.source.seek(0)
+                        images.append(load_image(item.source, run.model))
+                        identifiers.append(i)
+                    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                        yield run.event("item.error", item_id=i, name=item.name, message=str(exc))
+                if not identifiers:
                     continue
-                if run.effective._remote:
-                    identifiers.append(i)
-                    continue
-                try:
-                    if not isinstance(item.source, Path):
-                        item.source.seek(0)
-                    images.append(load_image(item.source, run.model))
-                    identifiers.append(i)
-                except (OSError, ValueError, Image.DecompressionBombError) as exc:
-                    yield run.event("item.error", item_id=i, name=item.name, message=str(exc))
-            if not identifiers:
-                continue
-            if not run.device:
-                run.device = self.manager.device(run.model, run.options)
-            limit = self.config.value.micro_batch
-            if limit > 1 and len(identifiers) == 1 and not run.params.get("doSample") and not run.reduced:
-                limit = self.manager.batch_limit(run.model, run.effective, limit)
-                if limit > 1:
-                    yield from self.batcher.inspect(run, identifiers[0], images[0] if images else None, limit)
-                    continue
-            yield from self.execute_batch(run, identifiers, images)
+                if not run.device:
+                    run.device = self.manager.device(run.model, run.options)
+                limit = self.config.value.micro_batch
+                # Scoped inputs are opened and verified for this batch, not shared between views.
+                if not guarded and limit > 1 and len(identifiers) == 1 and not run.params.get("doSample") and not run.reduced:
+                    limit = self.manager.batch_limit(run.model, run.effective, limit)
+                    if limit > 1:
+                        yield from self.batcher.inspect(run, identifiers[0], images[0] if images else None, limit)
+                        continue
+                yield from self.execute_batch(run, identifiers, images)
+            finally:
+                for item, original, stream in guarded:
+                    item.source = original
+                    stream.close()
 
     def execute_batch(self, run: Run, identifiers: list[int], images: list[Image.Image]) -> Generator[dict, None, None]:
         while not run.stop.is_set():

@@ -172,3 +172,33 @@ The third-party components and their terms are listed in
 Model weights keep their own licences, listed in the workbench and in
 `omokage models --json`.
 [NOTICE](https://github.com/licyk/Omokage/blob/main/NOTICE).
+
+### Embedded image collections
+
+An embedding integration can opt in to restricted instance-image views by constructing
+`OmokageServer(..., token=global_token, collection_views=True)`. The embedding
+application owns the instance identity and current output-directory set:
+
+```python
+from omokage.embed import CollectionGroup, OmokageServer
+
+server = OmokageServer(data_dir, token=global_token, collection_views=True)
+server.replace_collections([CollectionGroup(instance_key, instance_identity, name, tuple(output_roots))])
+server.start()
+ticket = server.issue_collection_view(instance_key, instance_identity)
+# Open /#/inspect?collection=1&collection_ticket=<URL-encoded ticket>.
+```
+
+The global workbench still opens independently with its global access token.
+Collection tickets are one-use (60 seconds), redeemed for view-only sessions
+(10 minutes idle), and never authorize the global API, arbitrary local paths,
+or Socket.IO. Call `pause_collections()` as soon as the embedding application's
+authoritative tracking state becomes uncertain, then `replace_collections()`
+with the current verified snapshot. Changing the instance identity or roots
+revokes old views and cancels associated jobs. Closing the server revokes all.
+
+Collection browsing is paginated, with opaque image IDs and snapshot-bound
+cursors. Selection across pages remains exact; selecting all covers the full
+snapshot, regardless of filter. Images are checked again before reading and
+writing. By default run results do not write files; sidecar writes require
+explicit selection. The same scheduler and models power both workbenches.

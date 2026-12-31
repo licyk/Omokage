@@ -29,6 +29,7 @@ from omokage.api.routers.tasks import router as tasks_router
 from omokage.api.routers.training import router as training_router
 from omokage.api.sockets import Notifications
 from omokage.api.sockets_mount import SocketRouter
+from omokage.core.datasets.collections import Collections
 from omokage.core.datasets.service import Datasets
 from omokage.core.datasets.tracked import TrackedFolders
 from omokage.core.jobs.service import Jobs
@@ -53,6 +54,7 @@ def create_app(
     settings_path: Path | None = None,
     overrides: dict | None = None,
     tracked_folders: TrackedFolders | None = None,
+    collections: Collections | None = None,
 ) -> FastAPI:
     """Build the application.
 
@@ -125,9 +127,11 @@ def create_app(
     app.state.service = InspectService(data_dir, settings_path=settings_path, overrides=overrides)
     token = token or os.getenv("OMOKAGE_ACCESS_TOKEN")
     app.state.secret = (token or "").encode()
-    notifications = Notifications(app.state.service.config.events, app.state.secret)
+    if collections is not None and not token:
+        raise ValueError("An embedded collection service requires a global access token")
+    notifications = Notifications(app.state.service.config.events, app.state.secret, header_only=collections is not None)
     if token:
-        app.add_middleware(AccessToken, token=token, prefix=prefix)
+        app.add_middleware(AccessToken, token=token, prefix=prefix, collections=collections is not None)
     hosts = hosts if hosts is not None else set()
     hosts.update(h.strip() for h in os.getenv("OMOKAGE_ALLOWED_HOSTS", "").split(",") if h.strip())
     app.add_middleware(BrowserAccess, config=app.state.service.config, hosts=hosts)
@@ -136,6 +140,7 @@ def create_app(
     app.state.jobs = Jobs(app.state.service)
     app.state.datasets = Datasets(app.state.service.path)
     app.state.tracked_folders = tracked_folders if tracked_folders is not None else TrackedFolders()
+    app.state.collections = collections
     app.state.training = Training(app.state.datasets, app.state.service.manager, app.state.jobs.events)
     app.state.experiments = Experiments(app.state.training)
     app.state.host_status = {}
@@ -153,6 +158,10 @@ def create_app(
         app.include_router(queue_router, prefix=prefix)
         app.include_router(training_router, prefix=prefix)
         app.include_router(storage_router, prefix=prefix)
+    if not agent_only:
+        from omokage.api.routers.collections import router as collections_router
+
+        app.include_router(collections_router, prefix=prefix)
     app.include_router(system_router, prefix=prefix)
     app.include_router(router, prefix=prefix)
     app.include_router(models_router, prefix=prefix)
