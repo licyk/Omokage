@@ -160,7 +160,10 @@ def preview(request: Request, image_id: str, snapshotId: str) -> Response:
 def options(request: Request) -> dict:
     authority(request)
     # Model and device choices only; no file paths, presets, or global preferences.
-    return {"models": [{k: row[k] for k in ("id", "title", "mode", "languages", "prompt", "params", "installed")} for row in describe()], "devices": capabilities(attention=False)["devices"]}
+    return {
+        "models": [{k: row[k] for k in ("id", "title", "mode", "languages", "prompt", "params", "installed")} for row in describe()],
+        "devices": capabilities(attention=False)["devices"],
+    }
 
 
 def checked_sidecar(entry: Entry, store: Collections, scope: Scope, policy: Policy) -> Sidecar:
