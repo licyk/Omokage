@@ -1572,6 +1572,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collection/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Session */
+        post: operations["session_api_v1_collection_session_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Images */
+        get: operations["images_api_v1_collection_images_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/images/{image_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview */
+        get: operations["preview_api_v1_collection_images__image_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_v1_collection_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runs */
+        get: operations["runs_api_v1_collection_runs_get"];
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_v1_collection_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run */
+        get: operations["run_api_v1_collection_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collection/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_collection_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1884,6 +2004,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AllSelection */
+        AllSelection: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "all";
+            /** Except */
+            except?: string[];
+        };
         /** Annotation */
         Annotation: {
             /** Caption */
@@ -1932,6 +2062,76 @@ export interface components {
              */
             incremental: boolean;
         };
+        /** CollectionPage */
+        CollectionPage: {
+            /** Snapshotid */
+            snapshotId: string;
+            /** Items */
+            items: components["schemas"]["ImageView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+            /** Total */
+            total: number;
+            /** Collectiontotal */
+            collectionTotal: number;
+            /** Complete */
+            complete: boolean;
+            /** Issues */
+            issues: components["schemas"]["IssueView"][];
+            /** Roots */
+            roots: components["schemas"]["RootView"][];
+            /** Label */
+            label: string;
+        };
+        /** CollectionRunRequest */
+        CollectionRunRequest: {
+            /** Snapshotid */
+            snapshotId: string;
+            /** Selection */
+            selection: components["schemas"]["IdSelection"] | components["schemas"]["AllSelection"];
+            /**
+             * @default {
+             *       "model": "wd-vit-v3",
+             *       "device": "auto",
+             *       "dtype": "auto",
+             *       "oom_fallback": true,
+             *       "priority": 0,
+             *       "batch_size": 1,
+             *       "params": {},
+             *       "prompt": "Describe this image accurately for image-generation training.",
+             *       "language": "en",
+             *       "postprocess": {
+             *         "additionalTags": [],
+             *         "deduplicate": true,
+             *         "escapeTags": false,
+             *         "excludeTags": [],
+             *         "includeConfidence": false,
+             *         "prefix": "",
+             *         "replaceUnderscore": true,
+             *         "replaceUnderscoreExcludes": [],
+             *         "separator": ", ",
+             *         "suffix": ""
+             *       },
+             *       "backend": "auto",
+             *       "raw": false,
+             *       "compile": false,
+             *       "cuda_graphs": false,
+             *       "static_cache": false,
+             *       "attention_sites": {},
+             *       "attention_self_test": false,
+             *       "attention_strict": false
+             *     }
+             */
+            options: components["schemas"]["Options"];
+            /**
+             * Save
+             * @default none
+             * @enum {string}
+             */
+            save: "none" | "skip" | "fill_empty" | "overwrite" | "prepend" | "append";
+            /** Requestid */
+            requestId: string;
+        };
         /** ComputeInfo */
         ComputeInfo: {
             /** Devices */
@@ -1973,6 +2173,40 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IdSelection */
+        IdSelection: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "ids";
+            /** Ids */
+            ids: string[];
+        };
+        /** ImageView */
+        ImageView: {
+            /** Imageid */
+            imageId: string;
+            /** Name */
+            name: string;
+            /** Rootid */
+            rootId: string;
+            /** Rootlabel */
+            rootLabel: string;
+            /** Relativedisplaypath */
+            relativeDisplayPath: string;
+            /** Size */
+            size: number;
+        };
+        /** IssueView */
+        IssueView: {
+            /** Rootid */
+            rootId: string;
+            /** Rootlabel */
+            rootLabel: string;
+            /** Code */
+            code: string;
         };
         /** Job */
         Job: {
@@ -2440,6 +2674,59 @@ export interface components {
             /** Device */
             device: string;
         };
+        /** RootView */
+        RootView: {
+            /** Rootid */
+            rootId: string;
+            /** Label */
+            label: string;
+        };
+        /** RunItem */
+        RunItem: {
+            /** Imageid */
+            imageId: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "completed" | "failed" | "skipped" | "cancelled";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /**
+             * Writestatus
+             * @default
+             */
+            writeStatus: string;
+        };
+        /** RunView */
+        RunView: {
+            /** Runid */
+            runId: string;
+            /** Status */
+            status: string;
+            /** Plannedcount */
+            plannedCount: number;
+            /** Completed */
+            completed: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Skipped */
+            skipped: number;
+            /** Items */
+            items: components["schemas"]["RunItem"][];
+        };
         /** RuntimeInfo */
         RuntimeInfo: {
             /** Last Errors */
@@ -2454,6 +2741,11 @@ export interface components {
             max_resident: number;
             /** Idle Seconds */
             idle_seconds: number;
+        };
+        /** SessionView */
+        SessionView: {
+            /** Token */
+            token: string;
         };
         /** Settings */
         Settings: {
@@ -2591,6 +2883,13 @@ export interface components {
             hosts: {
                 [key: string]: components["schemas"]["RemoteHost"];
             };
+        };
+        /** SubmittedRun */
+        SubmittedRun: {
+            /** Runid */
+            runId: string;
+            /** Plannedcount */
+            plannedCount: number;
         };
         /** TrackedFolderGroupView */
         TrackedFolderGroupView: {
@@ -7038,6 +7337,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_api_v1_collection_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    images_api_v1_collection_images_get: {
+        parameters: {
+            query?: {
+                snapshotId?: string | null;
+                cursor?: string | null;
+                limit?: number;
+                q?: string;
+                root?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_collection_images__image_id__preview_get: {
+        parameters: {
+            query: {
+                snapshotId: string;
+            };
+            header?: never;
+            path: {
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_v1_collection_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    runs_api_v1_collection_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"][];
+                };
+            };
+        };
+    };
+    submit_api_v1_collection_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmittedRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_api_v1_collection_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_collection_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
                 };
             };
             /** @description Validation Error */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MediaImage from '@/components/MediaImage.vue';
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useI18n } from '@/i18n';
 import { AppIcon, IconButton, prefersReducedMotion, useLayer, icons } from '@/ui';
@@ -183,7 +184,7 @@ const transition = computed(() => (prefersReducedMotion() ? 'none' : undefined))
           @pointerup="onPointerUp"
           @pointercancel="onPointerUp"
         >
-          <img :key="current.url" :src="current.url" class="image" :class="{ loaded }" :style="[imageStyle, { transition }]" alt="" draggable="false" @load="onLoad" />
+          <MediaImage :key="current.url" :src="current.url" class="image" :class="{ loaded }" :style="[imageStyle, { transition }]" alt="" draggable="false" @load="onLoad" />
           <button v-if="(index ?? 0) > 0" type="button" class="nav prev" :aria-label="t('viewer.previous')" @click.stop="go(-1)" @pointerdown.stop>
             <AppIcon :icon="icons.ChevronLeft" />
           </button>
@@ -203,7 +204,7 @@ const transition = computed(() => (prefersReducedMotion() ? 'none' : undefined))
             :aria-current="frame.current || undefined"
             @click="emit('update:index', frame.i)"
           >
-            <img :src="frame.item.url" alt="" loading="lazy" draggable="false" />
+            <MediaImage :src="frame.item.url" alt="" loading="lazy" draggable="false" />
           </button>
         </nav>
       </div>

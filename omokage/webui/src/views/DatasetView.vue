@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MediaImage from '@/components/MediaImage.vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, checked, fetchApi, unwrap, urls } from '@/api/client';
@@ -277,7 +278,7 @@ loadModels();
         <div v-else class="grid">
           <article v-for="row in page.rows" :key="row.id" class="sample" :class="{ excluded: row.excluded }">
             <div class="thumb" @click="imageUrl(row) && edit(row)">
-              <img v-if="imageUrl(row)" :src="imageUrl(row)" :alt="row.name" loading="lazy" />
+              <MediaImage v-if="imageUrl(row)" :src="imageUrl(row)" :alt="row.name" loading="lazy" />
               <span v-else class="type-body-small muted">{{ t('values.missing_image') }}</span>
             </div>
             <div class="sample-head">
@@ -327,7 +328,7 @@ loadModels();
 
     <AppDialog v-model:open="editorOpen" :title="editing?.name ?? ''" width="large" :close-label="t('common.close')">
       <div v-if="editing" class="editor">
-        <img v-if="preview" class="preview" :src="preview" :alt="editing.name" />
+        <MediaImage v-if="preview" class="preview" :src="preview" :alt="editing.name" />
         <section v-if="choice" class="block">
           <h3 class="type-title-small">{{ t('projects.compareCandidates') }}</h3>
           <div class="row">

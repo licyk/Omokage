@@ -1,10 +1,9 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
-import App from '@/App.vue';
 import { ApiError } from '@/api/client';
-import { router } from '@/router';
 import '@/theme/tokens.css';
+import { consumeCollectionEntry } from '@/collection/session';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,4 +15,14 @@ const queryClient = new QueryClient({
   },
 });
 
-createApp(App).use(createPinia()).use(router).use(VueQueryPlugin, { queryClient }).mount('#app');
+async function boot() {
+  const entry = consumeCollectionEntry();
+  if (entry) {
+    const { default: CollectionView } = await import('@/collection/CollectionView.vue');
+    createApp(CollectionView, { entry }).use(createPinia()).mount('#app');
+  } else {
+    const [{ default: App }, { router }] = await Promise.all([import('@/App.vue'), import('@/router')]);
+    createApp(App).use(createPinia()).use(router).use(VueQueryPlugin, { queryClient }).mount('#app');
+  }
+}
+void boot();

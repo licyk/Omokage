@@ -3,6 +3,7 @@ import { ref } from 'vue';
 
 const KEY = 'omokage:token';
 const EMBEDDED_KEY = 'omokage:embedded-token';
+const EMBEDDED_MODE = 'omokage:embedded';
 let bootstrapped: string | null = null;
 
 /** Consume the embedding application's token before Vue Router reads the fragment. */
@@ -14,6 +15,7 @@ export function bootstrapAccessToken() {
   if (!params.has('access_token')) return false;
   bootstrapped = params.get('access_token') || null;
   try {
+    sessionStorage.setItem(EMBEDDED_MODE, '1');
     if (bootstrapped) sessionStorage.setItem(EMBEDDED_KEY, bootstrapped);
     else sessionStorage.removeItem(EMBEDDED_KEY);
   } catch {
@@ -28,7 +30,7 @@ export function bootstrapAccessToken() {
 export function hasEmbeddedAccessToken(): boolean {
   if (bootstrapped) return true;
   try {
-    return !!sessionStorage.getItem(EMBEDDED_KEY);
+    return sessionStorage.getItem(EMBEDDED_MODE) === '1' || !!sessionStorage.getItem(EMBEDDED_KEY);
   } catch {
     return false;
   }
@@ -38,7 +40,7 @@ export const TOKEN_COOKIE = 'omokage_token';
 function readToken(): string | null {
   if (bootstrapped) return bootstrapped;
   try {
-    return sessionStorage.getItem(EMBEDDED_KEY) ?? localStorage.getItem(KEY);
+    return hasEmbeddedAccessToken() ? sessionStorage.getItem(EMBEDDED_KEY) : localStorage.getItem(KEY);
   } catch {
     return null;
   }
@@ -53,10 +55,19 @@ function writeCookie(token: string | null) {
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(readToken());
   const needed = ref(false);
-  if (token.value) writeCookie(token.value);
+  if (token.value && !hasEmbeddedAccessToken()) writeCookie(token.value);
 
   function setToken(value: string | null) {
     token.value = value;
+    if (hasEmbeddedAccessToken()) {
+      bootstrapped = value;
+      try {
+        if (value) sessionStorage.setItem(EMBEDDED_KEY, value);
+        else sessionStorage.removeItem(EMBEDDED_KEY);
+      } catch { /* memory-only */ }
+      needed.value = false;
+      return;
+    }
     bootstrapped = null;
     try {
       sessionStorage.removeItem(EMBEDDED_KEY);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MediaImage from '@/components/MediaImage.vue';
 import { useQuery } from '@tanstack/vue-query';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -570,7 +571,7 @@ watch(
           <ul class="gallery">
             <li v-for="(image, i) in images" :key="image.url || i" class="shot">
               <button v-if="image.url" type="button" class="thumb" :aria-label="t('inspect.preview', { name: image.name })" @click="previewAt(i)">
-                <img :src="image.url" :alt="image.name" />
+                <MediaImage :src="image.url" :alt="image.name" />
               </button>
               <div v-else class="placeholder type-body-small muted">{{ image.name }}</div>
               <IconButton class="remove" :icon="icons.X" :label="t('inspect.removeImage', { name: image.name })" @click="remove(i)" />
@@ -613,7 +614,7 @@ watch(
         <TransitionGroup v-if="folderImages.length" :name="TRANSITIONS.list" tag="ul" class="gallery" v-bind="keepLeavingInPlace">
           <li v-for="row in folderImages.slice(0, 60)" :key="row.path" class="shot">
             <button type="button" class="thumb" :aria-label="t('inspect.preview', { name: row.name })" @click="openFolderImage(row.path)">
-              <img :src="urls.folderImage(row.path)" :alt="row.name" loading="lazy" />
+              <MediaImage :src="urls.folderImage(row.path)" :alt="row.name" loading="lazy" />
             </button>
             <span class="type-label-medium name">{{ row.name }}</span>
             <Badge v-if="row.caption" :value="t('inspect.hasCaption')" tone="neutral" />
@@ -639,7 +640,7 @@ watch(
           <!-- Each result folds on its own; the area around them stays as it is. -->
           <ExpansionPanel v-for="r in resultsOf(session)" :key="r.item_id" v-model:open="session.open[r.item_id]" class="result" :label="r.name" :supporting-text="[r.backend, r.compute_device].filter(Boolean).join(' · ')">
             <template #leading>
-              <img v-if="thumbnailOf(session, r.item_id)" class="shot-thumb" :src="thumbnailOf(session, r.item_id)" :alt="r.name" loading="lazy" />
+              <MediaImage v-if="thumbnailOf(session, r.item_id)" class="shot-thumb" :src="thumbnailOf(session, r.item_id)" :alt="r.name" loading="lazy" />
               <AppIcon v-else :icon="r.type === 'item.error' ? icons.AlertTriangle : icons.Image" :size="20" />
             </template>
             <template #trailing>
