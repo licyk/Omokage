@@ -20,7 +20,7 @@ def test_a_listing_starts_at_this_machine_and_walks_up_from_it(tmp_path, browser
     from omokage.api.routers.storage import _starts
 
     # What the listing offers is where this host starts: its drives, or the home folder off Windows.
-    starts = [str(start) for start in _starts() if start.is_dir()]
+    starts = [str(start) for start in _starts()]
     assert starts, "a host with nowhere to start"
     with browsers(create_app(tmp_path / "state")) as client:
         roots = client.get("/api/v1/storage/browse").json()
@@ -112,3 +112,25 @@ def test_a_folder_is_inspected_and_captioned_beside_its_images(tmp_path, install
                 data={"options": '{"device":"cpu","model":"wd-vit-v3"}', "save": "skip", "deep": "true"},
             ).raise_for_status()
             assert (folder / "a.txt").read_text(encoding="utf-8").strip() == "kept"
+
+
+def test_root_listing_does_not_probe_reported_drive_locations(tmp_path, monkeypatch, browsers):
+    from omokage.api.app import create_app
+    from omokage.api.routers import storage
+
+    missing = tmp_path / "disconnected"
+    monkeypatch.setattr(storage, "_starts", lambda: [tmp_path, missing])
+    original = Path.is_dir
+
+    def is_dir(path):
+        if path == missing:
+            raise OSError("Unreachable network drive")
+        return original(path)
+
+    monkeypatch.setattr(Path, "is_dir", is_dir)
+    with browsers(create_app(tmp_path / "state")) as client:
+        listing = client.get("/api/v1/storage/browse")
+        assert listing.is_success
+        assert [row["path"] for row in listing.json()["entries"]] == [str(tmp_path), str(missing)]
+        # Opening that specific location returns an error rather than hanging every root listing.
+        assert client.get("/api/v1/storage/browse", params={"path": str(missing)}).status_code == 400

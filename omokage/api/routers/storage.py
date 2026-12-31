@@ -27,8 +27,9 @@ def _starts() -> list[Path]:
     """
     home = Path.home()
     if os.name == "nt":
-        drives = [Path(mount) for mount in _windows_drives()]
-        return [drive for drive in drives if _available_folder(drive)] or [home]
+        # The drive mask is immediate. Probing a disconnected mapped drive can block
+        # the root listing for many seconds; check an individual drive only when opened.
+        return [Path(mount) for mount in _windows_drives()] or [home]
     return [home]
 
 
@@ -55,10 +56,13 @@ def _parent_of(directory: Path) -> str:
 
 def _folder(path: str) -> Path:
     """A folder named by the caller, as it is: no root it has to sit under."""
-    folder = Path(path).expanduser().resolve()
-    if not folder.is_dir():
-        raise HTTPException(404, tr("No such folder: {path}", path=path))
-    return folder
+    try:
+        folder = Path(path).expanduser().resolve()
+        if folder.is_dir():
+            return folder
+    except OSError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    raise HTTPException(404, tr("No such folder: {path}", path=path))
 
 
 @router.post("/storage/check")
@@ -94,7 +98,7 @@ def tracked(request: Request, group: str | None = None) -> list[TrackedFolderGro
 def browse(path: str = "", files: bool = False) -> dict:
     if not path:
         starts = _starts()
-        return {"path": "", "parent": "", "entries": [{"path": str(start), "name": str(start), "directory": True} for start in starts if _available_folder(start)]}
+        return {"path": "", "parent": "", "entries": [{"path": str(start), "name": str(start), "directory": True} for start in starts]}
     directory = _folder(path)
     try:
         entries = []
