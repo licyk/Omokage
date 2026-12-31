@@ -85,3 +85,64 @@ def test_collection_ticket_expiry(tmp_path):
     clock[0] += 601.0
     with pytest.raises(ValueError):
         store.authorize(token)
+
+
+def test_cancel_is_owned_and_does_not_write(tmp_path, browsers, red_image, install_tagger, monkeypatch):
+    from threading import Event
+
+    install_tagger("wd-vit-v3")
+    directory = tmp_path / "source"
+    directory.mkdir()
+    (directory / "one.png").write_bytes(red_image.read_bytes())
+    store = Collections()
+    store.replace([CollectionGroup("a", "identity-a", "A", (directory,)), CollectionGroup("b", "identity-b", "B", ())])
+    app = create_app(tmp_path / "state", token="global", collections=store)
+    started = Event()
+
+    def block(run, identifiers, images):
+        started.set()
+        run.stop.wait(10)
+        yield from ()
+
+    monkeypatch.setattr(app.state.service, "execute_batch", block)
+    with browsers(app) as client:
+        endpoint = "/api/v1/collection/"
+        a = auth(store.exchange(store.issue("a", "identity-a")))
+        b = auth(store.exchange(store.issue("b", "identity-b")))
+        snapshot = client.get(endpoint + "images", headers=a).json()
+        body = {"snapshotId": snapshot["snapshotId"], "requestId": "cancel", "selection": {"kind": "all", "except": []}, "options": {"model": "wd-vit-v3", "device": "cpu"}}
+        result = client.post(endpoint + "runs", headers=a, json=body)
+        assert result.status_code == 202, result.text
+        run = result.json()["runId"]
+        assert started.wait(5)
+        assert client.post(endpoint + "runs", headers=a, json=body).json()["runId"] == run
+        assert client.post(endpoint + f"runs/{run}/cancel", headers=b).status_code == 404
+        assert client.post(endpoint + f"runs/{run}/cancel", headers=a).status_code == 200
+        for _ in range(100):
+            status = client.get(endpoint + f"runs/{run}", headers=a).json()
+            if status["status"] == "cancelled":
+                break
+            time.sleep(0.02)
+        assert status["status"] == "cancelled", status
+        assert status["items"][0]["state"] == "cancelled"
+        assert not list(directory.glob("*.txt"))
+
+
+def test_snapshot_replacement_and_changed_path(tmp_path, browsers, red_image):
+    directory = tmp_path / "root"
+    directory.mkdir()
+    image = directory / "one.png"
+    image.write_bytes(red_image.read_bytes())
+    store = Collections()
+    group = CollectionGroup("a", "identity-a", "A", (directory,))
+    store.replace([group])
+    app = create_app(tmp_path / "state", token="global", collections=store)
+    with browsers(app) as client:
+        endpoint = "/api/v1/collection/"
+        a = auth(store.exchange(store.issue("a", "identity-a")))
+        page = client.get(endpoint + "images", headers=a).json()
+        image.write_bytes(b"changed")
+        preview = client.get(endpoint + f"images/{page['items'][0]['imageId']}/preview", headers=a, params={"snapshotId": page["snapshotId"]})
+        assert preview.status_code == 409
+        store.replace([CollectionGroup("a", "new-identity", "A", (directory,))])
+        assert client.get(endpoint + "images", headers=a).status_code == 401
