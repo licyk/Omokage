@@ -38,6 +38,7 @@ def test_the_document_its_assets_and_the_api_share_one_prefix(tmp_path, prefix, 
 
 def test_a_host_mount_supplies_the_prefix_instead(tmp_path, install_tagger, red_image, browsers):
     """Mounted at its root, as the WebUI plugins do, Omokage answers below the host's path."""
+    install_tagger("wd-vit-v3")
     inner = create_app(tmp_path / "state")
     host = Starlette()
     hosting.mount(host.router, "/sd-tagger", inner, before=True)
